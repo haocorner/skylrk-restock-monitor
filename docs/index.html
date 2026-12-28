@@ -178,7 +178,13 @@
   .hero .cap.hot .big { color:#FFD166; }
   .hero .cap.hot .lbl { color:#C9D4E4; }
   .toolbar { position:sticky; top:0; z-index:20; max-width:760px; margin:0 auto;
-    padding:10px 12px; background:rgba(255,243,228,.88); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); }
+    padding:10px 12px; background:rgba(255,243,228,.88); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px);
+    display:flex; flex-direction:column; gap:8px; }
+  /* 版面規則 2026-12-28：主要操作第一層、分頁功能第二層縮排，按鈕保留不洗掉 */
+  .trow { display:flex; gap:8px; flex-wrap:wrap; align-items:center; }
+  .trow.main input[type=search] { flex:1; min-width:150px; }
+  .trow.sub { padding-left:16px; border-left:4px solid rgba(255,122,69,.35); margin-left:4px; }
+  .trow.sub .chip { flex:1 1 auto; }
   .toolbar input[type=search] { border-radius:999px; padding:13px 16px; font-size:16px; box-shadow:0 4px 12px rgba(190,140,80,.14); }
   .chip { padding:13px 16px; font-size:15px; font-weight:700; box-shadow:0 4px 12px rgba(190,140,80,.14); min-height:48px; }
   .chip.on, .chip.set { background:#26303B; }
@@ -243,12 +249,16 @@
   <div class="sub" id="heartbeat"></div>
 </header>
 <div class="toolbar">
-  <input type="search" id="q" placeholder="🔍 搜尋 / 貼網址" aria-label="搜尋商品或貼上商品網址">
-  <button class="chip" id="soonBtn" aria-pressed="false">🔜 即將</button>
-  <button class="chip" id="calBtn" aria-pressed="false">📅 日曆</button>
-  <button class="chip" id="refresh">↻ 更新</button>
-  <button class="chip" id="openSet" aria-haspopup="dialog">⚙️ 結帳</button>
-  <button class="chip" id="openNotify" aria-haspopup="dialog">🔔 推播</button>
+  <div class="trow main">
+    <input type="search" id="q" placeholder="🔍 搜尋 / 貼網址" aria-label="搜尋商品或貼上商品網址">
+    <button class="chip" id="refresh">↻ 更新</button>
+  </div>
+  <div class="trow sub" aria-label="分頁功能">
+    <button class="chip" id="soonBtn" aria-pressed="false">🔜 即將</button>
+    <button class="chip" id="calBtn" aria-pressed="false">📅 日曆</button>
+    <button class="chip" id="openSet" aria-haspopup="dialog">⚙️ 結帳</button>
+    <button class="chip" id="openNotify" aria-haspopup="dialog">🔔 推播</button>
+  </div>
 </div>
 <dialog class="sheet" id="setDlg" aria-labelledby="setTitle">
   <form method="dialog" id="setForm">
@@ -308,7 +318,7 @@
     <div class="body">
       <div class="sec">
         <h3>事件類型</h3>
-        <p class="hint">目前生效值從監測端讀取；預設補貨＋上新開、即將上新前兆關。</p>
+        <p class="hint">目前生效值從監測端讀取；預設補貨＋上新開、即將上新前兆關。<br>🏷️ 季末出清降價跟隨「補貨」開關：降幅 ≥10% 且 ≥US$2 才推，補貨關掉降價也一起關。</p>
         <div class="nf-grid">
           <label><input type="checkbox" id="nfRestock"> 補貨</label>
           <label><input type="checkbox" id="nfNew"> 上新</label>
@@ -999,7 +1009,7 @@ document.getElementById("brands").addEventListener("click", e => {
 });
 // 上方三顆：有貨篩選 / 即將發售 / 監測狀態詳情
 document.getElementById("heroInBtn").addEventListener("click", () => {
-  onlyInStock = !onlyInStock; if (onlyInStock) { showSoon = false; document.getElementById("soonBtn").classList.remove("on"); }
+  onlyInStock = !onlyInStock; if (onlyInStock) { showSoon = false; const sb = document.getElementById("soonBtn"); sb.classList.remove("on"); sb.setAttribute("aria-pressed", "false"); }
   setCal(false); render();
   toast(onlyInStock ? "只看有貨款式，再按一次取消。" : "顯示全部款式。");
 });
@@ -1542,7 +1552,8 @@ function showSoonView(on) {
 }
 document.getElementById("soonBtn").addEventListener("click", () => { browse = null; setCal(false); showSoonView(!showSoon); });
 document.getElementById("calBtn").addEventListener("click", () => { browse = null; showSoon = false;
-  document.getElementById("soonBtn").classList.remove("on"); setCal(!showCal); render(); });
+  const sb = document.getElementById("soonBtn"); sb.classList.remove("on"); sb.setAttribute("aria-pressed", "false");
+  updateHero(); setCal(!showCal); render(); });
 document.getElementById("refresh").addEventListener("click", load);
 renderBrands(); updateHero();
 

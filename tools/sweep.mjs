@@ -305,6 +305,19 @@ for (const width of WIDTHS) {
       await shot(page, `index-${width}-soon`);
       await click('#heroSoonBtn', '上方即將發售(返回)');
     }
+    // 版面規則 2026-12-28：工具列兩層縮排、按鈕保留可見、標籤與內容一致
+    const tb = await page.evaluate(() => {
+      const rows = [...document.querySelectorAll('.toolbar .trow')];
+      const vis = id => { const el = document.getElementById(id); if (!el) return false;
+        const r = el.getBoundingClientRect(); return r.width > 0 && r.height >= 40; };
+      return { rows: rows.length,
+        subIndent: rows[1] ? rows[1].getBoundingClientRect().x - rows[0].getBoundingClientRect().x : 0,
+        btns: ['q','refresh','soonBtn','calBtn','openSet','openNotify'].every(vis),
+        labels: ['soonBtn','calBtn','openSet','openNotify'].map(id => document.getElementById(id).textContent.trim()).join('/') };
+    });
+    ok(tb.rows === 2 && tb.subIndent > 0 && tb.btns, `${tag} 工具列兩層縮排按鈕保留`, JSON.stringify(tb));
+    ok(/即將/.test(tb.labels) && /日曆/.test(tb.labels) && /結帳/.test(tb.labels) && /推播/.test(tb.labels),
+      `${tag} 工具列標籤齊全`, tb.labels);
     if (await click('#soonBtn', '即將發售')) {
       const pressed = await page.getAttribute('#soonBtn', 'aria-pressed');
       ok(pressed === 'true', `${tag} 工具列即將鈕同步`, String(pressed));
@@ -351,6 +364,8 @@ for (const width of WIDTHS) {
       }));
       ok(nf.restock && nf.newp && !nf.precursor, `${tag} 推播篩選預設補貨/上新開、前兆關`, JSON.stringify(nf));
       ok(nf.preview.includes('符合這組條件'), `${tag} 推播篩選預覽`, nf.preview);
+      ok(await page.evaluate(() => document.getElementById('notifyDlg').textContent.includes('降價跟隨「補貨」開關')),
+        `${tag} 推播面板降價說明與標籤一致`);
       const nfLay = await page.evaluate(layoutProbe);
       ok(nfLay.overflow.length === 0, `${tag} 推播篩選對話框無溢出`, nfLay.overflow.join(' ;; '));
       await shot(page, `index-${width}-notify-filter`);
