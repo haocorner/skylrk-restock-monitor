@@ -425,9 +425,13 @@ let ghBlocked = {};   // host -> {error, not_shopify, at}: GitHub tried and coul
 // Blocked record that is newer than any request sent from this browser since.
 const ghBlock = host => { const x = ghBlocked[hostKey(host)]; const sent = ghReq[hostKey(host)];
   return x && !(sent && sent > Date.parse(x.at || 0)) ? x : null; };
-const blockedText = x => x.not_shopify
-  ? "這家沒有公開的 Shopify 商品清單（多半不是 Shopify 商店），網頁版和 GitHub 都讀不到。"
-  : `這家店有防機器人保護，GitHub 的伺服器也被擋（${x.error.slice(0, 60)}），請用桌面程式監測。`;
+const blockedText = x => x.reason
+  ? `GitHub 代讀也掃不到：${x.reason}`
+  : x.not_shopify
+  ? "這家沒有公開的商品資料（Shopify/WooCommerce/sitemap 都讀不到），網頁版和 GitHub 都掃不到。"
+  : `這家店有防機器人保護，GitHub 的伺服器也被擋（${String(x.error || "").slice(0, 60)}），請用桌面程式監測。`;
+const scanLabel = g => !g ? "" : g.src === "desktop" ? "桌面程式同步"
+  : g.method ? `GitHub 代讀（${g.method}）` : "GitHub 代讀（Shopify 商品清單）";
 const hostKey = h => String(h || "").toLowerCase().replace(/^www\./, "");
 const ghStore = host => ghStores.get(hostKey(host));
 const GHREQ_KEY = "mnbot.ghreq.v1";   // host -> time the watch request was sent
@@ -449,7 +453,7 @@ const fixImgW = (img, w) => {
   return img;
 };
 // Compact catalog entries from state.json ({h,t,img,pub,v,soon}) -> grid items.
-const catToItems = arr => (arr || []).map(p => ({ handle: p.h, title: p.t, img: fixImgW(p.img, 420), imgs: p.img ? [fixImgW(p.img, 420)] : [], pub: p.pub,
+const catToItems = arr => (arr || []).map(p => ({ handle: p.h, title: p.t, url: p.u || "", cur: p.cur || "", img: fixImgW(p.img, 420), imgs: p.img ? [fixImgW(p.img, 420)] : [], pub: p.pub,
   price: Math.min(...(p.v || []).map(v => v[3]).filter(x => x > 0), Infinity), inCount: (p.v || []).filter(v => v[2]).length,
   total: (p.v || []).length, soon: !!p.soon, why: p.why || "",
   vars: (p.v || []).map(([id, t, av]) => ({ id: String(id), title: t && t !== "Default Title" ? t : "單一款式", available: !!av })) }));
@@ -609,7 +613,9 @@ async function load() {
       if (hostKey(st.domain) === hostKey(STORE)) continue;
       const bk = (state._stores || {})[st.id] || {};
       const items = catToItems(bk._catalog);
-      gh.set(hostKey(st.domain), { domain: st.domain, currency: st.currency || "", items, cat: new Map((bk._catalog || []).map(p => [p.h, p])),
+      gh.set(hostKey(st.domain), { domain: st.domain, currency: st.currency || bk._scan_currency || "", items,
+        platform: bk._platform || "", method: bk._scan_method || "", total: bk._scan_total || items.length,
+        cat: new Map((bk._catalog || []).map(p => [p.h, p])),
         checked: bk._last_check ? new Date(bk._last_check * 1000) : null, error: (bk._health || {}).last_error || "", web: st.alert_new === false });
     }
     // What the desktop app read from home (shops that block GitHub) — used when it is newer.
@@ -620,6 +626,7 @@ async function load() {
       const cur = gh.get(k);
       if (cur && cur.items.length && cur.checked && checked && cur.checked >= checked) continue;
       gh.set(k, { domain: dom, currency: r.currency || "", items: catToItems(r.catalog), cat: new Map(r.catalog.map(p => [p.h, p])),
+                  platform: r.platform || "", method: r.method || "", total: r.total || r.catalog.length,
                   checked, error: "", web: false, src: "desktop" });
     }
     ghStores = gh;
@@ -736,6 +743,10 @@ async function load() {
 
 // Bottom of a tile: size picker (in-stock sizes, your size priority first) + checkout link.
 function tileBuy(host, it) {
+  if (it.url) {  // non-Shopify (GitHub 代讀): no cart permalink, open product page
+    const inNow = (it.vars || []).some(v => v.available);
+    return `<div class="buyrow"><a class="btn buy" href="${esc(it.url)}">${inNow ? "🟢 有貨・開商品頁" : "開商品頁"}</a></div>`;
+  }
   const inV = (it.vars || []).filter(v => v.available);
   if (it.soon && !inV.length) return `<div class="buyrow"><span class="btn buy disabled">尚未開賣</span></div>`;
   if (!inV.length) return `<div class="buyrow"><span class="btn buy disabled">${it.vars?.length ? "已售完" : "看商品頁"}</span></div>`;
@@ -808,7 +819,9 @@ function renderBrands() {
     `<button type="button" class="brand${cur === hostKey(STORE) && !browse ? " on" : ""}" data-brand="${STORE}">🏷️ SKYLRK</button>` +
     mine.map(x => {
       const n = (siteSoon[x.id] || []).length;
-      return `<span class="brand${cur === hostKey(x.host) ? " on" : ""}" data-site="${esc(x.id)}" role="button" tabindex="0">${esc(x.host)}${x.col ? "・" + esc(x.label) : ""}${n ? `<span class="n">即將 ${n}</span>` : ""}<button class="rm" data-rmsite="${esc(x.id)}" aria-label="移除品牌">✕</button></span>`;
+      const g = ghStore(x.host);
+      const scan = g && g.items.length ? `<span class="n">${esc(scanLabel(g))}・${g.items.length} 件</span>` : "";
+      return `<span class="brand${cur === hostKey(x.host) ? " on" : ""}" data-site="${esc(x.id)}" role="button" tabindex="0">${esc(x.host)}${x.col ? "・" + esc(x.label) : ""}${scan}${n ? `<span class="n">即將 ${n}</span>` : ""}<button class="rm" data-rmsite="${esc(x.id)}" aria-label="移除品牌">✕</button></span>`;
     }).join("") +
     `<button type="button" class="brand add" id="addBrand">＋ 加品牌</button>`;
 }
@@ -823,12 +836,11 @@ function renderBrowse(list, terms) {
     const g = b.gh, sent = ghReq[hostKey(b.host)], bl = ghBlock(b.host);
     let h2, meta, act;
     if (bl) {
-      h2 = bl.not_shopify ? "這不是 Shopify 商店" : "GitHub 的伺服器也被這家店擋住了";
-      meta = blockedText(bl) + (bl.not_shopify
-        ? "<br>解法：在桌面程式「設定 → 日曆・網頁」加入「非 Shopify 網頁監測」，頁面出現購買按鈕就通知；知道發售時間的話，按上方「發售日曆」記下來。"
-        : "<br>解法：在桌面程式「設定 → 通知 → 同步到網頁版」開啟同步，用你家裡的網路讀，這裡就會顯示。");
+      h2 = "這家店目前掃不到";
+      meta = blockedText(bl) +
+        "<br>解法：在桌面程式「設定 → 日曆・網頁」加入「非 Shopify 網頁監測」，頁面出現購買按鈕就通知；或開啟「同步到網頁版」用你家裡的網路讀。";
       act = `<a class="btn" href="${esc(b.url)}">打開商店頁</a>` +
-        (bl.not_shopify ? "" : `<a class="btn star" data-ghwatch="${esc(hostKey(b.host))}" href="${esc(watchUrl(b.host))}" target="_blank" rel="noopener">GitHub 再試一次</a>`);
+        `<a class="btn star" data-ghwatch="${esc(hostKey(b.host))}" href="${esc(watchUrl(b.host))}" target="_blank" rel="noopener">GitHub 再試一次</a>`;
     } else if (g && g.error) {
       h2 = "GitHub 的伺服器也被這家店擋住了";
       meta = `這家店有防機器人保護（${esc(g.error.slice(0, 80))}），網頁版讀不到，請用桌面程式監測。`;
@@ -840,8 +852,8 @@ function renderBrowse(list, terms) {
       act = `<a class="btn" href="${esc(b.url)}">打開商店頁</a>`;
     } else {
       h2 = "這家商店不讓網頁直接讀商品清單";
-      meta = `可以交給 GitHub 監測機器人代讀：按下面按鈕會打開 GitHub 的新增頁，直接按「Create」送出，
-        1～2 分鐘後這家店的商品、庫存和即將發售就會出現在網頁版（之後跟著監測更新，約 1～2 小時一次）。`;
+      meta = `可以交給 GitHub 監測機器人代讀（自動探測 Shopify／WooCommerce／sitemap 商品標記）：按下面按鈕會打開 GitHub 的新增頁，直接按「Create」送出，
+        1～2 分鐘後這家店的商品、價格和庫存就會出現在網頁版（之後跟著監測更新，約 1～2 小時一次）。`;
       act = `<a class="btn buy" data-ghwatch="${esc(hostKey(b.host))}" href="${esc(watchUrl(b.host))}" target="_blank" rel="noopener">交給 GitHub 監測</a>
         <button type="button" class="btn star" data-copy="${esc(b.url)}">複製網址給桌面程式</button>`;
     }
@@ -853,7 +865,8 @@ function renderBrowse(list, terms) {
   const soldOut = it => it.total > 0 && !it.inCount && !it.soon;   // 售完（即將發售的不算）
   const nSold = matched.filter(soldOut).length;
   const items = (b.showSold && !onlyInStock ? matched : matched.filter(it => !soldOut(it))).filter(it => !onlyInStock || it.inCount > 0);
-  const ghNote = b.gh ? `<p class="note">這家店擋網頁直接讀取，以下是${b.gh.src === "desktop" ? "桌面程式同步" : " GitHub 監測讀到"}的整間店商品${b.gh.checked ? `（${b.gh.checked.toLocaleString("zh-TW", { hour12: false })} 更新）` : ""}，結帳前以商店頁為準。</p>` : "";
+  const ghNote = b.gh ? `<p class="note">掃描方式：${esc(scanLabel(b.gh))}・顯示 ${b.items.length} 件${b.gh.total > b.items.length ? `（商店共 ${b.gh.total} 件，其餘分輪補齊）` : ""}${b.gh.checked ? `・${b.gh.checked.toLocaleString("zh-TW", { hour12: false })} 更新` : ""}。價格/庫存以商店頁為準。</p>`
+    : `<p class="note">掃描方式：Shopify 直讀・${b.items.length} 件。</p>`;
   const by = { instock: (x, y) => (y.inCount > 0) - (x.inCount > 0), new: (x, y) => String(y.pub || "").localeCompare(String(x.pub || "")),
                low: (x, y) => x.price - y.price, high: (x, y) => (isFinite(y.price) ? y.price : -1) - (isFinite(x.price) ? x.price : -1) }[b.sort];
   if (by) items.sort(by);
@@ -862,7 +875,7 @@ function renderBrowse(list, terms) {
     (items.length ? `<div class="grid">` + items.map(it => {
       const key = b.host === STORE ? it.handle : extKey(b.host, it.handle);
       const on = quick.includes(key) || (b.host === STORE && (lastData || []).some(c => c.handle === it.handle && !c.quick));
-      const url = `https://${b.host}/products/${it.handle}`;
+      const url = it.url || `https://${b.host}/products/${it.handle}`;
       const status = it.soon ? "即將發售" : it.total ? (it.inCount ? `有貨 ${it.inCount}/${it.total}` : "已售完") : "";  // tile badge
       const imgs = it.imgs?.length ? it.imgs : (it.img ? [it.img] : []);
       const tagCls = it.soon ? "soon" : it.total && !it.inCount ? "out" : "";
@@ -871,7 +884,7 @@ function renderBrowse(list, terms) {
           ${status ? `<span class="tag ${tagCls}">${status}</span>` : ""}
           ${imgs.length > 1 ? `<span class="dots">${imgs.map((_, i) => `<i class="${i ? "" : "on"}"></i>`).join("")}</span>` : ""}
           <button type="button" class="star${on ? " on" : ""}" data-addkey="${esc(key)}" aria-label="${on ? "已在快選" : "加入快選"}" title="${on ? "已在快選" : "加入快選"}">${on ? "★" : "☆"}</button></div>
-        <div class="t"><a href="${url}">${esc(it.title)}</a><div>${isFinite(it.price) ? fmtPrice(it.price) : ""}</div></div>
+        <div class="t"><a href="${url}">${esc(it.title)}</a><div>${isFinite(it.price) ? fmtPrice(it.price) + (it.cur || b.gh?.currency ? " " + esc(it.cur || b.gh.currency) : "") : ""}</div></div>
         ${tileBuy(b.host, it)}</div>`;
     }).join("") + `</div>` : `<p class="note">${nSold && !b.showSold ? "有貨的都賣完了，可按上面「顯示售完」查看。" : "沒有符合的商品。"}</p>`);
 }
@@ -1381,9 +1394,8 @@ async function followWatch(host) {
         logDiag(k, "GitHub 讀取成功：" + reply.replace(/。網頁重新整理就會看到。?/, "") + "，資料同步到網頁中（最多約 5 分鐘）。", "github");
         for (let j = 0; j < 12 && !(ghStore(k)?.items.length); j++) { await new Promise(r => setTimeout(r, 30000)); await load(); }
       } else {
-        const notShop = /沒有公開|不是 Shopify/.test(reply);
-        ghBlocked[k] = { error: (reply.match(/（([^）]*)）/) || [])[1] || "", not_shopify: notShop, at: new Date().toISOString() };
-        logDiag(k, "GitHub 回覆：" + reply.replace(/（已自動從監測清單移除）/, ""), notShop ? "notshop" : "blocked");
+        ghBlocked[k] = { error: "", reason: reply.replace(/^.*?掃不到：/, "").replace(/（已自動從監測清單移除）/, ""), at: new Date().toISOString() };
+        logDiag(k, "GitHub 回覆：" + reply.replace(/（已自動從監測清單移除）/, ""), "blocked");
       }
       break;
     }
@@ -1459,12 +1471,12 @@ async function openBrowse(host, u) {
   } catch {
     const g = ghStore(host);
     if (g && g.items.length) { mine.items = g.items; mine.gh = g;
-      logDiag(host, `網頁直接讀取被擋（瀏覽器跨網站限制），改用${g.src === "desktop" ? "桌面程式同步" : " GitHub 讀到"}的 ${g.items.length} 件。`, g.src === "desktop" ? "desktop" : "github"); siteSoon[rec.id] = g.items.filter(it => it.soon).map(it => ({ ...it, host })); renderSites(); }
+      logDiag(host, `網頁直接讀取被擋（瀏覽器跨網站限制），改用${scanLabel(g)}的 ${g.items.length} 件。`, g.src === "desktop" ? "desktop" : "github"); siteSoon[rec.id] = g.items.filter(it => it.soon).map(it => ({ ...it, host })); renderSites(); }
     else {
       mine.error = true; mine.gh = g || null;
       const bl = ghBlock(host);
-      logDiag(host, "網頁直接讀取被擋（瀏覽器跨網站限制）。" + (bl ? (bl.not_shopify ? "GitHub 也讀不到：不是 Shopify 商店。" : "GitHub 的伺服器也被擋。") : ""),
-              bl ? (bl.not_shopify ? "notshop" : "blocked") : undefined);
+      logDiag(host, "網頁直接讀取被擋（瀏覽器跨網站限制）。" + (bl ? "GitHub 代讀也掃不到：" + (bl.reason || blockedText(bl)) : ""),
+              bl ? "blocked" : undefined);
       const sent = ghReq[hostKey(host)];
       if (sent && Date.now() - sent < 30 * 60000 && !bl) followWatch(host);   // resume after a reload
     }

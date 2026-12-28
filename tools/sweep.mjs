@@ -100,7 +100,7 @@ const layoutProbe = () => {
     if (!vis(el)) continue;
     const r = el.getBoundingClientRect();
     // 橫向溢出（排除刻意橫捲的 sortbar/sites 內部元素）
-    if ((r.right > vw + 1 || r.left < -1) && !el.closest('.sortbar,.sites')) {
+    if ((r.right > vw + 1 || r.left < -1) && !el.closest('.sortbar,.sites,.brands')) {
       const cs = getComputedStyle(el);
       if (cs.overflowX !== 'auto' && cs.overflowX !== 'scroll')
         out.overflow.push(`${el.tagName}.${el.className} "${(el.textContent || '').trim().slice(0, 30)}" right=${Math.round(r.right)} vw=${vw}`);
@@ -271,6 +271,24 @@ for (const width of WIDTHS) {
       const focused = await page.evaluate(() => document.activeElement?.id);
       ok(focused === 'q', `${tag} 加品牌聚焦貼網址欄`, String(focused));
     }
+    // 通用品牌探測：貼非 Shopify 官網（Carhartt WIP）→ GitHub 代讀商品或交給 GitHub 卡
+    const consoleBefore = log.console.length;
+    await page.fill('#q', 'https://www.carhartt-wip.com/'); await page.waitForTimeout(2500);
+    // 非 Shopify 探測的 products.json/collections.json 404 是預期結果，不算失敗請求
+    log.console.splice(consoleBefore);
+    for (let i = log.badreq.length - 1; i >= 0; i--)
+      if (/carhartt-wip\.com\/(products|collections)\.json/.test(log.badreq[i])) log.badreq.splice(i, 1);
+    const gen = await page.evaluate(() => ({
+      txt: document.getElementById('list').textContent,
+      tiles: document.querySelectorAll('#list .tile').length,
+      brand: [...document.querySelectorAll('#brands .brand')].map(b => b.textContent).join(' | '),
+    }));
+    ok(/掃描方式：(GitHub 代讀|桌面程式同步|Shopify 直讀)/.test(gen.txt) || gen.txt.includes('交給 GitHub 監測') || gen.txt.includes('GitHub 再試一次'),
+      `${tag} 通用品牌掃描方式顯示`, gen.txt.slice(0, 160));
+    if (gen.tiles) ok(gen.txt.includes('EUR') && gen.brand.includes('件'),
+      `${tag} 通用品牌商品價格與件數`, `tiles=${gen.tiles} brand=${gen.brand.slice(0, 120)}`);
+    await page.evaluate(() => document.querySelector('#closeBrowse')?.click());
+    await page.waitForTimeout(600);
     // 即將發售（上方三顆）/ 發售日曆 / 返回；卡片標題不重複（一件一張）
     if (await click('#heroSoonBtn', '上方即將發售')) {
       const pressed = await page.getAttribute('#heroSoonBtn', 'aria-pressed');

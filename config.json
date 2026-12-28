@@ -108,6 +108,18 @@
       "keywords": [],
       "exclude_keywords": [],
       "size_priority": []
+    },
+    {
+      "id": "carhartt-wip",
+      "domain": "carhartt-wip.com",
+      "currency": "EUR",
+      "watch_new": true,
+      "keywords": [],
+      "exclude_keywords": [],
+      "price_alerts": "off",
+      "targets": [],
+      "size_priority": [],
+      "alert_new": false
     }
   ],
   "intel": {

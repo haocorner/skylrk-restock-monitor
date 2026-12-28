@@ -618,7 +618,7 @@ class StoreProbeTests(unittest.TestCase):
         self.assertEqual(rep["latency"], 0.4)
 
     def test_probe_problems_and_big_slow_store(self):
-        for code, word in ((404, "不是 Shopify"), (403, "擋住")):
+        for code, word in ((404, "找不到公開商品資料"), (403, "擋住")):
             def fetch(url, c=code):
                 raise self._http(c)
             rep = core.probe_store("a.com", fetch=fetch)
@@ -985,7 +985,7 @@ class WebWatchTests(unittest.TestCase):
         ok = {"_stores": {sid: {"_catalog": [{"h": "a"}, {"h": "b", "soon": True}]}}}
         self.assertIn("2 件商品", core.web_watch_report(cfg, ok, "kith.com"))
         nf = {"_stores": {sid: {"_health": {"last_error": "catalog: HTTP Error 404: Not Found"}}}}
-        self.assertIn("不是 Shopify", core.web_watch_report(cfg, nf, "kith.com"))
+        self.assertIn("掃不到", core.web_watch_report(cfg, nf, "kith.com"))
 
     def test_finish_removes_unreadable_shop_and_remembers_it(self):
         cfg = self._cfg()
@@ -1522,3 +1522,82 @@ class NotifyFilterTests(unittest.TestCase):
         finally:
             (core.fetch_product_json, core.fetch_catalog, core._send_payload,
              core.send_status_discord, core.NOTIFY_FILTER_PATH) = orig
+
+
+class GenericCatalogTests(unittest.TestCase):
+    LD = ('<script type="application/ld+json">{"@type":"Product","name":"Tee",'
+          '"image":["https://img/x.jpg"],"color":"Black","size":[{"name":"S"},{"name":"M"}],'
+          '"offers":{"price":55,"priceCurrency":"EUR",'
+          '"availability":"https://schema.org/InStock","url":"https://shop.example/p/tee-1"}}</script>')
+
+    def test_parse_jsonld_product(self):
+        p = core.parse_jsonld_product(self.LD, "https://shop.example/p/tee-1")
+        self.assertEqual(p["title"], "Tee")
+        self.assertEqual(p["currency"], "EUR")
+        self.assertTrue(p["variants"][0]["available"])
+        self.assertEqual(p["variants"][0]["price"], "55.00")
+        self.assertIn("S/M", p["variants"][0]["title"])
+
+    def test_parse_og_fallback(self):
+        html_text = ('<meta property="og:type" content="product">'
+                     '<meta property="og:title" content="Cap">'
+                     '<meta property="product:price:amount" content="59">'
+                     '<meta property="product:price:currency" content="EUR">'
+                     '<meta property="product:availability" content="out of stock">')
+        p = core.parse_jsonld_product(html_text, "https://shop.example/p/cap-2")
+        self.assertEqual(p["title"], "Cap")
+        self.assertFalse(p["variants"][0]["available"])
+
+    def test_woo_catalog_shape(self):
+        data = [{"id": 7, "slug": "tee", "name": "Tee", "permalink": "https://w.example/product/tee/",
+                 "is_in_stock": True, "images": [{"src": "https://img/t.jpg"}],
+                 "prices": {"price": "5500", "currency_code": "EUR", "currency_minor_unit": 2},
+                 "attributes": [{"terms": [{"name": "M"}]}]}]
+        prods, cur = core.fetch_woo_catalog("w.example", fetch_json=lambda u: data if "page=1" in u else [])
+        self.assertEqual(cur, "EUR")
+        self.assertEqual(prods[0]["variants"][0]["price"], "55.00")
+        self.assertTrue(prods[0]["variants"][0]["available"])
+
+    def test_sitemap_catalog_cache_and_stubs(self):
+        maps = {"https://s.example/sitemap.xml":
+                "<urlset><url><loc>https://s.example/en-de/product/sitemap.xml</loc></url></urlset>",
+                "https://s.example/en-de/product/sitemap.xml":
+                "<urlset>"
+                "<url><loc>https://s.example/en-de/p/tee-1</loc><lastmod>2026-12-28</lastmod></url>"
+                "<url><loc>https://s.example/en-de/p/cap-2</loc><lastmod>2026-12-27</lastmod></url>"
+                "</urlset>"}
+        state = {}
+        prods, total, cur = core.fetch_sitemap_catalog(
+            "s.example", state=state, max_fetch=1,
+            fetch_text=lambda u: maps[u], fetch_page=lambda u: self.LD)
+        self.assertEqual((total, cur), (2, "EUR"))
+        self.assertEqual(sum(1 for p in prods if not p.get("_stub")), 1)
+        self.assertEqual(sum(1 for p in prods if p.get("_stub")), 1)
+        prods2, _, _ = core.fetch_sitemap_catalog(
+            "s.example", state=state, max_fetch=1,
+            fetch_text=lambda u: maps[u], fetch_page=lambda u: self.LD)
+        self.assertEqual(sum(1 for p in prods2 if not p.get("_stub")), 2, "second round fills cache")
+
+    def test_fetch_catalog_any_falls_through_to_sitemap(self):
+        import urllib.error
+        def not_found(url):
+            raise urllib.error.HTTPError(url, 404, "x", {}, None)
+        maps = {"https://s.example/sitemap.xml":
+                "<urlset><url><loc>https://s.example/p/tee-1</loc></url></urlset>"}
+        state = {}
+        prods, info = core.fetch_catalog_any(
+            "s.example", state=state, fetch_json=not_found,
+            fetch_text=lambda u: maps[u], fetch_page=lambda u: self.LD)
+        self.assertEqual(info["platform"], "sitemap")
+        self.assertEqual(state["_platform"], "sitemap")
+        self.assertEqual(info["detailed"], 1)
+
+    def test_web_watch_report_generic(self):
+        cfg = core.migrate_config({"stores": [{"domain": "carhartt-wip.com", "alert_new": False}]})
+        st = cfg["stores"][0]
+        state = {"_stores": {st["id"]: {"_catalog": [{"h": "a"}, {"h": "b", "soon": True}],
+                                        "_scan_method": "sitemap＋商品頁標記（JSON-LD）",
+                                        "_scan_total": 785}}}
+        msg = core.web_watch_report(cfg, state, "carhartt-wip.com")
+        self.assertIn("sitemap", msg)
+        self.assertIn("785", msg)

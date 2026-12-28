@@ -836,6 +836,279 @@ def fetch_sitemap_handles(store):
     return handles
 
 
+# ---------- generic (non-Shopify) catalog: WooCommerce / sitemap+JSON-LD ----------
+# Browsers cannot read most brand sites directly (no CORS header), but the
+# GitHub monitor / desktop app can: WooCommerce publishes a Store API, and
+# many brand sites publish a sitemap plus schema.org Product JSON-LD (or OG
+# product meta) on each product page. Products are normalised to the
+# Shopify catalog shape ({handle,title,images,variants[{id,title,available,
+# price}]}) plus "url"/"currency", so snapshot/new-product logic is shared.
+# Honest UA, public data only, no protection bypass. Per round a generic
+# store costs 1 sitemap (+ a few child sitemaps) and at most
+# GENERIC_MAX_FETCH product pages; the rest come from the state cache.
+
+GENERIC_MAX_FETCH = 40
+GENERIC_TTL = 6 * 3600
+PLATFORM_LABELS = {"shopify": "Shopify 商品清單", "woocommerce": "WooCommerce 商店 API",
+                   "sitemap": "sitemap＋商品頁標記（JSON-LD）"}
+
+
+def _strip_tags(text):
+    return html.unescape(re.sub(r"<[^>]+>", " ", str(text or ""))).strip()
+
+
+def _avail_bool(value):
+    v = str(value or "").lower()
+    if any(x in v for x in ("instock", "in_stock", "limitedavailability", "onlineonly", "onlinesonly")):
+        return True
+    return False
+
+
+def parse_jsonld_product(html_text, url):
+    """schema.org Product JSON-LD (or OG product meta) -> catalog product."""
+    slug = urllib.parse.unquote(url.rstrip("/").rsplit("/", 1)[-1]) or url
+    for m in re.finditer(r'<script[^>]+type="application/ld\+json"[^>]*>(.*?)</script>',
+                         html_text or "", re.S | re.I):
+        try:
+            data = json.loads(html.unescape(m.group(1)).strip())
+        except (ValueError, TypeError):
+            continue
+        nodes = data if isinstance(data, list) else [data]
+        flat = []
+        for n in nodes:
+            if isinstance(n, dict):
+                flat.append(n)
+                flat += [x for x in n.get("@graph") or [] if isinstance(x, dict)]
+        for n in flat:
+            if str(n.get("@type") or "").lower() != "product":
+                continue
+            offers = n.get("offers") or {}
+            if isinstance(offers, list):
+                offers = offers[0] if offers else {}
+            if not isinstance(offers, dict):
+                offers = {}
+            price = offers.get("price", offers.get("lowPrice"))
+            img = n.get("image") or ""
+            if isinstance(img, list):
+                img = img[0] if img else ""
+            if isinstance(img, dict):
+                img = img.get("url") or ""
+            sizes = []
+            for s in n.get("size") or []:
+                name = s.get("name") if isinstance(s, dict) else s
+                if name and str(name) not in sizes:
+                    sizes.append(str(name))
+            label = str(n.get("color") or "").strip() or "Default Title"
+            if sizes:
+                label += "（尺寸 " + "/".join(sizes[:12]) + "，各尺寸庫存以商品頁為準）"
+            return {"handle": slug, "title": _strip_tags(n.get("name")) or slug,
+                    "url": str(offers.get("url") or url),
+                    "currency": str(offers.get("priceCurrency") or "").upper(),
+                    "tags": [], "published_at": "",
+                    "images": [{"src": img}] if img else [],
+                    "variants": [{"id": slug, "title": label,
+                                  "available": _avail_bool(offers.get("availability")),
+                                  "price": f"{float(price):.2f}" if price not in (None, "") else "0"}]}
+    # OG product meta fallback
+    meta = {}
+    for m in re.finditer(r'<meta[^>]+(?:property|name)="((?:og|product):[^"]+)"[^>]+content="([^"]*)"',
+                         html_text or "", re.I):
+        meta.setdefault(m.group(1).lower(), html.unescape(m.group(2)))
+    for m in re.finditer(r'<meta[^>]+content="([^"]*)"[^>]+(?:property|name)="((?:og|product):[^"]+)"',
+                         html_text or "", re.I):
+        meta.setdefault(m.group(2).lower(), html.unescape(m.group(1)))
+    price = meta.get("product:price:amount") or meta.get("og:price:amount")
+    if meta.get("og:type") == "product" or price:
+        return {"handle": slug, "title": _strip_tags(meta.get("og:title")) or slug,
+                "url": meta.get("og:url") or url,
+                "currency": str(meta.get("product:price:currency") or meta.get("og:price:currency") or "").upper(),
+                "tags": [], "published_at": "",
+                "images": [{"src": meta["og:image"]}] if meta.get("og:image") else [],
+                "variants": [{"id": slug, "title": "Default Title",
+                              "available": _avail_bool(meta.get("product:availability") or meta.get("og:availability")),
+                              "price": f"{float(price):.2f}" if price else "0"}]}
+    return None
+
+
+def fetch_woo_catalog(store, max_pages=3, fetch_json=None):
+    """WooCommerce Store API -> catalog shape. Raises when not WooCommerce."""
+    fetch_json = fetch_json or (lambda u: _fetch_json(u, retries=1))
+    out, currency = [], ""
+    for page in range(1, max_pages + 1):
+        data = fetch_json(f"https://{store}/wp-json/wc/store/v1/products?per_page=100&page={page}")
+        if not isinstance(data, list) or not data:
+            if page == 1:
+                raise ValueError("WooCommerce Store API: no products")
+            break
+        for p in data:
+            prices = p.get("prices") or {}
+            currency = currency or str(prices.get("currency_code") or "").upper()
+            minor = prices.get("currency_minor_unit", 2)
+            try:
+                price = int(prices.get("price") or 0) / (10 ** int(minor))
+            except (TypeError, ValueError):
+                price = 0
+            attrs = []
+            for a in p.get("attributes") or []:
+                terms = [t.get("name") for t in a.get("terms") or [] if isinstance(t, dict) and t.get("name")]
+                if terms:
+                    attrs.append("/".join(terms))
+            out.append({"handle": p.get("slug") or str(p.get("id")),
+                        "title": _strip_tags(p.get("name")) or str(p.get("id")),
+                        "url": p.get("permalink") or f"https://{store}/product/{p.get('slug')}/",
+                        "currency": currency, "tags": [], "published_at": "",
+                        "images": [{"src": (p.get("images") or [{}])[0].get("src", "")}]
+                        if p.get("images") else [],
+                        "variants": [{"id": p.get("id"),
+                                      "title": " / ".join(attrs) or "Default Title",
+                                      "available": bool(p.get("is_in_stock")),
+                                      "price": f"{price:.2f}"}]})
+        if len(data) < 100:
+            break
+    if not out:
+        raise ValueError("WooCommerce Store API: no products")
+    return out, currency
+
+
+_PRODUCT_URL_RE = re.compile(r"/(?:p|products?|item|goods)/[^/?#\s]+/?$", re.I)
+
+
+def _sitemap_entries(xml):
+    out = []
+    for block in re.findall(r"<url>(.*?)</url>", xml or "", re.S):
+        loc = re.search(r"<loc>\s*([^<]+?)\s*</loc>", block)
+        if loc:
+            lm = re.search(r"<lastmod>\s*([^<]+?)\s*</lastmod>", block)
+            out.append((html.unescape(loc.group(1).strip()), lm.group(1) if lm else ""))
+    if not out:  # sitemap index shape
+        out = [(html.unescape(u.strip()), "") for u in re.findall(r"<loc>\s*([^<]+?)\s*</loc>", xml or "")]
+    return out
+
+
+def discover_sitemap_products(store, fetch_text=None, max_maps=10):
+    """Product page URLs from the shop's public sitemap(s), newest first.
+    Follows child sitemaps (locale/product maps preferred), bounded."""
+    fetch_text = fetch_text or (lambda u: _fetch_text(u, retries=1))
+    queue = [f"https://{store}/sitemap.xml"]
+    seen_maps, products, seen_urls = set(), {}, set()
+    while queue and len(seen_maps) < max_maps:
+        # prefer product / en-de / en maps so one locale is read, not twenty
+        queue.sort(key=lambda u: (0 if "product" in u else 1 if re.search(r"/en[-_/]", u) else 2, u))
+        url = queue.pop(0)
+        if url in seen_maps:
+            continue
+        seen_maps.add(url)
+        for loc, lm in _sitemap_entries(fetch_text(url)):
+            if loc.endswith(".xml") or "sitemap" in loc.rsplit("/", 1)[-1]:
+                if loc not in seen_maps and loc not in queue:
+                    queue.append(loc)
+            elif _PRODUCT_URL_RE.search(urllib.parse.urlparse(loc).path) and loc not in seen_urls:
+                seen_urls.add(loc)
+                slug = urllib.parse.unquote(loc.rstrip("/").rsplit("/", 1)[-1])
+                if slug not in products:  # same slug across locales: keep first
+                    products[slug] = (loc, lm)
+    return sorted(products.items(), key=lambda kv: kv[1][1], reverse=True)
+
+
+def fetch_sitemap_catalog(store, state=None, max_fetch=GENERIC_MAX_FETCH,
+                          fetch_text=None, fetch_page=None, clock=time.time):
+    """Sitemap discovery + JSON-LD/OG product pages, cached in state.
+    Returns (products, total_discovered, currency). Detailed products first;
+    not-yet-read ones are _stub so new-product detection stays honest."""
+    fetch_page = fetch_page or fetch_page_html
+    entries = discover_sitemap_products(store, fetch_text=fetch_text)
+    if not entries:
+        raise ValueError("sitemap 裡找不到商品頁（可能不是電商站）")
+    cache = {}
+    if isinstance(state, dict):
+        cache = state.setdefault("_generic_cache", {})
+        if not isinstance(cache, dict):
+            cache = state["_generic_cache"] = {}
+    now = clock()
+    # fetch priority: never read, then changed lastmod, then oldest read
+    def prio(item):
+        slug, (url, lm) = item
+        hit = cache.get(slug)
+        if not hit:
+            return (0, 0)
+        if lm and hit.get("lm") != lm:
+            return (1, hit.get("at", 0))
+        return (2, hit.get("at", 0))
+    todo = [it for it in sorted(entries, key=prio)
+            if not cache.get(it[0]) or (it[1][1] and cache[it[0]].get("lm") != it[1][1])
+            or now - cache[it[0]].get("at", 0) > GENERIC_TTL][:max_fetch]
+    def _read(item):
+        slug, (url, lm) = item
+        try:
+            return slug, lm, parse_jsonld_product(fetch_page(url), url)
+        except Exception:  # noqa: BLE001 - one unreadable page
+            return slug, lm, None
+    from concurrent.futures import ThreadPoolExecutor
+    with ThreadPoolExecutor(max_workers=4) as pool:
+        for slug, lm, prod in pool.map(_read, todo):
+            if prod:
+                cache[slug] = {"lm": lm, "at": now, "p": prod}
+    out, currency = [], ""
+    for slug, (url, lm) in entries:
+        hit = cache.get(slug)
+        if hit and hit.get("p"):
+            out.append(hit["p"])
+            currency = currency or hit["p"].get("currency", "")
+        else:
+            out.append({"handle": slug, "title": slug, "url": url, "variants": [], "_stub": True})
+    if isinstance(state, dict):
+        live = {slug for slug, _ in entries}
+        for slug in [k for k in cache if k not in live]:
+            del cache[slug]
+    if not any(not p.get("_stub") for p in out):
+        raise ValueError("商品頁沒有公開的價格/庫存標記（JSON-LD/OG），掃不到")
+    return out, len(entries), currency
+
+
+def fetch_catalog_any(store, state=None, currency="", fetch_json=None, fetch_text=None, fetch_page=None):
+    """Probe platform and read the catalog: Shopify -> WooCommerce ->
+    sitemap+JSON-LD. Returns (products, info{platform, method, currency,
+    total, detailed}). Known platform (state) is tried first and re-probed
+    weekly. Raises with a plain-language reason when nothing works."""
+    known = state.get("_platform") if isinstance(state, dict) else None
+    known_at = state.get("_platform_at", 0) if isinstance(state, dict) else 0
+    order = ["shopify", "woocommerce", "sitemap"]
+    if known in order and time.time() - float(known_at or 0) < 7 * 86400:
+        order = [known] + [p for p in order if p != known]
+    errors = {}
+    for platform in order:
+        try:
+            if platform == "shopify":
+                products = fetch_catalog(store, currency=currency)
+                if not isinstance(products, list):
+                    raise ValueError("Shopify 商品清單格式不對")
+                info = {"platform": platform, "currency": currency,
+                        "total": len(products), "detailed": len(products)}
+            elif platform == "woocommerce":
+                products, cur = fetch_woo_catalog(store, fetch_json=fetch_json)
+                info = {"platform": platform, "currency": cur or currency,
+                        "total": len(products), "detailed": len(products)}
+            else:
+                products, total, cur = fetch_sitemap_catalog(
+                    store, state=state, fetch_text=fetch_text, fetch_page=fetch_page)
+                info = {"platform": platform, "currency": cur or currency, "total": total,
+                        "detailed": sum(1 for p in products if not p.get("_stub"))}
+        except Exception as e:  # noqa: BLE001 - try next platform
+            errors[platform] = e
+            continue
+        info["method"] = PLATFORM_LABELS[platform]
+        if isinstance(state, dict):
+            state["_platform"] = platform
+            state["_platform_at"] = time.time()
+            state["_scan_method"] = info["method"]
+            state["_scan_currency"] = info["currency"]
+            state["_scan_total"] = info["total"]
+        return products, info
+    codes = [getattr(e, "code", None) for e in errors.values()]
+    if any(c in (401, 403, 429, 430) for c in codes):
+        raise ValueError("這家店擋住程式讀取（防機器人保護），GitHub 代讀也被擋；可用桌面程式監測")
+    raise ValueError("找不到公開商品資料：不是 Shopify/WooCommerce，sitemap 也沒有可讀的商品標記（可能不是電商站，或商品資料要登入/跑瀏覽器才看得到）")
+
 # A sold-out product with no "coming soon" label is only guessed as upcoming
 # for this many days after it was published (and first seen). Shops such as
 # Kith publish the page on release day and sell out in minutes, so an older
@@ -884,6 +1157,8 @@ def catalog_snapshot(catalog, state, now_iso, recent_days=SOON_GUESS_DAYS, limit
         pub = str(p.get("published_at") or p.get("created_at") or "")
         first = seen.setdefault(h, now.isoformat())
         entry = {"h": h, "t": p.get("title") or h, "img": img, "pub": pub,
+                 **({"u": p["url"]} if p.get("url") else {}),
+                 **({"cur": p["currency"]} if p.get("currency") else {}),
                  "v": [[v.get("id"), v.get("title") or "", bool(v.get("available")), _cents(v.get("price"))]
                        for v in vs[:40]]}
         recent = False
@@ -1060,7 +1335,8 @@ def _new_product_payload(store, product, currency=""):
         "price": catalog_price_cents(product), "currency": currency,
         "avail": len(avail), "total": len(variants),
         "labels": [v.get("title") for v in avail if v.get("title")],
-        "first_vid": avail[0].get("id") if avail else None,
+        "url": product.get("url") or "",
+        "first_vid": (avail[0].get("id") if avail and not product.get("url") else None),
         "image": product_image(product), "attempts": 0, "next_retry": 0, "queued_at": time.time(),
     }
 
@@ -1164,7 +1440,7 @@ def _send_payload(webhook_url, p):
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
     else:
-        product_url = f"https://{store}/products/{p['handle']}"
+        product_url = p.get("url") or f"https://{store}/products/{p['handle']}"
         desc = f"[{p['title']}]({product_url})"
         if p.get("first_vid"):
             desc += f"\n[直接結帳](https://{store}/cart/{p['first_vid']}:1?checkout)"
@@ -1271,7 +1547,7 @@ def _telegram_text(p):
                  "這是上新前兆，還不是補貨、也還不能買；正式上架後會再發上新通知。"]
         buttons = [("看連結", p["url"])]
     else:
-        product_url = f"https://{store}/products/{p['handle']}"
+        product_url = p.get("url") or f"https://{store}/products/{p['handle']}"
         stock = f"有貨 {p['avail']}/{p['total']} 款式" if p.get("total") else "尚無款式資訊"
         lines = [f"🟡 <b>上新通知</b>　{_esc(store)}", f"<b>{_esc(p['title'])}</b>",
                  f"價格：{_esc(price_text)}", f"庫存：{_esc(stock)}"]
@@ -1639,8 +1915,15 @@ def check_once(config, state, webhook_url, log=print, telegram=None, event_log=N
     exclude = config.get("exclude_keywords") or []
     if watch_new:
         attempts += 1
+    catalog_info = {}
     try:
-        catalog = fetch_catalog(store, currency=currency) if watch_new else []
+        catalog, catalog_info = (fetch_catalog_any(store, state=state, currency=currency)
+                                 if watch_new else ([], {}))
+        if catalog_info:
+            log(f"  掃描方式：{catalog_info['method']}，共 {catalog_info['total']} 件"
+                f"（已讀詳情 {catalog_info['detailed']} 件）")
+            if not currency and catalog_info.get("currency"):
+                currency = catalog_info["currency"]
     except Exception as e:  # noqa: BLE001
         failures += 1
         rate_limited = rate_limited or _is_rate_limit(e)
@@ -1648,6 +1931,7 @@ def check_once(config, state, webhook_url, log=print, telegram=None, event_log=N
         last_error = f"catalog: {e}"
         log(f"  ! catalog fetch failed{' (429 限流)' if _is_rate_limit(e) else ''}: {e}")
         catalog = []
+    platform = catalog_info.get("platform") or state.get("_platform") or "shopify"
     if catalog:
         handles = [p.get("handle") for p in catalog if p.get("handle")]
         known = state.get("_known_products")
@@ -1692,7 +1976,9 @@ def check_once(config, state, webhook_url, log=print, telegram=None, event_log=N
                 if h not in unlisted:
                     unlisted.append(h)
             state["_unlisted"] = unlisted
-        catalog_snapshot(catalog, state, now, soon_handles=upcoming_collection_handles(store, state))
+        catalog_snapshot(catalog, state, now,
+                         soon_handles=upcoming_collection_handles(store, state)
+                         if platform == "shopify" else ())
 
     # --- upcoming （即將上新） precursor scan ---
     # New collections (a new drop usually gets one first) and sitemap-only
@@ -1700,7 +1986,7 @@ def check_once(config, state, webhook_url, log=print, telegram=None, event_log=N
     # precursors, deduped in this store's state bucket. First collections
     # sighting baselines silently, mirroring the catalog baseline above.
     # Non-Shopify / blocked stores just log and skip; never crash or alert.
-    if watch_new:
+    if watch_new and platform == "shopify":
         alert_upcoming = config.get("alert_new", True) is not False
         try:
             collections = fetch_collections(store)
@@ -1757,9 +2043,11 @@ def check_once(config, state, webhook_url, log=print, telegram=None, event_log=N
                 state["_sitemap_alerted"] = sorted(alerted - catalog_handles)
 
     config_handles = {t["handle"] for t in config["targets"]}
-    effective_targets = list(config["targets"]) + [
+    # Non-Shopify stores have no /products/<handle>.js: catalog snapshot is
+    # the display source, per-target restock checks do not apply.
+    effective_targets = ([] if platform != "shopify" else list(config["targets"])) + [
         {"handle": h, "variants": []}
-        for h in state.get("_auto_handles", [])
+        for h in (state.get("_auto_handles", []) if platform == "shopify" else [])
         if h not in config_handles
     ]
     # Fetch all products concurrently; process sequentially for deterministic state.
@@ -1874,7 +2162,7 @@ def check_once(config, state, webhook_url, log=print, telegram=None, event_log=N
     # (inside the same request budget). Purchasable again -> restock alert
     # through the normal queue and back into auto monitoring.
     unlisted = [h for h in state.get("_unlisted", []) if h not in valid_handles]
-    if unlisted and not rate_limited:
+    if unlisted and not rate_limited and platform == "shopify":
         idx = int(state.get("_unlisted_idx", 0)) % len(unlisted)
         picks = [unlisted[(idx + i) % len(unlisted)] for i in range(min(2, len(unlisted)))]
         state["_unlisted_idx"] = idx + len(picks)
@@ -1973,6 +2261,7 @@ def probe_store(domain, fetch=None, clock=time.monotonic):
     """Check a shop once and suggest settings. Returns
     {"domain", "ok", "problem", "notes": [...], "currency", "products",
      "latency", "suggest": {field: value}}. Never raises."""
+    injected = fetch is not None
     fetch = fetch or (lambda url: _fetch_json(url, retries=1))
     rep = {"domain": domain, "ok": False, "problem": "", "notes": [], "currency": "",
            "products": 0, "latency": None, "suggest": {}}
@@ -1982,7 +2271,20 @@ def probe_store(domain, fetch=None, clock=time.monotonic):
     except Exception as e:  # noqa: BLE001
         code = getattr(e, "code", None)
         if code == 404:
-            rep["problem"] = "這看起來不是 Shopify 商店（找不到商品清單），無法監測。"
+            try:
+                products, info = fetch_catalog_any(
+                    domain, fetch_json=fetch if injected else None,
+                    fetch_text=(lambda u: (_ for _ in ()).throw(ValueError("no sitemap"))) if injected else None,
+                    fetch_page=(lambda u: (_ for _ in ()).throw(ValueError("no page"))) if injected else None)
+            except Exception as ge:  # noqa: BLE001
+                rep["problem"] = str(ge)
+                return rep
+            rep.update(ok=True, products=info["total"], platform=info["platform"],
+                       currency=info["currency"])
+            rep["notes"].append(f"不是 Shopify，改用{info['method']}代讀：共 {info['total']} 件商品"
+                                f"（已讀詳情 {info['detailed']} 件，其餘分輪補齊）。")
+            rep["latency"] = round(clock() - t0, 2)
+            return rep
         elif code in (401, 403, 430):
             rep["problem"] = f"商店擋住了自動查詢（{code}），這家店可能監測不了。"
         elif code == 429:
@@ -3060,11 +3362,18 @@ def web_watch_report(config, state, domain):
     n = len(bucket.get("_catalog") or [])
     if n:
         soon = sum(1 for p in bucket["_catalog"] if p.get("soon"))
-        return f"GitHub 讀得到 {st['domain']}：{n} 件商品" + (f"，其中 {soon} 件即將發售" if soon else "") + "。網頁重新整理就會看到。"
+        method = bucket.get("_scan_method") or "Shopify 商品清單"
+        total = bucket.get("_scan_total") or n
+        return (f"GitHub 讀得到 {st['domain']}（{method}）：顯示 {n} 件商品"
+                + (f"，商店共 {total} 件、其餘分輪補齊" if total > n else "")
+                + (f"，其中 {soon} 件即將發售" if soon else "") + "。網頁重新整理就會看到。")
     err = ((bucket.get("_health") or {}).get("last_error") or "").strip()
-    if "404" in err or not err:
-        return f"{st['domain']} 沒有公開的 Shopify 商品清單（多半不是 Shopify 商店），GitHub 和網頁版都讀不到。"
-    return f"GitHub 的伺服器也被 {st['domain']} 擋住了（{err[:120]}），這家店只能用桌面程式監測。"
+    err = re.sub(r"^catalog:\s*", "", err)
+    if err:
+        if any(c in err for c in ("403", "401", "429", "430")):
+            err = "這家店擋住程式讀取（防機器人保護），GitHub 代讀也被擋；可用桌面程式監測（" + err[:80] + "）"
+        return f"{st['domain']} 掃不到：{err[:200]}"
+    return f"{st['domain']} 掃不到公開商品資料（可能不是電商站，或要登入/跑瀏覽器才看得到）。"
 
 
 def web_watch_finish(config, state, domain):
@@ -3082,7 +3391,8 @@ def web_watch_finish(config, state, domain):
         blocked.pop(st["domain"], None)
     elif st.get("alert_new", True) is False:
         err = ((bucket.get("_health") or {}).get("last_error") or "").strip()
-        blocked[st["domain"]] = {"error": err[:200] or "no products", "not_shopify": "404" in err or not err,
+        blocked[st["domain"]] = {"error": err[:200] or "no products",
+                                 "not_shopify": False, "reason": re.sub(r"^catalog:\s*", "", err)[:200],
                                  "at": datetime.now(timezone.utc).isoformat(timespec="seconds")}
         remove_store(config, st["id"])
         (state.get("_stores") or {}).pop(st["id"], None)
@@ -3111,7 +3421,9 @@ def relay_payload(config, state, skip_domains=("skylrk.com",), drops=None):
         if not b.get("_catalog"):
             continue
         checked = b.get("_last_check")
-        out[st["domain"]] = {"currency": st.get("currency", ""), "catalog": b["_catalog"],
+        out[st["domain"]] = {"currency": st.get("currency", "") or b.get("_scan_currency", ""),
+                             "platform": b.get("_platform", ""), "method": b.get("_scan_method", ""),
+                             "total": b.get("_scan_total"), "catalog": b["_catalog"],
                              "checked": datetime.fromtimestamp(checked, timezone.utc).isoformat(timespec="seconds")
                              if isinstance(checked, (int, float)) else ""}
     payload = {"v": 1, "stores": out}
