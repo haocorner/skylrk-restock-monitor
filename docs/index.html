@@ -159,21 +159,80 @@
   .sheet select { width:100%; padding:9px 11px; border:1px solid #d7e2f5; border-radius:10px; font-size:16px; background:#fff; color:#14202e; }
 
   @media (max-width:420px) { }
+
+  /* ===== 生活化改版 2026-12-28：圖示卡片、大按鍵、少文字 ===== */
+  body { background:linear-gradient(180deg,#FFE9D6 0%,#FFF3E4 34%,#E7F6EE 72%,#DFF0FF 100%) fixed; color:#26303B; }
+  header { padding:calc(18px + env(safe-area-inset-top)) 16px 4px; max-width:760px; margin:0 auto; }
+  header h1 { font-size:34px; letter-spacing:.10em; color:#26303B; }
+  header h1 .wave { letter-spacing:0; }
+  .sub { color:#5A6B80; text-shadow:none; font-size:13px; }
+  .sub .age { color:#B25E00; }
+  .hero { display:grid; grid-template-columns:1fr 1fr 1fr; gap:10px; margin:14px 0 6px; }
+  .hero .cap { background:rgba(255,255,255,.92); border-radius:24px; padding:14px 8px 12px; text-align:center;
+    box-shadow:0 8px 20px rgba(190,140,80,.16); }
+  .hero .cap .ic { font-size:26px; line-height:1.15; }
+  .hero .cap .big { font-size:30px; font-weight:800; line-height:1.15; color:#26303B; }
+  .hero .cap .lbl { font-size:12px; color:#7A8798; font-weight:700; letter-spacing:.06em; }
+  .hero .cap.good .big { color:#0A7D2C; }
+  .hero .cap.hot { background:#26303B; }
+  .hero .cap.hot .big { color:#FFD166; }
+  .hero .cap.hot .lbl { color:#C9D4E4; }
+  .toolbar { position:sticky; top:0; z-index:20; max-width:760px; margin:0 auto;
+    padding:10px 12px; background:rgba(255,243,228,.88); backdrop-filter:blur(10px); -webkit-backdrop-filter:blur(10px); }
+  .toolbar input[type=search] { border-radius:999px; padding:13px 16px; font-size:16px; box-shadow:0 4px 12px rgba(190,140,80,.14); }
+  .chip { padding:13px 16px; font-size:15px; font-weight:700; box-shadow:0 4px 12px rgba(190,140,80,.14); min-height:48px; }
+  .chip.on, .chip.set { background:#26303B; }
+  main { padding:6px 12px 28px; }
+  .card { border-radius:28px; padding:16px; box-shadow:0 10px 24px rgba(190,140,80,.16); }
+  .card h2 { font-size:18px; }
+  .card h2 a { padding:8px 0; }
+  .card img.thumb { border-radius:20px; }
+  .meta { font-size:14px; }
+  .v { padding:12px 16px; font-size:15px; font-weight:600; }
+  .v a { margin:-12px -16px; padding:12px 16px; }
+  .btn { padding:15px 10px; font-size:16px; font-weight:800; min-height:52px; display:flex; align-items:center; justify-content:center; }
+  .btn.buy { background:#FF7A45; border-color:#FF7A45; color:#fff; box-shadow:0 6px 16px rgba(255,122,69,.35); }
+  .btn.disabled { background:#D8DEE8; border-color:#D8DEE8; color:#7A8798; box-shadow:none; }
+  .tile { border-radius:24px; box-shadow:0 8px 18px rgba(190,140,80,.15); }
+  .tile .t a { font-size:14px; }
+  .tile .buyrow .btn { padding:12px 6px; font-size:14px; min-height:46px; }
+  .sortbar button { padding:11px 16px; font-size:14px; font-weight:700; min-height:44px; }
+  .browse-head b { color:#26303B; text-shadow:none; font-size:18px; }
+  .sites .lbl { color:#5A6B80; text-shadow:none; }
+  .note { font-size:13px; line-height:1.7; }
+  .foot-note { text-align:center; font-size:14px; margin:18px 12px calc(26px + env(safe-area-inset-bottom)); line-height:2; }
+  .foot-note a { display:inline-block; background:#26303B; color:#fff; text-decoration:none; font-weight:800;
+    border-radius:999px; padding:13px 22px; min-height:48px; }
+  .foot-note .warn { display:block; color:#7A8798; font-size:13px; }
+  dialog.sheet { border-radius:28px; }
+  @media (max-width:420px) {
+    header h1 { font-size:30px; }
+    .hero .cap .big { font-size:25px; }
+    .hero .cap .ic { font-size:22px; }
+    .v { font-size:14px; padding:11px 13px; }
+    .v a { margin:-11px -13px; padding:11px 13px; }
+    .btn { font-size:15px; }
+  }
   </style>
 </head>
 <body>
 <header>
-  <h1>M&amp;N BOT</h1>
-  <div class="sub"><span class="dot" id="dot">●</span> RESTOCK MONITOR　資料時間 <span id="updated">載入中…</span><span class="age" id="age"></span></div>
+  <h1><span class="wave">👋</span> M&amp;N BOT</h1>
+  <div class="sub"><span class="dot" id="dot">●</span> SKYLRK 補貨監測　<span id="updated">載入中…</span><span class="age" id="age"></span></div>
+  <div class="hero" aria-label="目前狀態">
+    <div class="cap good"><div class="ic">🛒</div><div class="big" id="heroIn">–</div><div class="lbl">有貨款式</div></div>
+    <div class="cap hot"><div class="ic">🎧</div><div class="big" id="heroEar">–</div><div class="lbl">耳機</div></div>
+    <div class="cap"><div class="ic">💓</div><div class="big" id="heroMon">–</div><div class="lbl">監測中</div></div>
+  </div>
   <div class="sub" id="heartbeat"></div>
 </header>
 <div class="toolbar">
-  <input type="search" id="q" placeholder="搜尋或貼商品網址" aria-label="搜尋商品或貼上商品網址">
-  <button class="chip" id="soonBtn" aria-pressed="false">即將發售</button>
-  <button class="chip" id="calBtn" aria-pressed="false">發售日曆</button>
-  <button class="chip" id="refresh">重新整理</button>
-  <button class="chip" id="openSet" aria-haspopup="dialog">⚙ 結帳設定</button>
-  <button class="chip" id="openNotify" aria-haspopup="dialog">🔔 推播篩選</button>
+  <input type="search" id="q" placeholder="🔍 搜尋 / 貼網址" aria-label="搜尋商品或貼上商品網址">
+  <button class="chip" id="soonBtn" aria-pressed="false">🔜 即將</button>
+  <button class="chip" id="calBtn" aria-pressed="false">📅 日曆</button>
+  <button class="chip" id="refresh">↻ 更新</button>
+  <button class="chip" id="openSet" aria-haspopup="dialog">⚙️ 結帳</button>
+  <button class="chip" id="openNotify" aria-haspopup="dialog">🔔 推播</button>
 </div>
 <dialog class="sheet" id="setDlg" aria-labelledby="setTitle">
   <form method="dialog" id="setForm">
@@ -283,7 +342,7 @@
 <div class="sites" id="sites" hidden></div>
 <div class="toast" id="toast" role="status" hidden></div>
 <main id="list"><p class="note">載入庫存中…</p></main>
-<p class="note">資料由 GitHub 監測機器人更新（GitHub 排程實際約 1～2 小時一次）；要即時監測與自動開結帳請用桌面程式。補貨、上新與降價會通知 Discord / Telegram。<br>在手機瀏覽器選「加入主畫面」可當 App 使用。</p>
+<p class="note">🔔 補貨・上新・降價 → Discord 通知<br>📱 加入主畫面，當 App 用</p>
 <script>
 const RAW = "https://raw.githubusercontent.com/playhere888-cat/skylrk-restock-monitor/main/";
 const STORE = "skylrk.com";
@@ -641,6 +700,16 @@ async function load() {
     } else if (hbEl) {
       hbEl.textContent = "";
     }
+    // 首屏膠囊：有貨款式數 / 耳機狀態 / 監測狀態（純顯示）
+    const heroIn = document.getElementById("heroIn"), heroEar = document.getElementById("heroEar"), heroMon = document.getElementById("heroMon");
+    if (heroIn) heroIn.textContent = cards.reduce((n, c) => n + c.inCount, 0);
+    if (heroEar) {
+      const earIn = cards.filter(c => c.handle.startsWith("in-ear-wired-earbuds")).reduce((n, c) => n + c.inCount, 0);
+      heroEar.textContent = earIn ? `有貨 ${earIn}` : "售完";
+    }
+    if (heroMon) heroMon.textContent = hb.last_ok_at
+      ? (Math.floor((Date.now() - new Date(hb.last_ok_at).getTime()) / 60000) > 10 ? "停擺" : "正常")
+      : "–";
     render();
     refreshExternal().then(changed => { if (changed) load(); });
     trackSites();
@@ -785,7 +854,7 @@ function render() {
       <div class="head">${c.img ? `<a href="${url}"><img class="thumb" src="${esc(c.img)}" alt="${esc(c.title)}" loading="lazy"></a>` : ""}<div class="info">
       <h2><a href="${url}">${esc(c.title)}</a>${c.auto ? " 🆕" : ""}${c.soon ? `<span class="badge soon">即將發售</span>` : ""}${c.quick && !showSoon ? `<span class="badge quick">⭐ 快選</span>` : ""}${c.ext ? `<span class="badge host">${esc(host)}</span>` : ""}</h2>
       <div class="meta">${c.rows.length
-        ? `價格 ${fmtPrice(minPrice)} ${esc(c.currency)}${priceRange ? " 起" : ""}　·　${c.soon && !c.inCount ? `尚未開賣${WHY_TEXT[c.why] ? `<span class="why">（${WHY_TEXT[c.why]}）</span>` : ""}` : `有貨 ${c.inCount}/${c.rows.length} 款式`}`
+        ? `💲${fmtPrice(minPrice)} ${esc(c.currency)}${priceRange ? " 起" : ""}　·　${c.soon && !c.inCount ? `尚未開賣${WHY_TEXT[c.why] ? `<span class="why">（${WHY_TEXT[c.why]}）</span>` : ""}` : `✅ 有貨 ${c.inCount}/${c.rows.length}`}`
         : c.ext ? (c.checking ? "讀取庫存中…" : extBlockedNote(host))
         : "還沒在商店目錄找到，上架後會自動顯示"}${c.pub && showSoon ? `　·　頁面公開 ${new Date(c.pub).toLocaleDateString("zh-TW", { month: "numeric", day: "numeric" })}` : ""}${c.quick && !showSoon ? `<button class="linkbtn" data-unquick="${esc(c.handle)}">移除快選</button>` : ""}</div>
       <div class="variants">${c.rows.map(r => r.available
@@ -1595,6 +1664,6 @@ load();
 setInterval(() => { if (!document.hidden) load(); }, 60000);
 document.addEventListener("visibilitychange", () => { if (!document.hidden) load(); });
 </script>
-<p style="text-align:center;font-size:13px;opacity:.85;margin:18px 0 26px"><a href="share.html" style="color:inherit">分享給朋友：桌面程式下載與使用說明</a><br>結帳提醒：結帳頁的包裹保護（約 $2.98）是選購，不需要就點開關關掉再付款</p>
+<p class="foot-note"><a href="share.html">💻 桌面程式下載・分享給朋友</a><span class="warn">結帳提醒：包裹保護（約 $2.98）是選購，不需要就關掉再付款</span></p>
 </body>
 </html>
