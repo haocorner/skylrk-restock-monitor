@@ -1648,3 +1648,18 @@ class ShopAppTests(unittest.TestCase):
         state = {"_shop_app": {"https://shop.app/products/123": "kith.com"}}
         self.assertEqual(core.request_domain("https://shop.app/products/123?variant=4", state), "kith.com")
         self.assertEqual(core.request_domain("shop.app/products/999", state), "")
+
+
+class RepoMoveTests(unittest.TestCase):
+    def test_urls_follow_one_slug(self):
+        self.assertIn(core.REPO_SLUG, core.VERSION_URL)
+        self.assertTrue(core.DASHBOARD_URL.startswith(f"https://{core.REPO_OWNER}.github.io/{core.REPO_NAME}/"))
+        self.assertIn(core.REPO_URL, core.USER_AGENT)
+        self.assertEqual(core.RELAY_REPO, core.REPO_SLUG)
+
+    def test_saved_old_name_moves(self):
+        for old in core.OLD_REPO_SLUGS:
+            self.assertEqual(core.current_repo(old), core.REPO_SLUG)
+            self.assertEqual(core.current_repo(old.upper() + "/"), core.REPO_SLUG)
+        self.assertEqual(core.current_repo("someone/fork"), "someone/fork")
+        self.assertEqual(core.current_repo(""), core.REPO_SLUG)

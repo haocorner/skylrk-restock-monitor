@@ -369,7 +369,13 @@
 <main id="list"><p class="note">載入庫存中…</p></main>
 <p class="note">🔔 補貨・上新・降價 → Discord 通知<br>📱 加入主畫面，當 App 用</p>
 <script>
-const RAW = "https://raw.githubusercontent.com/haocorner/skylrk-restock-monitor/main/";
+// The repo this page belongs to: read from the Pages address (owner.github.io/repo/),
+// so a renamed account or moved repo keeps working; the constant is for local copies.
+const REPO = (() => {
+  const own = location.hostname.match(/^([a-z0-9-]+)\.github\.io$/i), name = location.pathname.split("/").filter(Boolean)[0];
+  return own && name ? `${own[1]}/${name}` : "haocorner/skylrk-restock-monitor";
+})();
+const RAW = `https://raw.githubusercontent.com/${REPO}/main/`;
 const STORE = "skylrk.com";
 let picked = {}; // handle -> 使用者點選要一起結帳的款式 id 陣列（未設定時依尺寸優先順序）
 
@@ -429,7 +435,6 @@ function checkoutUrl(items, host = STORE) {
   return `https://${host}/cart/${items.map(([id, n]) => `${id}:${n}`).join(",")}?checkout${qs ? "&" + qs : ""}`;
 }
 // Shops the GitHub monitor reads for the page (no browser block there): host -> data.
-const REPO = "haocorner/skylrk-restock-monitor";
 let ghStores = new Map();
 let ghBlocked = {};   // host -> {error, not_shopify, at}: GitHub tried and could not read it
 // Blocked record that is newer than any request sent from this browser since.

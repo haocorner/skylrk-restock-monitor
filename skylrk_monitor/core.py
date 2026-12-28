@@ -28,7 +28,23 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 APP_NAME = "Restock Radar"
-USER_AGENT = "restock-radar/2.0 (+https://github.com/haocorner/skylrk-restock-monitor)"
+# Where this project lives on GitHub. Every URL below is built from it, so a
+# move is one edit here (plus OLD_REPO_SLUGS, so settings saved earlier follow).
+REPO_SLUG = "haocorner/skylrk-restock-monitor"
+OLD_REPO_SLUGS = ("playhere888-cat/skylrk-restock-monitor",)
+REPO_OWNER, REPO_NAME = REPO_SLUG.split("/")
+REPO_URL = f"https://github.com/{REPO_SLUG}"
+RAW_BASE = f"https://raw.githubusercontent.com/{REPO_SLUG}/main/"
+PAGES_URL = f"https://{REPO_OWNER}.github.io/{REPO_NAME}/"
+USER_AGENT = f"restock-radar/2.0 (+{REPO_URL})"
+
+
+def current_repo(slug):
+    """A repo name saved before the project moved -> where it is now."""
+    slug = (slug or "").strip().strip("/")
+    if slug.lower() in (o.lower() for o in OLD_REPO_SLUGS):
+        return REPO_SLUG
+    return slug or REPO_SLUG
 ROOT = Path(__file__).resolve().parent.parent
 
 
@@ -1277,14 +1293,14 @@ def product_image(product):
     return img
 
 
-DASHBOARD_URL = "https://haocorner.github.io/skylrk-restock-monitor/"
-SHARE_URL = "https://haocorner.github.io/skylrk-restock-monitor/share.html"
+DASHBOARD_URL = PAGES_URL
+SHARE_URL = PAGES_URL + "share.html"
 
 # Desktop app version. Bump together with version.json in the repo root on
 # every desktop release; installed apps compare against version.json and
 # remind the user in-app when a newer build is published.
 APP_VERSION = "2.2.3"
-VERSION_URL = "https://raw.githubusercontent.com/haocorner/skylrk-restock-monitor/main/version.json"
+VERSION_URL = RAW_BASE + "version.json"
 
 
 def _version_tuple(v):
@@ -3491,7 +3507,7 @@ def web_watch_finish(config, state, domain):
 # Shops that block GitHub's servers usually still answer a home connection.
 # The desktop app can upload what it read (catalog snapshots) to relay.json in
 # the repo; the web page merges it with what the GitHub monitor reads.
-RELAY_REPO = "haocorner/skylrk-restock-monitor"
+RELAY_REPO = REPO_SLUG
 RELAY_PATH = "relay.json"
 
 
@@ -3548,6 +3564,7 @@ def relay_sync(config, state, token, repo=RELAY_REPO, last_digest=None, opener=N
     token = (token or "").strip()
     if not re.fullmatch(r"(github_pat_|ghp_)[A-Za-z0-9_]{20,}", token):
         raise ValueError("GitHub 存取權杖格式不對（應該是 github_pat_… 或 ghp_… 開頭）。")
+    repo = current_repo(repo)   # a name saved before the move: GitHub does not redirect the upload (PUT)
     if not re.fullmatch(r"[\w.-]+/[\w.-]+", repo or ""):
         raise ValueError(f"專案名稱不對：{repo!r}（例：{RELAY_REPO}）")
     payload = relay_payload(config, state, drops=drops)

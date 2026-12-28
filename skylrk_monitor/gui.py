@@ -100,7 +100,11 @@ def _browser_command(kind, profile=""):
 def load_settings():
     core.migrate_legacy_file("settings.json")
     data = core.load_json(SETTINGS_PATH, {})
-    return data if isinstance(data, dict) else {}
+    data = data if isinstance(data, dict) else {}
+    if data.get("relay_repo") and core.current_repo(data["relay_repo"]) != data["relay_repo"]:
+        data["relay_repo"] = core.current_repo(data["relay_repo"])   # the project moved on GitHub
+        save_settings(data)
+    return data
 
 
 def save_settings(data):
