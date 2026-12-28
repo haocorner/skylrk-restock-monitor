@@ -245,12 +245,51 @@ for (const width of WIDTHS) {
       ok(before !== after, `${tag} 變體 chip 切換`, `${before} -> ${after}`);
       await page.locator('#list button.v.in').first().click(); await page.waitForTimeout(400);
     }
-    // 即將發售 / 發售日曆 / 返回
+    // 多品牌首頁：品牌列（SKYLRK 第一顆＋加品牌）與上方三顆可按篩選
+    const brandBar = await page.evaluate(() => [...document.querySelectorAll('#brands .brand')].map(b => b.textContent.trim()));
+    ok(brandBar.length >= 2 && /SKYLRK/.test(brandBar[0]) && brandBar.some(t => t.includes('加品牌')),
+      `${tag} 品牌列 SKYLRK 第一顆＋加品牌鈕`, brandBar.join(' | '));
+    ok(await page.evaluate(() => !document.getElementById('heroEar')), `${tag} 無寫死耳機卡`);
+    if (await click('#heroInBtn', '上方有貨篩選')) {
+      const st = await page.evaluate(() => ({
+        pressed: document.getElementById('heroInBtn').getAttribute('aria-pressed'),
+        cards: [...document.querySelectorAll('#list .card')].map(c => c.querySelectorAll('.variants button.v.in').length),
+      }));
+      ok(st.pressed === 'true' && st.cards.length > 0 && st.cards.every(n => n > 0),
+        `${tag} 有貨篩選只剩有貨卡`, JSON.stringify(st));
+      await click('#heroInBtn', '上方有貨篩選(取消)');
+      const back = await page.evaluate(() => document.querySelectorAll('#list .card').length);
+      ok(back === d.cards.length, `${tag} 取消有貨篩選回復全部`, `${back} vs ${d.cards.length}`);
+    }
+    if (await click('#heroMonBtn', '上方監測狀態')) {
+      const hbVis = await page.evaluate(() => document.getElementById('heartbeat').style.display !== 'none'
+        && document.getElementById('heartbeat').textContent.length > 0);
+      ok(hbVis, `${tag} 監測狀態詳情展開`);
+      await click('#heroMonBtn', '上方監測狀態(收起)');
+    }
+    if (await click('#addBrand', '加品牌')) {
+      const focused = await page.evaluate(() => document.activeElement?.id);
+      ok(focused === 'q', `${tag} 加品牌聚焦貼網址欄`, String(focused));
+    }
+    // 即將發售（上方三顆）/ 發售日曆 / 返回；卡片標題不重複（一件一張）
+    if (await click('#heroSoonBtn', '上方即將發售')) {
+      const pressed = await page.getAttribute('#heroSoonBtn', 'aria-pressed');
+      const soon = await page.evaluate(() => {
+        const titles = [...document.querySelectorAll('#list .card h2')].map(h => h.textContent.trim());
+        return { titles, txt: document.getElementById('list').textContent.slice(0, 80),
+                 heroN: document.getElementById('heroSoon').textContent };
+      });
+      ok(pressed === 'true' && soon.txt.length > 0, `${tag} 即將發售頁內容`, soon.txt);
+      ok(new Set(soon.titles).size === soon.titles.length, `${tag} 即將發售卡片不重複`,
+        `${soon.titles.length} 張: ${soon.titles.join(' | ').slice(0, 160)}`);
+      ok(String(soon.titles.length) === String(soon.heroN).trim() || soon.titles.length === 0,
+        `${tag} 即將數字與卡片數一致`, `hero=${soon.heroN} cards=${soon.titles.length}`);
+      await shot(page, `index-${width}-soon`);
+      await click('#heroSoonBtn', '上方即將發售(返回)');
+    }
     if (await click('#soonBtn', '即將發售')) {
       const pressed = await page.getAttribute('#soonBtn', 'aria-pressed');
-      const txt = await page.evaluate(() => document.getElementById('list').textContent.slice(0, 80));
-      ok(pressed === 'true' && txt.length > 0, `${tag} 即將發售頁內容`, txt);
-      await shot(page, `index-${width}-soon`);
+      ok(pressed === 'true', `${tag} 工具列即將鈕同步`, String(pressed));
       await click('#soonBtn', '即將發售(返回)');
     }
     if (await click('#calBtn', '發售日曆')) {

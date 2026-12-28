@@ -205,6 +205,21 @@
     border-radius:999px; padding:13px 22px; min-height:48px; }
   .foot-note .warn { display:block; color:#7A8798; font-size:13px; }
   dialog.sheet { border-radius:28px; }
+  /* 多品牌首頁 2026-12-28：品牌列＋三顆可按篩選 */
+  .brands { display:flex; gap:8px; overflow-x:auto; padding:12px 2px 4px; scrollbar-width:none; align-items:center; }
+  .brands::-webkit-scrollbar { display:none; }
+  .brand { flex:0 0 auto; display:flex; align-items:center; gap:6px; border:0; cursor:pointer; font-family:inherit;
+    background:rgba(255,255,255,.92); color:#26303B; border-radius:999px; padding:11px 16px; min-height:48px;
+    font-size:15px; font-weight:800; box-shadow:0 4px 12px rgba(190,140,80,.14); }
+  .brand.on { background:#26303B; color:#fff; }
+  .brand .n { background:#EFE7FF; color:#6D3FD1; border-radius:999px; padding:1px 8px; font-size:11px; font-weight:800; }
+  .brand.on .n { background:#FFD166; color:#26303B; }
+  .brand.add { background:#FF7A45; color:#fff; }
+  .brand .rm { border:0; background:rgba(38,48,59,.10); color:inherit; border-radius:50%; width:28px; height:28px;
+    font-size:12px; cursor:pointer; padding:0; }
+  button.cap { border:0; cursor:pointer; font-family:inherit; width:100%; -webkit-tap-highlight-color:transparent; }
+  button.cap:active { transform:scale(.97); }
+  button.cap.on { outline:3px solid #FF7A45; outline-offset:2px; }
   @media (max-width:420px) {
     header h1 { font-size:30px; }
     .hero .cap .big { font-size:25px; }
@@ -218,11 +233,12 @@
 <body>
 <header>
   <h1><span class="wave">📡</span> DROP RADAR</h1>
-  <div class="sub"><span class="dot" id="dot">●</span> SKYLRK 補貨監測　<span id="updated">載入中…</span><span class="age" id="age"></span></div>
-  <div class="hero" aria-label="目前狀態">
-    <div class="cap good"><div class="ic">🛒</div><div class="big" id="heroIn">–</div><div class="lbl">有貨款式</div></div>
-    <div class="cap hot"><div class="ic">🎧</div><div class="big" id="heroEar">–</div><div class="lbl">耳機</div></div>
-    <div class="cap"><div class="ic">💓</div><div class="big" id="heroMon">–</div><div class="lbl">監測中</div></div>
+  <div class="sub"><span class="dot" id="dot">●</span> <span id="brandLabel">多品牌補貨監測</span>　<span id="updated">載入中…</span><span class="age" id="age"></span></div>
+  <div class="brands" id="brands" aria-label="品牌列"></div>
+  <div class="hero" aria-label="篩選">
+    <button type="button" class="cap good" id="heroInBtn" aria-pressed="false"><div class="ic">🛒</div><div class="big" id="heroIn">–</div><div class="lbl">有貨款式</div></button>
+    <button type="button" class="cap hot" id="heroSoonBtn" aria-pressed="false"><div class="ic">🔜</div><div class="big" id="heroSoon">–</div><div class="lbl">即將發售</div></button>
+    <button type="button" class="cap" id="heroMonBtn" aria-pressed="false"><div class="ic">💓</div><div class="big" id="heroMon">–</div><div class="lbl">監測狀態</div></button>
   </div>
   <div class="sub" id="heartbeat"></div>
 </header>
@@ -339,7 +355,6 @@
     </div>
   </form>
 </dialog>
-<div class="sites" id="sites" hidden></div>
 <div class="toast" id="toast" role="status" hidden></div>
 <main id="list"><p class="note">載入庫存中…</p></main>
 <p class="note">🔔 補貨・上新・降價 → Discord 通知<br>📱 加入主畫面，當 App 用</p>
@@ -443,6 +458,7 @@ let catalogItems = [];
 let browse = null;   // { host, label, items, error } while browsing a pasted shop / collection link
 let showCal = false, relayDrops = [], relayPages = [], intel = { items: [], keywords: [], feeds: {} }, intelAll = false;
 let showSoon = false, query = "", lastData = null, lastSoon = [], loading = false, staleWarn = false;
+let onlyInStock = false, showHb = false, lastHb = {};
 
 // ----- 快選：貼商品網址加入（只存在這個瀏覽器）-----
 const QUICK_KEY = "mnbot.quick.v1";
@@ -700,16 +716,8 @@ async function load() {
     } else if (hbEl) {
       hbEl.textContent = "";
     }
-    // 首屏膠囊：有貨款式數 / 耳機狀態 / 監測狀態（純顯示）
-    const heroIn = document.getElementById("heroIn"), heroEar = document.getElementById("heroEar"), heroMon = document.getElementById("heroMon");
-    if (heroIn) heroIn.textContent = cards.reduce((n, c) => n + c.inCount, 0);
-    if (heroEar) {
-      const earIn = cards.filter(c => c.handle.startsWith("in-ear-wired-earbuds")).reduce((n, c) => n + c.inCount, 0);
-      heroEar.textContent = earIn ? `有貨 ${earIn}` : "售完";
-    }
-    if (heroMon) heroMon.textContent = hb.last_ok_at
-      ? (Math.floor((Date.now() - new Date(hb.last_ok_at).getTime()) / 60000) > 10 ? "停擺" : "正常")
-      : "–";
+    lastHb = hb;
+    updateHero(); renderBrands();
     render();
     refreshExternal().then(changed => { if (changed) load(); });
     trackSites();
@@ -751,8 +759,63 @@ function extBlockedNote(host) {
   return `這家商店不讓網頁直接讀庫存。<a data-ghwatch="${esc(hostKey(host))}" href="${esc(watchUrl(host))}" target="_blank" rel="noopener">交給 GitHub 監測</a>，或複製網址到桌面程式`;
 }
 
+// 即將發售合併去重：hostKey+handle（www 有無視為同一站），一件一張卡。
+const soonKey = c => hostKey(c.host || STORE) + "/" + String(c.handle).split("/").pop().toLowerCase();
+function soonCards() {
+  const seen = new Set(), out = [];
+  for (const c of lastSoon.concat(extSoonCards())) {
+    const k = soonKey(c);
+    if (seen.has(k)) continue;
+    seen.add(k); out.push(c);
+  }
+  return out;
+}
+// 三顆篩選的數字隨目前品牌即時算：瀏覽其他品牌時用該品牌商品，否則用主監測清單。
+function updateHero() {
+  const inEl = document.getElementById("heroIn"), soonEl = document.getElementById("heroSoon"), monEl = document.getElementById("heroMon");
+  if (!inEl) return;
+  if (browse && browse.items) {
+    inEl.textContent = browse.items.reduce((n, it) => n + (it.inCount || 0), 0);
+    soonEl.textContent = browse.items.filter(it => it.soon).length;
+    monEl.textContent = "瀏覽中";
+  } else if (browse) {
+    inEl.textContent = "–"; soonEl.textContent = "–"; monEl.textContent = browse.error ? "讀不到" : "讀取中";
+  } else {
+    inEl.textContent = (lastData || []).reduce((n, c) => n + c.inCount, 0);
+    soonEl.textContent = soonCards().length;
+    monEl.textContent = lastHb.last_ok_at
+      ? (Math.floor((Date.now() - new Date(lastHb.last_ok_at).getTime()) / 60000) > 10 ? "停擺" : "正常") : "–";
+  }
+  const lbl = document.getElementById("brandLabel");
+  if (lbl) lbl.textContent = browse ? browse.host + " 補貨監測" : "多品牌補貨監測";
+  document.getElementById("heroInBtn").classList.toggle("on", onlyInStock);
+  document.getElementById("heroInBtn").setAttribute("aria-pressed", String(onlyInStock));
+  document.getElementById("heroSoonBtn").classList.toggle("on", showSoon);
+  document.getElementById("heroSoonBtn").setAttribute("aria-pressed", String(showSoon));
+  document.getElementById("heroMonBtn").classList.toggle("on", showHb);
+  document.getElementById("heroMonBtn").setAttribute("aria-pressed", String(showHb));
+  const hbEl = document.getElementById("heartbeat");
+  if (hbEl) hbEl.style.display = showHb ? "" : "none";
+}
+// 品牌列：SKYLRK 第一顆＋使用者加的品牌（sites 紀錄，存 localStorage）＋加品牌鈕。
+function renderBrands() {
+  const el = document.getElementById("brands");
+  if (!el) return;
+  const cur = browse ? hostKey(browse.host) : hostKey(STORE);
+  const seen = new Set([hostKey(STORE)]);
+  const mine = sites.filter(x => { const k = hostKey(x.host); if (seen.has(k)) return false; seen.add(k); return true; });
+  el.innerHTML =
+    `<button type="button" class="brand${cur === hostKey(STORE) && !browse ? " on" : ""}" data-brand="${STORE}">🏷️ SKYLRK</button>` +
+    mine.map(x => {
+      const n = (siteSoon[x.id] || []).length;
+      return `<span class="brand${cur === hostKey(x.host) ? " on" : ""}" data-site="${esc(x.id)}" role="button" tabindex="0">${esc(x.host)}${x.col ? "・" + esc(x.label) : ""}${n ? `<span class="n">即將 ${n}</span>` : ""}<button class="rm" data-rmsite="${esc(x.id)}" aria-label="移除品牌">✕</button></span>`;
+    }).join("") +
+    `<button type="button" class="brand add" id="addBrand">＋ 加品牌</button>`;
+}
+
 function renderBrowse(list, terms) {
   const b = browse;
+  updateHero(); renderBrands();
   const head = `<div class="browse-head"><b>${esc(b.host)}・${esc(b.label)}${b.items ? `（${b.items.length}）` : ""}</b>
     <button class="chip" id="closeBrowse">✕ 返回</button></div>`;
   if (!b.items && !b.error) { list.innerHTML = head + `<p class="note">讀取商品清單中…</p>`; return; }
@@ -789,7 +852,7 @@ function renderBrowse(list, terms) {
   const matched = b.items.filter(it => !terms.length || terms.some(q => it.title.toLowerCase().includes(q)));
   const soldOut = it => it.total > 0 && !it.inCount && !it.soon;   // 售完（即將發售的不算）
   const nSold = matched.filter(soldOut).length;
-  const items = b.showSold ? matched : matched.filter(it => !soldOut(it));
+  const items = (b.showSold && !onlyInStock ? matched : matched.filter(it => !soldOut(it))).filter(it => !onlyInStock || it.inCount > 0);
   const ghNote = b.gh ? `<p class="note">這家店擋網頁直接讀取，以下是${b.gh.src === "desktop" ? "桌面程式同步" : " GitHub 監測讀到"}的整間店商品${b.gh.checked ? `（${b.gh.checked.toLocaleString("zh-TW", { hour12: false })} 更新）` : ""}，結帳前以商店頁為準。</p>` : "";
   const by = { instock: (x, y) => (y.inCount > 0) - (x.inCount > 0), new: (x, y) => String(y.pub || "").localeCompare(String(x.pub || "")),
                low: (x, y) => x.price - y.price, high: (x, y) => (isFinite(y.price) ? y.price : -1) - (isFinite(x.price) ? x.price : -1) }[b.sort];
@@ -819,9 +882,10 @@ function render() {
   const scrollY = window.scrollY;
   const terms = expandQuery(query.trim().toLowerCase()).split(/\s+/).filter(Boolean);
   if (browse) { renderBrowse(list, terms); return; }
+  updateHero(); renderBrands();
   if (showCal) { renderCal(list); return; }
-  const source = showSoon ? lastSoon.concat(extSoonCards()) : lastData;
-  const shown = source.filter(c =>
+  const source = showSoon ? soonCards() : lastData;
+  const shown = source.filter(c => (!onlyInStock || c.inCount > 0) &&
     (!terms.length || terms.some(q => c.title.toLowerCase().includes(q) || c.handle.toLowerCase().includes(q) || c.search.includes(q) || c.rows.some(r => r.label.toLowerCase().includes(q))))
   ).sort((a, b) => showSoon ? 0 :
     (b.quick - a.quick) ||
@@ -879,14 +943,29 @@ document.getElementById("list").addEventListener("change", e => {
   const sel = e.target.closest("select.sz");
   if (sel) sel.parentElement.querySelector("a.btn.buy").href = sel.value;
 });
-document.getElementById("sites").addEventListener("click", e => {
+document.getElementById("brands").addEventListener("click", e => {
   const rm = e.target.closest("[data-rmsite]");
-  if (rm) { sites = sites.filter(x => x.id !== rm.dataset.rmsite); delete siteSoon[rm.dataset.rmsite]; saveSites(); renderSites(); if (showSoon) render(); return; }
+  if (rm) { const rec = sites.find(x => x.id === rm.dataset.rmsite);
+    sites = sites.filter(x => x.id !== rm.dataset.rmsite); delete siteSoon[rm.dataset.rmsite];
+    saveSites(); if (browse && rec && hostKey(browse.host) === hostKey(rec.host)) browse = null;
+    renderBrands(); render(); return; }
+  if (e.target.closest("#addBrand")) {
+    toast("貼上品牌官網或分類網址（例：https://品牌官網/collections/all），就會加入品牌列追蹤。");
+    const q = document.getElementById("q"); q.focus(); q.scrollIntoView({ block: "center" }); return; }
+  if (e.target.closest("[data-brand]")) { browse = null; showSoonView(false); setCal(false); render(); return; }
   const chip = e.target.closest("[data-site]");
   if (!chip) return;
   const rec = sites.find(x => x.id === chip.dataset.site);
   if (rec) { query = ""; qEl.value = ""; openBrowse(rec.host, new URL(rec.url)); }
 });
+// 上方三顆：有貨篩選 / 即將發售 / 監測狀態詳情
+document.getElementById("heroInBtn").addEventListener("click", () => {
+  onlyInStock = !onlyInStock; if (onlyInStock) { showSoon = false; document.getElementById("soonBtn").classList.remove("on"); }
+  setCal(false); render();
+  toast(onlyInStock ? "只看有貨款式，再按一次取消。" : "顯示全部款式。");
+});
+document.getElementById("heroSoonBtn").addEventListener("click", () => { browse = null; setCal(false); showSoonView(!showSoon); });
+document.getElementById("heroMonBtn").addEventListener("click", () => { showHb = !showHb; updateHero(); });
 document.getElementById("list").addEventListener("click", e => {
   const add = e.target.closest("[data-quick]");
   if (add) { addQuick(add.dataset.quick); toast("已加入快選：開賣後會出現在主清單最上面，可直接選尺寸結帳。"); load(); return; }
@@ -932,7 +1011,7 @@ document.getElementById("list").addEventListener("click", e => {
   if (rm) { quick = quick.filter(h => h !== rm.dataset.unquick); saveQuick(); toast("已移除快選。"); load(); return; }
   const chip = e.target.closest("button.v.in");
   if (!chip) return;
-  const c = (showSoon ? lastSoon.concat(extSoonCards()) : lastData).find(x => x.handle === chip.dataset.handle);
+  const c = (showSoon ? soonCards() : lastData).find(x => x.handle === chip.dataset.handle);
   const inIds = c.rows.filter(r => r.available).map(r => String(r.id));
   const cur = (picked[c.handle] ?? defaultPick(c, c.rows.filter(r => r.available))).filter(id => inIds.includes(id));
   const id = chip.dataset.id;
@@ -1309,15 +1388,7 @@ async function followWatch(host) {
   }
 }
 
-function renderSites() {
-  const el = document.getElementById("sites");
-  el.hidden = !sites.length;
-  el.innerHTML = `<span class="lbl">網站紀錄</span>` + sites.map(x => {
-    const n = (siteSoon[x.id] || []).length;
-    const st = STATUS_BADGE[diag[hostKey(x.host)]?.status];
-    return `<span class="site" data-site="${esc(x.id)}">${esc(x.host)}${x.col ? "・" + esc(x.label) : ""}${n ? `<span class="n">即將 ${n}</span>` : st ? `<span class="n ${st[0]}">${st[1]}</span>` : ""}<button class="rm" data-rmsite="${esc(x.id)}" aria-label="移除紀錄">✕</button></span>`;
-  }).join("");
-}
+function renderSites() { renderBrands(); }
 // Check every recorded site (at most every 5 minutes) for upcoming products.
 let lastTrack = 0;
 async function trackSites(force) {
@@ -1348,11 +1419,12 @@ function extSoonCards() {
   });
   ghSoon.push(...quickSoon);
   for (const list of [...Object.values(siteSoon), ...ghSoon]) for (const it of list) {
-    const key = it.host === STORE ? it.handle : extKey(it.host, it.handle);
-    if (seenKeys.has(key) || (it.host === STORE && lastSoon.some(c => c.handle === it.handle))) continue;
-    seenKeys.add(key);
+    const key = hostKey(it.host) === hostKey(STORE) ? it.handle : extKey(hostKey(it.host), it.handle);
+    const dk = hostKey(it.host) + "/" + String(it.handle).toLowerCase();
+    if (seenKeys.has(dk) || (hostKey(it.host) === hostKey(STORE) && lastSoon.some(c => c.handle === it.handle))) continue;
+    seenKeys.add(dk);
     const rows = it.vars.map(v => ({ label: v.title, id: v.id, price: it.price, available: v.available }));
-    out.push({ handle: key, host: it.host, ext: it.host !== STORE, title: it.title, rows, inCount: 0, img: it.img, pub: it.pub,
+    out.push({ handle: key, host: hostKey(it.host), ext: hostKey(it.host) !== hostKey(STORE), title: it.title, rows, inCount: 0, img: it.img, pub: it.pub,
                soon: true, why: it.why || "", quick: quick.includes(key), currency: "", qty: 1, tprio: [], sprio: [], search: it.host });
   }
   return out;
@@ -1405,7 +1477,7 @@ qEl.addEventListener("input", e => {
 });
 function showSoonView(on) {
   if (on) setCal(false);
-  showSoon = on;
+  showSoon = on; updateHero();
   const b = document.getElementById("soonBtn");
   b.classList.toggle("on", on); b.setAttribute("aria-pressed", String(on));
   render();
@@ -1414,6 +1486,7 @@ document.getElementById("soonBtn").addEventListener("click", () => { browse = nu
 document.getElementById("calBtn").addEventListener("click", () => { browse = null; showSoon = false;
   document.getElementById("soonBtn").classList.remove("on"); setCal(!showCal); render(); });
 document.getElementById("refresh").addEventListener("click", load);
+renderBrands(); updateHero();
 
 // ----- 結帳設定面板 -----
 const dlg = document.getElementById("setDlg"), msg = document.getElementById("setMsg");
