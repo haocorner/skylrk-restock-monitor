@@ -3,8 +3,8 @@
 版本：2026-12-20。開工前先讀全域偏好，再讀本檔；衝突時本檔優先。
 
 ## 專案
-- Repo：playhere888-cat/skylrk-restock-monitor；監測 skylrk.com 補貨與上新。
-- 監測頁：https://playhere888-cat.github.io/skylrk-restock-monitor/
+- Repo：haocorner/skylrk-restock-monitor；監測 skylrk.com 補貨與上新。
+- 監測頁：https://haocorner.github.io/skylrk-restock-monitor/
 
 ## 鐵則
 - 只監測與通知，**不代搶、不自動購買、不自動付款**；桌面程式可自動開結帳頁，不可自動付款（程式會分享給朋友）。

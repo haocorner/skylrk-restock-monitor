@@ -3,7 +3,7 @@
 //       按鍵逐一點擊（搜尋中文別名、即將發售、發售日曆、重新整理、結帳設定對話框、
 //       變體 chip、排序）、結帳連結數量規則（耳機 ×5、其他 ×1，只驗 href 不下單）、
 //       USD 價格、包裹保護提醒、OG 分享預覽、state 過期/抓不到時的表現。
-//   node tools/sweep.mjs              # 線上站 https://playhere888-cat.github.io/skylrk-restock-monitor/
+//   node tools/sweep.mjs              # 線上站 https://haocorner.github.io/skylrk-restock-monitor/
 //   node tools/sweep.mjs --local      # 本機 docs/（推送前；資料仍抓線上 state.json）
 //   選項：--widths=390,1280  --shots=目錄（存截圖）
 // 需要 playwright-core（或 playwright）與 Chromium：PLAYWRIGHT=/path/to/playwright-core
@@ -20,7 +20,7 @@ const arg = k => { const a = process.argv.find(x => x === '--' + k || x.startsWi
 const LOCAL = !!arg('local');
 const WIDTHS = String(arg('widths') || '390,1280').split(',').map(Number);
 const SHOTS = arg('shots');
-const LIVE = 'https://playhere888-cat.github.io/skylrk-restock-monitor/';
+const LIVE = 'https://haocorner.github.io/skylrk-restock-monitor/';
 const root = path.join(path.dirname(fileURLToPath(import.meta.url)), '..', 'docs');
 
 function findChrome() {
@@ -391,7 +391,7 @@ for (const width of WIDTHS) {
     if (width === WIDTHS[0]) { R.metrics.share = { loadMs: Date.now() - t0, downloads: d.downloads, buildStatus: d.buildStatus, buildHidden: d.buildHidden, controls: lay.controls }; R.metrics.ogShare = d.og; }
     ok(d.downloads.length === 3, `${tag} 分享頁 3 個下載按鈕`, JSON.stringify(d.downloads.map(x => x.href)));
     for (const dl of d.downloads)
-      ok(/github\.com\/playhere888-cat\/skylrk-restock-monitor\/releases\/download\/desktop-v1\/ShopifyMonitor-.+\.zip$/.test(dl.href),
+      ok(/github\.com\/haocorner\/skylrk-restock-monitor\/releases\/download\/desktop-v1\/ShopifyMonitor-.+\.zip$/.test(dl.href),
         `${tag} 下載連結指向 release 資產`, dl.href);
     ok(d.has298, `${tag} 分享頁包裹保護提醒存在`);
     ok(!!d.og['og:title'] && !!d.og['og:description'] && !!d.og['og:image'], `${tag} 分享頁 OG 標題/描述/附圖`, JSON.stringify(d.og));
@@ -407,11 +407,11 @@ for (const width of WIDTHS) {
 
 // ---------- OG 附圖與下載資產可載入（HEAD） ----------
 for (const [name, url] of [
-  ['OG 附圖', 'https://playhere888-cat.github.io/skylrk-restock-monitor/og-image.png'],
+  ['OG 附圖', 'https://haocorner.github.io/skylrk-restock-monitor/og-image.png'],
   ['icon.svg', LIVE + 'icon.svg'], ['manifest', LIVE + 'manifest.webmanifest'],
-  ['Windows 下載資產', 'https://github.com/playhere888-cat/skylrk-restock-monitor/releases/download/desktop-v1/ShopifyMonitor-Windows.zip'],
-  ['macOS 下載資產', 'https://github.com/playhere888-cat/skylrk-restock-monitor/releases/download/desktop-v1/ShopifyMonitor-macOS.zip'],
-  ['macOS Intel 下載資產', 'https://github.com/playhere888-cat/skylrk-restock-monitor/releases/download/desktop-v1/ShopifyMonitor-macOS-Intel.zip'],
+  ['Windows 下載資產', 'https://github.com/haocorner/skylrk-restock-monitor/releases/download/desktop-v1/ShopifyMonitor-Windows.zip'],
+  ['macOS 下載資產', 'https://github.com/haocorner/skylrk-restock-monitor/releases/download/desktop-v1/ShopifyMonitor-macOS.zip'],
+  ['macOS Intel 下載資產', 'https://github.com/haocorner/skylrk-restock-monitor/releases/download/desktop-v1/ShopifyMonitor-macOS-Intel.zip'],
 ]) {
   try {
     const r = await fetch(url, { method: 'HEAD', redirect: 'follow' });

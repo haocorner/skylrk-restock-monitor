@@ -4,7 +4,7 @@ The app first tries PRESETS_URL (presets.json in the repo, so lists can be
 updated without a new release) and falls back to this copy when offline.
 """
 
-PRESETS_URL = "https://raw.githubusercontent.com/playhere888-cat/skylrk-restock-monitor/main/presets.json"
+PRESETS_URL = "https://raw.githubusercontent.com/haocorner/skylrk-restock-monitor/main/presets.json"
 
 BUILTIN = {
     "version": 1,

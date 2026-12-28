@@ -28,7 +28,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
 APP_NAME = "Restock Radar"
-USER_AGENT = "restock-radar/2.0 (+https://github.com/playhere888-cat/skylrk-restock-monitor)"
+USER_AGENT = "restock-radar/2.0 (+https://github.com/haocorner/skylrk-restock-monitor)"
 ROOT = Path(__file__).resolve().parent.parent
 
 
@@ -1277,14 +1277,14 @@ def product_image(product):
     return img
 
 
-DASHBOARD_URL = "https://playhere888-cat.github.io/skylrk-restock-monitor/"
-SHARE_URL = "https://playhere888-cat.github.io/skylrk-restock-monitor/share.html"
+DASHBOARD_URL = "https://haocorner.github.io/skylrk-restock-monitor/"
+SHARE_URL = "https://haocorner.github.io/skylrk-restock-monitor/share.html"
 
 # Desktop app version. Bump together with version.json in the repo root on
 # every desktop release; installed apps compare against version.json and
 # remind the user in-app when a newer build is published.
 APP_VERSION = "2.2.3"
-VERSION_URL = "https://raw.githubusercontent.com/playhere888-cat/skylrk-restock-monitor/main/version.json"
+VERSION_URL = "https://raw.githubusercontent.com/haocorner/skylrk-restock-monitor/main/version.json"
 
 
 def _version_tuple(v):
@@ -3491,7 +3491,7 @@ def web_watch_finish(config, state, domain):
 # Shops that block GitHub's servers usually still answer a home connection.
 # The desktop app can upload what it read (catalog snapshots) to relay.json in
 # the repo; the web page merges it with what the GitHub monitor reads.
-RELAY_REPO = "playhere888-cat/skylrk-restock-monitor"
+RELAY_REPO = "haocorner/skylrk-restock-monitor"
 RELAY_PATH = "relay.json"
 
 

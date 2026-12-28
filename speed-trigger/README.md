@@ -5,7 +5,7 @@ Cloudflare Worker，每 5 分鐘（24 小時）觸發 `monitor.yml` 的 workflow
 
 ## 部署（Workers Builds Git 整合）
 1. Cloudflare Dashboard → Workers & Pages → Create → Import a repository，
-   選 `playhere888-cat/skylrk-restock-monitor`，Root directory 填 `speed-trigger`。
+   選 `haocorner/skylrk-restock-monitor`，Root directory 填 `speed-trigger`。
 2. 部署後到該 Worker → Settings → Variables and Secrets，新增 Secret：
    名稱 `GH_TOKEN`，值為 GitHub fine-grained PAT
    （只選此 repo，Repository permissions → Actions: Read and write）。

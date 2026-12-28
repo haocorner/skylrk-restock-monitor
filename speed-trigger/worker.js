@@ -1,9 +1,9 @@
 // SKYLRK restock monitor 外部觸發器（Cloudflare Workers Cron）
 // 每 5 分鐘觸發 monitor.yml 的 workflow_dispatch（24 小時，不分時段）。
 // GitHub 內建 */5 排程留作備援；Muse 備援守望與通知規則不變。
-// 需要 secret GH_TOKEN：fine-grained PAT，只給 playhere888-cat/skylrk-restock-monitor
+// 需要 secret GH_TOKEN：fine-grained PAT，只給 haocorner/skylrk-restock-monitor
 // 的 Actions: Read and write。密鑰只填在 Cloudflare，不寫進檔案。
-const OWNER="playhere888-cat", REPO="skylrk-restock-monitor", WORKFLOW="monitor.yml";
+const OWNER="haocorner", REPO="skylrk-restock-monitor", WORKFLOW="monitor.yml";
 const API=`https://api.github.com/repos/${OWNER}/${REPO}`;
 async function gh(env,path,init={}){return fetch(`${API}${path}`,{...init,headers:{Authorization:`Bearer ${env.GH_TOKEN}`,Accept:"application/vnd.github+json","Content-Type":"application/json","X-GitHub-Api-Version":"2022-11-28","User-Agent":"skylrk-monitor-trigger",...(init.headers||{})}});}
 async function maybeDispatch(env){

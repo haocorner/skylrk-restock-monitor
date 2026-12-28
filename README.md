@@ -32,9 +32,9 @@
 
 ## 桌面程式（推薦給一般使用者）
 
-- **Windows**：https://github.com/playhere888-cat/skylrk-restock-monitor/releases/download/desktop-v1/ShopifyMonitor-Windows.zip
-- **macOS**：https://github.com/playhere888-cat/skylrk-restock-monitor/releases/download/desktop-v1/ShopifyMonitor-macOS.zip
-- 使用說明：https://playhere888-cat.github.io/skylrk-restock-monitor/share.html
+- **Windows**：https://github.com/haocorner/skylrk-restock-monitor/releases/download/desktop-v1/ShopifyMonitor-Windows.zip
+- **macOS**：https://github.com/haocorner/skylrk-restock-monitor/releases/download/desktop-v1/ShopifyMonitor-macOS.zip
+- 使用說明：https://haocorner.github.io/skylrk-restock-monitor/share.html
 
 1. 第一次開啟若跳系統警告：Windows 點「其他資訊 → 仍要執行」；Mac 在程式上按右鍵選「打開」。
 2. 「設定」→「商店與商品」：貼商品網址或商店網址；想監測 SKYLRK 就按「加入預設清單」。
@@ -108,7 +108,7 @@ Shopify 商店公開商品 JSON：`https://<商店>/products/<handle>.js`（每�
 
 ## 手機監測網頁
 
-https://playhere888-cat.github.io/skylrk-restock-monitor/ （目前顯示 SKYLRK 商店的即時庫存）
+https://haocorner.github.io/skylrk-restock-monitor/ （目前顯示 SKYLRK 商店的即時庫存）
 
 店家擋網頁直接讀取時，資料改從這兩個地方來：
 
