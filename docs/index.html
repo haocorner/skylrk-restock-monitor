@@ -4,17 +4,17 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#A9C0EA">
-<title>M&amp;N BOT</title>
+<title>DROP RADAR</title>
 <meta name="description" content="SKYLRK 官方商店補貨與上新即時監測，補貨第一時間通知，一鍵直達結帳。">
 <meta property="og:type" content="website">
-<meta property="og:title" content="SKYLRK 補貨監測｜補貨・上新即時通知">
+<meta property="og:title" content="DROP RADAR｜SKYLRK 補貨・上新即時通知">
 <meta property="og:description" content="SKYLRK 官方商店補貨與上新即時監測，補貨第一時間通知，一鍵直達結帳。">
 <meta property="og:url" content="https://playhere888-cat.github.io/skylrk-restock-monitor/">
 <meta property="og:image" content="https://playhere888-cat.github.io/skylrk-restock-monitor/og-image.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:title" content="SKYLRK 補貨監測｜補貨・上新即時通知">
+<meta name="twitter:title" content="DROP RADAR｜SKYLRK 補貨・上新即時通知">
 <meta name="twitter:description" content="SKYLRK 官方商店補貨與上新即時監測，補貨第一時間通知，一鍵直達結帳。">
 <meta name="twitter:image" content="https://playhere888-cat.github.io/skylrk-restock-monitor/og-image.png">
 <link rel="manifest" href="manifest.webmanifest">
@@ -217,7 +217,7 @@
 </head>
 <body>
 <header>
-  <h1><span class="wave">👋</span> M&amp;N BOT</h1>
+  <h1><span class="wave">📡</span> DROP RADAR</h1>
   <div class="sub"><span class="dot" id="dot">●</span> SKYLRK 補貨監測　<span id="updated">載入中…</span><span class="age" id="age"></span></div>
   <div class="hero" aria-label="目前狀態">
     <div class="cap good"><div class="ic">🛒</div><div class="big" id="heroIn">–</div><div class="lbl">有貨款式</div></div>
@@ -260,12 +260,12 @@
         <input id="fZhSites" placeholder="shop.example.com" autocomplete="off" autocapitalize="none">
       </div>
       <div class="sec">
-        <h3>M&amp;N 填表書籤</h3>
+        <h3>DROP RADAR 填表書籤</h3>
         <p class="hint">有些店的結帳頁不吃「直接結帳」帶的資料。在 Shopify 結帳頁點這個書籤，就把上面存的資料填進欄位（台灣網站填中文）；不會按任何按鈕、不碰信用卡，付款一樣自己按。<br>
-        <b>電腦</b>：先按「儲存」，再把下面的「M&amp;N 填表」拖到書籤列。<b>手機</b>：按「複製書籤」，隨便把一個網頁加入書籤，再編輯那個書籤，把網址整個換成剛複製的內容、名稱改成「M&amp;N 填表」。<br>
+        <b>電腦</b>：先按「儲存」，再把下面的「DROP RADAR 填表」拖到書籤列。<b>手機</b>：按「複製書籤」，隨便把一個網頁加入書籤，再編輯那個書籤，把網址整個換成剛複製的內容、名稱改成「DROP RADAR 填表」。<br>
         資料存在書籤裡，改了資料要重新拖一次；別存在別人的電腦。</p>
         <div class="row">
-          <a class="btn buy" id="bmLink" href="#" draggable="true">M&amp;N 填表</a>
+          <a class="btn buy" id="bmLink" href="#" draggable="true">DROP RADAR 填表</a>
           <button type="button" class="btn" id="bmCopy">複製書籤</button>
         </div>
       </div>
@@ -519,7 +519,7 @@ function restockAlert(title, key) {
   const inQuick = quick.includes(key);
   toast(inQuick ? `🔔 ${title} 有貨了！到快選直接結帳。` : `🟢 ${title} 真的開賣了！到發售日曆按「開官網」。`);
   try {
-    if ("Notification" in window && Notification.permission === "granted") new Notification(inQuick ? "M&N BOT：有貨了" : "M&N BOT：真的開賣了", { body: title, tag: key });
+    if ("Notification" in window && Notification.permission === "granted") new Notification(inQuick ? "DROP RADAR：有貨了" : "DROP RADAR：真的開賣了", { body: title, tag: key });
     else if ("Notification" in window && Notification.permission === "default") Notification.requestPermission();
   } catch {}
 }
@@ -1086,7 +1086,7 @@ function icsFor(d) {
   const t = new Date(dropTime(d));
   const z = x => x.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
   const escI = x => String(x || "").replace(/([,;\\])/g, "\\$1").replace(/\n/g, " ");
-  return ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//M&N BOT//drop//ZH", "BEGIN:VEVENT",
+  return ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//DROP RADAR//drop//ZH", "BEGIN:VEVENT",
     `UID:${t.getTime()}-${encodeURIComponent(d.name).slice(0, 40)}@mnbot`, `DTSTAMP:${z(new Date())}`, `DTSTART:${z(t)}`,
     `DTEND:${z(new Date(t.getTime() + 30 * 6e4))}`, `SUMMARY:${escI("開賣：" + d.name)}`, ...(d.url ? [`URL:${escI(d.url)}`, `DESCRIPTION:${escI(d.url)}`] : []),
     "BEGIN:VALARM", "TRIGGER:-PT5M", "ACTION:DISPLAY", `DESCRIPTION:${escI(d.name + " 5 分鐘後開賣")}`, "END:VALARM",
@@ -1106,7 +1106,7 @@ document.getElementById("list").addEventListener("submit", e => {
   let raffle = String(f.get("raffle_url") || "").trim();
   if (raffle && !/^https?:\/\//i.test(raffle)) raffle = "https://" + raffle;
   const rend = String(f.get("raffle_end") || "").replace("T", " ");
-  if ((url && isTicketSite(url)) || (raffle && isTicketSite(raffle))) { toast("依台灣法規，M&N BOT 不做售票網站的工具。", true); return; }
+  if ((url && isTicketSite(url)) || (raffle && isTicketSite(raffle))) { toast("依台灣法規，DROP RADAR 不做售票網站的工具。", true); return; }
   if (!name || isNaN(dropTime({ at }))) { toast("請填名稱和發售時間。", true); return; }
   drops = drops.filter(d => dropKey(d) !== dropKey({ name, at })).concat([{ name, at, ...(url ? { url } : {}),
     ...(raffle ? { raffle_url: raffle } : {}), ...(rend ? { raffle_end: rend } : {}) }]);
@@ -1156,7 +1156,7 @@ setInterval(() => {
       if (ms <= lead && ms > lead - 6e4 && !reminded.has(k)) {
         reminded.add(k);
         toast(`⏰ ${d.name} ${text}`);
-        try { if ("Notification" in window && Notification.permission === "granted") new Notification(`M&N BOT：${text}`, { body: d.name, tag: k }); } catch {}
+        try { if ("Notification" in window && Notification.permission === "granted") new Notification(`DROP RADAR：${text}`, { body: d.name, tag: k }); } catch {}
       }
     }
   }
@@ -1450,14 +1450,14 @@ function savePrefs() {
   render();
   return true;
 }
-// ----- M&N 填表書籤：在 Shopify 結帳頁把收件資料填進欄位（只填、不送出）-----
+// ----- DROP RADAR 填表書籤：在 Shopify 結帳頁把收件資料填進欄位（只填、不送出）-----
 // Runs on the shop's page, so it must be self-contained; P = data baked in.
 function MN_FILL(P) {
   const loc = location, host = loc.hostname.toLowerCase().replace(/^www\./, "");
   const note = (t, bad) => { const d = document.createElement("div"); d.textContent = t;
     d.style.cssText = "position:fixed;z-index:2147483647;left:50%;top:16px;transform:translateX(-50%);padding:10px 16px;border-radius:12px;font:600 14px system-ui,sans-serif;color:#fff;box-shadow:0 6px 20px rgba(0,0,0,.25);background:" + (bad ? "#b42318" : "#0a7d2c");
     document.body.appendChild(d); setTimeout(() => d.remove(), 3500); };
-  if (!/\/checkouts?\b/.test(loc.pathname) && !document.querySelector("[name^='checkout[']")) { note("M&N 填表：請在 Shopify 結帳頁使用", true); return; }
+  if (!/\/checkouts?\b/.test(loc.pathname) && !document.querySelector("[name^='checkout[']")) { note("DROP RADAR 填表：請在 Shopify 結帳頁使用", true); return; }
   const cur = String(window.Shopify?.currency?.active || window.Shopify?.Checkout?.currency || "").toUpperCase();
   const zh = P.mode !== "email" && Object.keys(P.zh || {}).length &&
     (host.endsWith(".tw") || cur === "TWD" || (P.zhSites || []).some(s => host === s || host.endsWith("." + s)));
@@ -1496,7 +1496,7 @@ function MN_FILL(P) {
       } else setVal(el, want[k]);
       n++;
     }
-    note(n ? `M&N 已填入 ${n} 個欄位${zh ? "（中文資料）" : ""}，請檢查後自己付款` : "M&N：沒有找到要填的欄位（或已經填好了）", !n);
+    note(n ? `DROP RADAR 已填入 ${n} 個欄位${zh ? "（中文資料）" : ""}，請檢查後自己付款` : "DROP RADAR：沒有找到要填的欄位（或已經填好了）", !n);
   }, country ? 700 : 0);
 }
 function bookmarkletCode() {
