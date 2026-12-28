@@ -1512,12 +1512,14 @@ def backoff_factor(state):
 
 STALL_AFTER_SECS = 600  # 10 minutes without a successful scan = dashboard stalled flag
 # Discord stall *alerts* use a much higher bar: GitHub Actions */5 is
-# best-effort and 36-46 minute gaps are routine, and the Muse backup layer
-# (30s fast lane + 5-min gate) keeps watching meanwhile, so a long GitHub
-# gap alone is not a monitoring outage. Alert only on a genuinely long gap,
-# at most once per cooldown window.
-STALL_ALERT_AFTER_SECS = 90 * 60
-STALL_ALERT_COOLDOWN_SECS = 6 * 3600
+# best-effort. Recalibrated 2026-12-28 from observed state-commit gaps:
+# 3-7 hour GitHub-layer gaps are now routine, so the old 90-minute bar
+# fired repeatedly. Primary coverage is the Muse backup layer (30s fast
+# lane + 5-min gate); this GitHub layer is only the third layer, so a
+# long GitHub gap alone is not a monitoring outage. Alert only after
+# 8 hours without a successful GitHub scan, at most once per 24 hours.
+STALL_ALERT_AFTER_SECS = 8 * 3600
+STALL_ALERT_COOLDOWN_SECS = 24 * 3600
 
 
 def _parse_iso_ts(value):
@@ -1567,11 +1569,12 @@ def _fmt_taipei(ts):
 
 
 def _maybe_stall_alert(state, store, webhook_url, telegram, log, now_ts=None):
-    """One stall alert per genuinely long GitHub-layer gap (>=90 min without
-    a successful scan), at most once per 6h cooldown. Routine Actions
-    delays (tens of minutes) stay silent: the Muse backup layer keeps
-    monitoring, so they are not an outage. Deduped by the last_ok timestamp
-    the alert was sent for, plus the persisted last-alert time."""
+    """One stall alert per genuinely long GitHub-layer gap (>=8h without
+    a successful scan), at most once per 24h cooldown. Routine Actions
+    delays (observed 3-7h gaps on 2026-12-28) stay silent: the Muse
+    backup layer (30s fast lane + 5-min gate) is the primary coverage,
+    so they are not an outage. Deduped by the last_ok timestamp the
+    alert was sent for, plus the persisted last-alert time."""
     now_ts = now_ts or time.time()
     gap = _stall_gap_secs(state, now_ts)
     if gap is None or gap < STALL_ALERT_AFTER_SECS:

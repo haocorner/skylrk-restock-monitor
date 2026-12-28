@@ -1373,16 +1373,17 @@ class HeartbeatTests(unittest.TestCase):
         return {"_heartbeat": hb}, now_ts
 
     def test_routine_github_delay_no_stall_alert(self):
-        # 36/46-minute gaps are routine Actions delay, not an outage.
-        for gap in (25, 36, 46, 89):
+        # Observed 2026-12-28: 3-7 hour gaps are routine Actions delay,
+        # not an outage (fast lane + backup gate are primary coverage).
+        for gap in (25, 36, 46, 89, 180, 300, 420, 479):
             state, now_ts = self._stall_state(gap)
             self.assertFalse(
                 core._maybe_stall_alert(state, "skylrk.com", "https://hook", None,
                                         lambda *a: None, now_ts=now_ts),
                 f"{gap} min gap must not alert")
 
-    def test_stall_alert_once_per_gap_at_90_min(self):
-        state, now_ts = self._stall_state(90)
+    def test_stall_alert_once_per_gap_at_8_hours(self):
+        state, now_ts = self._stall_state(480)
         sent = []
         orig = core.send_status_discord
         core.send_status_discord = lambda url, store, lines, title="": sent.append((title, lines)) or True
@@ -1395,7 +1396,7 @@ class HeartbeatTests(unittest.TestCase):
         finally:
             core.send_status_discord = orig
         self.assertEqual(sent[0][0], "監測停擺")
-        self.assertIn("90 分鐘", sent[0][1][0])
+        self.assertIn("480 分鐘", sent[0][1][0])
         # Taipei human-readable time, no raw ISO UTC string.
         self.assertIn("12/21 23:56 台北時間", sent[0][1][0])
         self.assertNotIn("+00:00", " ".join(sent[0][1]))
@@ -1407,11 +1408,11 @@ class HeartbeatTests(unittest.TestCase):
         orig = core.send_status_discord
         core.send_status_discord = lambda url, store, lines, title="": True
         try:
-            state, now_ts = self._stall_state(120, alerted_hours_ago=1)
+            state, now_ts = self._stall_state(600, alerted_hours_ago=23)
             self.assertFalse(core._maybe_stall_alert(state, "skylrk.com", "https://hook", None,
                                                      lambda *a: None, now_ts=now_ts),
-                             "within 6h cooldown must not re-alert")
-            state, now_ts = self._stall_state(120, alerted_hours_ago=7)
+                             "within 24h cooldown must not re-alert")
+            state, now_ts = self._stall_state(600, alerted_hours_ago=25)
             self.assertTrue(core._maybe_stall_alert(state, "skylrk.com", "https://hook", None,
                                                     lambda *a: None, now_ts=now_ts),
                             "after cooldown a new long gap alerts again")
