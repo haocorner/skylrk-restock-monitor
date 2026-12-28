@@ -1355,6 +1355,7 @@ async function followWatch(host) {
   if (following[k]) return;
   following[k] = true;
   const since = (ghReq[k] || Date.now()) - 120000;
+  let limitTold = false;
   logDiag(k, "已送出 GitHub 監測請求，等機器人處理…", "wait");
   try {
     for (let i = 0; i < 30; i++) {           // up to ~10 minutes
@@ -1362,6 +1363,10 @@ async function followWatch(host) {
       let issues;
       try {
         const r = await fetch(`https://api.github.com/repos/${REPO}/issues?state=all&per_page=15&sort=created&direction=desc`, { cache: "no-store" });
+        if (r.status === 403 || r.status === 429) {   // unauthenticated GitHub API: 60 requests an hour per network
+          if (!limitTold) { limitTold = true; logDiag(k, "GitHub 查詢次數暫時用完（每小時 60 次），改成等商品資料更新；結果最慢約 5 分鐘後自動出現。"); }
+          await new Promise(r2 => setTimeout(r2, 40000)); await load(); if (ghBlock(k) || ghStore(k)?.items.length) break; continue;
+        }
         if (!r.ok) continue;
         issues = await r.json();
       } catch { continue; }
