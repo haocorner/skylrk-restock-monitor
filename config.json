@@ -111,6 +111,7 @@
     }
   ],
   "intel": {
+    "enabled": true,
     "feeds": [
       {
         "name": "Hypebeast",
