@@ -1601,3 +1601,50 @@ class GenericCatalogTests(unittest.TestCase):
         msg = core.web_watch_report(cfg, state, "carhartt-wip.com")
         self.assertIn("sitemap", msg)
         self.assertIn("785", msg)
+
+
+class ShopAppTests(unittest.TestCase):
+    def test_link_and_detection(self):
+        self.assertTrue(core.is_shop_app("https://shop.app/products/123?variant=9"))
+        self.assertTrue(core.is_shop_app("www.shop.app/m/kith"))
+        self.assertFalse(core.is_shop_app("https://kith.com/products/x"))
+        self.assertEqual(core.shop_app_link("https://shop.app/products/123?variant=9#x"), "https://shop.app/products/123")
+        self.assertEqual(core.shop_app_link("shop.app/m/Kith/"), "https://shop.app/m/kith")
+
+    def test_store_from_keyed_json(self):
+        page = '<script>{"shop":{"name":"Kith","primaryDomain":{"url":"https:\\/\\/kith.com"}}}</script>'
+        self.assertEqual(core.shop_app_store(page), "kith.com")
+
+    def test_store_from_product_links(self):
+        page = ('<a href="https://cdn.shopify.com/products/a">x</a>'
+                '<a href="https://ca.kith.com/products/khm1">x</a><link href="https://ca.kith.com/en/products/khm2">'
+                '<a href="https://shop.app/products/1">')
+        self.assertEqual(core.shop_app_store(page), "ca.kith.com")
+
+    def test_store_from_myshopify_name(self):
+        self.assertEqual(core.shop_app_store('{"domain":"kithnyc.myshopify.com"}'), "kithnyc.myshopify.com")
+        self.assertIsNone(core.shop_app_store("<html>nothing</html>"))
+
+    def test_resolve_errors_are_friendly(self):
+        def boom(url):
+            raise urllib.error.HTTPError(url, 403, "Forbidden", {}, None)
+        with self.assertRaises(ValueError) as cm:
+            core.resolve_shop_app("https://shop.app/products/1", fetch=boom)
+        self.assertIn("官方網站", str(cm.exception))
+        with self.assertRaises(ValueError):
+            core.resolve_shop_app("https://shop.app/products/1", fetch=lambda u: "<html></html>")
+
+    def test_watch_request_with_shop_app_link(self):
+        cfg = core.migrate_config({"stores": [{"domain": "skylrk.com"}]})
+        seen = []
+        action, dom, msg = core.web_watch_request(cfg, "watch: https://shop.app/products/123?variant=4",
+                                                  resolve=lambda link: seen.append(link) or "kith.com")
+        self.assertEqual((action, dom), ("watch", "kith.com"))
+        self.assertEqual(seen, ["https://shop.app/products/123"])
+        self.assertIn("Shop App", msg)
+        self.assertIsNotNone(core.get_store(cfg, "kith.com"))
+        with self.assertRaises(ValueError):
+            core.web_watch_request(cfg, "unwatch: shop.app/products/123")
+        state = {"_shop_app": {"https://shop.app/products/123": "kith.com"}}
+        self.assertEqual(core.request_domain("https://shop.app/products/123?variant=4", state), "kith.com")
+        self.assertEqual(core.request_domain("shop.app/products/999", state), "")

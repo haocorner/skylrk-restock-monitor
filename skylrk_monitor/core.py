@@ -1283,7 +1283,7 @@ SHARE_URL = "https://playhere888-cat.github.io/skylrk-restock-monitor/share.html
 # Desktop app version. Bump together with version.json in the repo root on
 # every desktop release; installed apps compare against version.json and
 # remind the user in-app when a newer build is published.
-APP_VERSION = "2.2.2"
+APP_VERSION = "2.2.3"
 VERSION_URL = "https://raw.githubusercontent.com/playhere888-cat/skylrk-restock-monitor/main/version.json"
 
 
@@ -3324,7 +3324,86 @@ def intel_request(config, action, arg):
     return action, arg, msg
 
 
-def web_watch_request(config, title):
+# ----- Shop App（shop.app）連結 -----
+# Shop App lists products of Shopify shops. A shop.app link does not say which
+# shop it is, so it is read once (honest User-Agent, one request) to find the
+# shop's own domain; that shop is then watched like any other.
+SHOP_APP_HOSTS = ("shop.app", "www.shop.app")
+_SHOP_APP_SKIP = ("shop.app", "shopify.com", "shopifycdn.com", "shopifysvc.com", "shopifycloud.com",
+                  "shopify.dev", "myshopify.com", "google.com", "googleapis.com", "gstatic.com",
+                  "facebook.com", "instagram.com", "apple.com", "twitter.com", "x.com", "tiktok.com",
+                  "youtube.com", "schema.org", "w3.org", "cloudflare.com", "pinterest.com")
+_SHOP_APP_KEY_RE = re.compile(
+    r'"(?:primaryDomain|primary_domain|websiteUrl|website_url|storefrontUrl|onlineStoreUrl|'
+    r'storeUrl|store_url|shopUrl|shop_url|merchantUrl|merchant_url)"\s*:\s*'
+    r'(?:\{[^{}]*?"(?:url|host)"\s*:\s*)?"(?:https?://)?([a-z0-9-]+(?:\.[a-z0-9-]+)+)', re.I)
+_SHOP_APP_PRODUCT_RE = re.compile(
+    r'https?://([a-z0-9-]+(?:\.[a-z0-9-]+)+)/(?:[a-z]{2}(?:-[a-z]{2})?/)?(?:products|collections)/[a-z0-9_-]+', re.I)
+_MYSHOPIFY_RE = re.compile(r'\b([a-z0-9][a-z0-9-]*\.myshopify\.com)\b', re.I)
+
+
+def is_shop_app(text):
+    try:
+        return normalize_domain(text) in SHOP_APP_HOSTS
+    except ValueError:
+        return False
+
+
+def shop_app_link(text):
+    """'shop.app/products/123?variant=4' -> 'https://shop.app/products/123'."""
+    if not is_shop_app(text):
+        raise ValueError(f"不是 Shop App 連結：{text!r}")
+    t = re.sub(r"^[a-z]+://", "", (text or "").strip(), flags=re.I)
+    path = "/" + t.split("/", 1)[1] if "/" in t else "/"
+    path = path.split("?")[0].split("#")[0].rstrip("/") or ""
+    return "https://shop.app" + path.lower()
+
+
+def _skip_host(host):
+    return any(host == d or host.endswith("." + d) for d in _SHOP_APP_SKIP)
+
+
+def shop_app_store(page_html):
+    """The shop's own domain named in a Shop App page, or None."""
+    text = html.unescape(page_html or "").replace("\\/", "/").replace("\\u002F", "/").replace("\\u002f", "/")
+    for m in _SHOP_APP_KEY_RE.finditer(text):
+        host = m.group(1).lower().strip(".")
+        if not _skip_host(host):
+            return host
+    counts = {}
+    for m in _SHOP_APP_PRODUCT_RE.finditer(text):
+        host = m.group(1).lower().strip(".")
+        if not _skip_host(host):
+            counts[host] = counts.get(host, 0) + 1
+    if counts:
+        return max(counts, key=lambda h: (counts[h], -len(h)))
+    m = _MYSHOPIFY_RE.search(text)       # the shop's own *.myshopify.com name still works
+    return m.group(1).lower() if m else None
+
+
+def resolve_shop_app(link, fetch=None):
+    """Find the shop behind a Shop App link. Raises ValueError with a hint."""
+    link = shop_app_link(link)
+    try:
+        page = (fetch or fetch_page_html)(link)
+    except urllib.error.HTTPError as e:
+        raise ValueError(f"Shop App 頁面讀不到（HTTP {e.code}）。請在 Shop App 點店家名稱 → 官方網站，改貼官網網址。")
+    except (urllib.error.URLError, OSError) as e:
+        raise ValueError(f"Shop App 頁面讀不到（{e}）。請在 Shop App 點店家名稱 → 官方網站，改貼官網網址。")
+    host = shop_app_store(page)
+    if not host:
+        raise ValueError("從 Shop App 頁面找不到原店家。請在 Shop App 點店家名稱 → 官方網站，改貼官網網址。")
+    return normalize_domain(host)
+
+
+def request_domain(raw, state=None):
+    """Domain a watch request is about; a Shop App link maps to the shop found for it."""
+    if is_shop_app(raw):
+        return ((state or {}).get("_shop_app") or {}).get(shop_app_link(raw), "")
+    return normalize_domain(raw)
+
+
+def web_watch_request(config, title, resolve=None):
     """Apply a request the web page sends as a GitHub issue title:
     'watch: shop.example.com' adds the shop as a catalog-only store
     (the monitor reads it server-side, so the page can show shops that
@@ -3336,14 +3415,21 @@ def web_watch_request(config, title):
     m = WEB_REQUEST_RE.match(title or "")
     if not m:
         raise ValueError("看不懂的請求，標題要是 watch: 網域、unwatch: 網域 或 intel: add 關鍵字")
-    action, dom = m.group(1).lower(), normalize_domain(m.group(2))
+    action, via = m.group(1).lower(), ""
+    if is_shop_app(m.group(2)):
+        if action != "watch":
+            raise ValueError("停止監測請用店家官網網址，不是 Shop App 連結。")
+        dom = (resolve or resolve_shop_app)(shop_app_link(m.group(2)))
+        via = f"Shop App 連結的原店家是 {dom}。"
+    else:
+        dom = normalize_domain(m.group(2))
     if action == "watch":
         st, created = add_store(config, dom)
         if not created:
-            return action, st["domain"], f"{st['domain']} 已經在 GitHub 監測清單裡了。"
+            return action, st["domain"], via + f"{st['domain']} 已經在 GitHub 監測清單裡了。"
         st["alert_new"] = False
         st["price_alerts"] = "off"
-        return action, st["domain"], f"已交給 GitHub 監測：{st['domain']}（只讀商品清單給網頁，不另外發上新通知）。"
+        return action, st["domain"], via + f"已交給 GitHub 監測：{st['domain']}（只讀商品清單給網頁，不另外發上新通知）。"
     st = get_store(config, dom)
     if not st:
         return action, dom, f"{dom} 不在監測清單裡。"

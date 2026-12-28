@@ -433,6 +433,9 @@ const blockedText = x => x.reason
 const scanLabel = g => !g ? "" : g.src === "desktop" ? "桌面程式同步"
   : g.method ? `GitHub 代讀（${g.method}）` : "GitHub 代讀（Shopify 商品清單）";
 const hostKey = h => String(h || "").toLowerCase().replace(/^www\./, "");
+// Shop App（shop.app）連結：不知道是哪家店，交給 GitHub 讀一次找出原店家官網。
+const isShopApp = h => hostKey(h) === "shop.app";
+const shopAppKey = u => "https://shop.app" + u.pathname.replace(/\/+$/, "").toLowerCase();
 const ghStore = host => ghStores.get(hostKey(host));
 const GHREQ_KEY = "mnbot.ghreq.v1";   // host -> time the watch request was sent
 let ghReq = (() => { try { return JSON.parse(localStorage.getItem(GHREQ_KEY) || "{}") || {}; } catch { return {}; } })();
@@ -832,6 +835,29 @@ function renderBrowse(list, terms) {
   const head = `<div class="browse-head"><b>${esc(b.host)}・${esc(b.label)}${b.items ? `（${b.items.length}）` : ""}</b>
     <button class="chip" id="closeBrowse">✕ 返回</button></div>`;
   if (!b.items && !b.error) { list.innerHTML = head + `<p class="note">讀取商品清單中…</p>`; return; }
+  if (b.shopApp) {
+    const key = b.shopApp, sent = ghReq[key], bl = ghBlocked[key];
+    let h2, meta, act;
+    const hint = "也可以在 Shop App 點店家名稱 → 官方網站，把官網網址貼到上面。";
+    if (bl) {
+      h2 = "找不到這個 Shop App 連結的原店家";
+      meta = esc(bl.msg || bl.error || "") + "<br>" + hint;
+      act = `<a class="btn" href="${esc(b.url)}">打開 Shop App 頁</a>
+        <a class="btn star" data-ghwatch="${esc(key)}" href="${esc(watchUrl(key))}" target="_blank" rel="noopener">GitHub 再試一次</a>`;
+    } else if (sent && Date.now() - sent < 30 * 60000) {
+      h2 = "已交給 GitHub 找原店家";
+      meta = "GitHub 機器人會讀這個 Shop App 頁面，找出原店家官網並開始監測（通常 1～2 分鐘），找到後自動切到那家店。";
+      act = `<a class="btn" href="${esc(b.url)}">打開 Shop App 頁</a>`;
+    } else {
+      h2 = "這是 Shop App 連結";
+      meta = `Shop App 裡的商品來自各家 Shopify 商店，但連結看不出是哪一家。按下面按鈕交給 GitHub 找出原店家官網，
+        找到後就跟一般商店一樣顯示商品、庫存和即將發售（GitHub 頁面直接按「Create」送出）。<br>` + hint;
+      act = `<a class="btn buy" data-ghwatch="${esc(key)}" href="${esc(watchUrl(key))}" target="_blank" rel="noopener">交給 GitHub 找原店家</a>
+        <a class="btn" href="${esc(b.url)}">打開 Shop App 頁</a>`;
+    }
+    list.innerHTML = head + `<section class="card"><h2>${h2}</h2><div class="meta">${meta}</div><div class="actions">${act}</div>${diagHtml(key)}</section>`;
+    return;
+  }
   if (b.error) {
     const g = b.gh, sent = ghReq[hostKey(b.host)], bl = ghBlock(b.host);
     let h2, meta, act;
@@ -1038,7 +1064,7 @@ function handleLink(text) {
   if (!/^https?:$/.test(u.protocol)) return false;
   const host = u.hostname.replace(/^www\./, "").toLowerCase();
   const m = u.pathname.match(/\/products\/([A-Za-z0-9_-]+)/);
-  if (!m) { openBrowse(host, u); return true; }
+  if (!m || isShopApp(host)) { openBrowse(host, u); return true; }
   if (host !== STORE) {
     const key = extKey(host, m[1].toLowerCase());
     if (!quick.includes(key)) { quick.unshift(key); saveQuick(); }
@@ -1368,7 +1394,7 @@ async function followWatch(host) {
   if (following[k]) return;
   following[k] = true;
   const since = (ghReq[k] || Date.now()) - 120000;
-  let limitTold = false;
+  let limitTold = false, real = "";
   logDiag(k, "已送出 GitHub 監測請求，等機器人處理…", "wait");
   try {
     for (let i = 0; i < 30; i++) {           // up to ~10 minutes
@@ -1378,7 +1404,7 @@ async function followWatch(host) {
         const r = await fetch(`https://api.github.com/repos/${REPO}/issues?state=all&per_page=15&sort=created&direction=desc`, { cache: "no-store" });
         if (r.status === 403 || r.status === 429) {   // unauthenticated GitHub API: 60 requests an hour per network
           if (!limitTold) { limitTold = true; logDiag(k, "GitHub 查詢次數暫時用完（每小時 60 次），改成等商品資料更新；結果最慢約 5 分鐘後自動出現。"); }
-          await new Promise(r2 => setTimeout(r2, 40000)); await load(); if (ghBlock(k) || ghStore(k)?.items.length) break; continue;
+          await new Promise(r2 => setTimeout(r2, 40000)); await load(); if (!isShopApp(k) && (ghBlock(k) || ghStore(k)?.items.length)) break; continue;
         }
         if (!r.ok) continue;
         issues = await r.json();
@@ -1390,18 +1416,25 @@ async function followWatch(host) {
       const body = cr && cr.ok ? ((await cr.json()).pop()?.body || "") : "";
       if (!body) continue;
       const reply = body.split("\n").filter(Boolean).pop();
+      real = (body.match(/原店家是 ([a-z0-9.-]+)。/) || [])[1] || "";
+      if (real) logDiag(k, `GitHub 從 Shop App 連結找到原店家：${real}。`, "github");
+      const kk = real || k;
       if (/讀得到/.test(reply)) {
         logDiag(k, "GitHub 讀取成功：" + reply.replace(/。網頁重新整理就會看到。?/, "") + "，資料同步到網頁中（最多約 5 分鐘）。", "github");
-        for (let j = 0; j < 12 && !(ghStore(k)?.items.length); j++) { await new Promise(r => setTimeout(r, 30000)); await load(); }
+        for (let j = 0; j < 12 && !(ghStore(kk)?.items.length); j++) { await new Promise(r => setTimeout(r, 30000)); await load(); }
+      } else if (isShopApp(k) && !real) {
+        ghBlocked[k] = { msg: reply, error: "", not_shopify: false, at: new Date().toISOString() };
+        logDiag(k, "GitHub 回覆：" + reply, "blocked");
       } else {
-        ghBlocked[k] = { error: "", reason: reply.replace(/^.*?掃不到：/, "").replace(/（已自動從監測清單移除）/, ""), at: new Date().toISOString() };
+        ghBlocked[hostKey(kk)] = { error: "", reason: reply.replace(/^.*?掃不到：/, "").replace(/（已自動從監測清單移除）/, ""), at: new Date().toISOString() };
         logDiag(k, "GitHub 回覆：" + reply.replace(/（已自動從監測清單移除）/, ""), "blocked");
       }
       break;
     }
   } finally {
     following[k] = false;
-    if (browse && hostKey(browse.host) === k && !browse.items) openBrowse(browse.host, new URL(browse.url));
+    if (browse && browse.shopApp === k) { if (real) openBrowse(real, new URL(`https://${real}/collections/all`)); else render(); }
+    else if (browse && hostKey(browse.host) === k && !browse.items) openBrowse(browse.host, new URL(browse.url));
   }
 }
 
@@ -1449,6 +1482,14 @@ function extSoonCards() {
 
 // A shop or collection link (e.g. /collections/all) lists its products so you can pick some.
 async function openBrowse(host, u) {
+  if (isShopApp(host)) {
+    const key = shopAppKey(u);
+    browse = { host: "shop.app", label: "Shop App 連結", url: u.href, items: null, error: true, shopApp: key };
+    showSoonView(false); render();
+    const sent = ghReq[key];
+    if (sent && Date.now() - sent < 30 * 60000 && !ghBlocked[key]) followWatch(key);
+    return;
+  }
   const col = u.pathname.match(/\/collections\/([A-Za-z0-9_-]+)/);
   const label = col ? (col[1] === "all" ? "全部商品" : col[1]) : "全部商品";
   browse = { host, label, url: u.href, items: null, error: null };

@@ -70,8 +70,11 @@ def main(argv=None):
         try:
             if args.report:
                 m = core.WEB_REQUEST_RE.match(args.title or "")
-                dom = core.normalize_domain(m.group(2)) if m else ""
                 state = core.load_json(args.state, {})
+                dom = core.request_domain(m.group(2), state) if m else ""
+                if not dom:
+                    print("找不到這個 Shop App 連結對應的店家。")
+                    return
                 print(core.web_watch_finish(config, state, dom))
                 core.save_json(args.config, config)
                 core.save_json(args.state, state)
@@ -81,6 +84,13 @@ def main(argv=None):
             print(str(e))
             sys.exit(1)
         core.save_json(args.config, config)
+        m = core.WEB_REQUEST_RE.match(args.title or "")
+        if m and core.is_shop_app(m.group(2)):     # remember which shop the link was, for --report
+            state = core.load_json(args.state, {})
+            book = state.get("_shop_app") if isinstance(state.get("_shop_app"), dict) else {}
+            book[core.shop_app_link(m.group(2))] = _dom
+            state["_shop_app"] = dict(list(book.items())[-50:])
+            core.save_json(args.state, state)
         if core.INTEL_REQUEST_RE.match(args.title or ""):   # read the feeds again right away
             state = core.load_json(args.state, {})
             if isinstance(state.get("_intel"), dict):

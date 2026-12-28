@@ -1121,6 +1121,13 @@ class MonitorApp:
                 return
             cfg = core.load_config(self.config_path)
             try:
+                if core.is_shop_app(text):     # Shop App link: find the shop's own site first
+                    win.config(cursor="watch"); win.update_idletasks()
+                    try:
+                        text = "https://" + core.resolve_shop_app(text)
+                    finally:
+                        win.config(cursor="")
+                    add_var.set(text)
                 if "/products/" in text:
                     sel_domain = None if re.search(r"[a-z0-9-]+\.[a-z]", text.lower().split("/products/")[0]) \
                         else (selected_store(cfg) or {}).get("domain")
