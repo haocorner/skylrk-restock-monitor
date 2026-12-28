@@ -1,19 +1,19 @@
 {
  "target": "2.2.3",
- "live": "2.2.2",
+ "live": "2.2.3",
  "assets": {
   "ShopifyMonitor-Windows.zip": {
-   "at": "2026-12-28T14:01:42Z",
+   "at": "2026-12-28T14:03:33Z",
    "state": "ok"
   },
   "ShopifyMonitor-macOS.zip": {
-   "at": "2026-12-28T06:46:57Z",
-   "state": "queue"
+   "at": "2026-12-28T14:13:37Z",
+   "state": "ok"
   },
   "ShopifyMonitor-macOS-Intel.zip": {
-   "at": "2026-12-28T06:52:58Z",
-   "state": "queue"
+   "at": "2026-12-28T14:03:55Z",
+   "state": "ok"
   }
  },
- "checked_at": "2026-12-28T14:02Z"
+ "checked_at": "2026-12-28T14:13Z"
 }
