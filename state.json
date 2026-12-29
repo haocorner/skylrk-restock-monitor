@@ -13,6 +13,8 @@
         "domo-powder",
         "domo-puff",
         "domo-spa",
+        "glicky-chrome",
+        "glicky-heat",
         "hoodie",
         "hoodie-2",
         "in-ear-wired-earbuds",
@@ -36,211 +38,211 @@
         "available": false,
         "price": 2500,
         "title": "PAPER",
-        "checked_at": "2026-12-28T20:43:31.403882+00:00"
+        "checked_at": "2026-12-29T03:14:24.458377+00:00"
       },
       "in-ear-wired-earbuds-1:46444588302515": {
         "available": false,
         "price": 2500,
         "title": "FROG",
-        "checked_at": "2026-12-28T20:43:31.403882+00:00"
+        "checked_at": "2026-12-29T03:14:24.458377+00:00"
       },
       "in-ear-wired-earbuds-2:46444593348787": {
         "available": false,
         "price": 2500,
         "title": "PASTEL",
-        "checked_at": "2026-12-28T20:43:31.403882+00:00"
+        "checked_at": "2026-12-29T03:14:24.458377+00:00"
       },
       "in-ear-wired-earbuds-3:46444595806387": {
         "available": false,
         "price": 2500,
         "title": "LAKE",
-        "checked_at": "2026-12-28T20:43:31.403882+00:00"
+        "checked_at": "2026-12-29T03:14:24.458377+00:00"
       },
       "hoodie-2:46230773006515": {
         "available": false,
         "price": 14000,
         "title": "SUPER BLUE / XS",
-        "checked_at": "2026-12-28T20:43:31.403882+00:00"
+        "checked_at": "2026-12-29T03:14:24.458377+00:00"
       },
       "hoodie-2:46230773039283": {
         "available": false,
         "price": 14000,
         "title": "SUPER BLUE / S",
-        "checked_at": "2026-12-28T20:43:31.403882+00:00"
+        "checked_at": "2026-12-29T03:14:24.458377+00:00"
       },
       "hoodie-2:46230773072051": {
         "available": false,
         "price": 14000,
         "title": "SUPER BLUE / M",
-        "checked_at": "2026-12-28T20:43:31.403882+00:00"
+        "checked_at": "2026-12-29T03:14:24.458377+00:00"
       },
       "hoodie-2:46230773104819": {
         "available": false,
         "price": 14000,
         "title": "SUPER BLUE / L",
-        "checked_at": "2026-12-28T20:43:31.403882+00:00"
+        "checked_at": "2026-12-29T03:14:24.458377+00:00"
       },
       "hoodie-2:46230773137587": {
         "available": false,
         "price": 14000,
         "title": "SUPER BLUE / XL",
-        "checked_at": "2026-12-28T20:43:31.403882+00:00"
+        "checked_at": "2026-12-29T03:14:24.458377+00:00"
       },
       "hoodie-2:46230773170355": {
         "available": false,
         "price": 14000,
         "title": "SUPER BLUE / XXL",
-        "checked_at": "2026-12-28T20:43:31.403882+00:00"
+        "checked_at": "2026-12-29T03:14:24.458377+00:00"
       },
       "boxer-brief-3-pack-3:46250970644659": {
         "available": true,
         "price": 4500,
         "title": "MULTI / XS",
-        "checked_at": "2026-12-28T20:43:31.403882+00:00"
+        "checked_at": "2026-12-29T03:14:24.458377+00:00"
       },
       "boxer-brief-3-pack-3:46250973757619": {
         "available": true,
         "price": 4500,
         "title": "MULTI / S",
-        "checked_at": "2026-12-28T20:43:31.403882+00:00"
+        "checked_at": "2026-12-29T03:14:24.458377+00:00"
       },
       "boxer-brief-3-pack-3:46250973790387": {
         "available": true,
         "price": 4500,
         "title": "MULTI / M",
-        "checked_at": "2026-12-28T20:43:31.403882+00:00"
+        "checked_at": "2026-12-29T03:14:24.458377+00:00"
       },
       "boxer-brief-3-pack-3:46250973823155": {
         "available": true,
         "price": 4500,
         "title": "MULTI / L",
-        "checked_at": "2026-12-28T20:43:31.403882+00:00"
+        "checked_at": "2026-12-29T03:14:24.458377+00:00"
       },
       "boxer-brief-3-pack-3:46250973855923": {
         "available": true,
         "price": 4500,
         "title": "MULTI / XL",
-        "checked_at": "2026-12-28T20:43:31.403882+00:00"
+        "checked_at": "2026-12-29T03:14:24.458377+00:00"
       },
       "boxer-brief-3-pack-3:46250973888691": {
         "available": false,
         "price": 4500,
         "title": "MULTI / XXL",
-        "checked_at": "2026-12-28T20:43:31.403882+00:00"
+        "checked_at": "2026-12-29T03:14:24.458377+00:00"
       },
       "domo:45671033372851": {
         "available": false,
         "price": 9900,
         "title": "FROG",
-        "checked_at": "2026-12-28T20:43:31.403882+00:00"
+        "checked_at": "2026-12-29T03:14:24.458377+00:00"
       },
       "domo-spa:46444583846067": {
         "available": false,
         "price": 9900,
         "title": "SPA",
-        "checked_at": "2026-12-28T20:43:31.403882+00:00"
+        "checked_at": "2026-12-29T03:14:24.458377+00:00"
       },
       "domo-puff:46444584304819": {
         "available": false,
         "price": 9900,
         "title": "PUFF",
-        "checked_at": "2026-12-28T20:43:31.403882+00:00"
+        "checked_at": "2026-12-29T03:14:24.458377+00:00"
       },
       "domo-factory:46444585615539": {
         "available": false,
         "price": 9900,
         "title": "FACTORY",
-        "checked_at": "2026-12-28T20:43:31.403882+00:00"
+        "checked_at": "2026-12-29T03:14:24.458377+00:00"
       },
       "domo-m-powder:46563323347123": {
-        "available": true,
+        "available": false,
         "price": 19900,
         "title": "POWDER",
-        "checked_at": "2026-12-28T20:43:31.403882+00:00"
+        "checked_at": "2026-12-29T03:14:24.458377+00:00"
       },
       "domo-m-jet:46563323314355": {
         "available": false,
         "price": 19900,
         "title": "JET",
-        "checked_at": "2026-12-28T20:43:31.403882+00:00"
+        "checked_at": "2026-12-29T03:14:24.458377+00:00"
       },
       "domo-m-frog:46444675072179": {
         "available": false,
         "price": 19900,
         "title": "FROG",
-        "checked_at": "2026-12-28T20:43:31.403882+00:00"
+        "checked_at": "2026-12-29T03:14:24.458377+00:00"
       },
       "juice-i:45447734132915": {
         "available": false,
         "price": 6000,
         "title": "SUPER BLUE",
-        "checked_at": "2026-12-28T20:43:31.403882+00:00"
+        "checked_at": "2026-12-29T03:14:24.458377+00:00"
       },
       "juice-i:45447734165683": {
         "available": false,
         "price": 6000,
         "title": "FROG",
-        "checked_at": "2026-12-28T20:43:31.403882+00:00"
+        "checked_at": "2026-12-29T03:14:24.458377+00:00"
       },
       "juice-i:45447734198451": {
         "available": false,
         "price": 6000,
         "title": "POWDER",
-        "checked_at": "2026-12-28T20:43:31.403882+00:00"
+        "checked_at": "2026-12-29T03:14:24.458377+00:00"
       },
       "juice-i:46565528535219": {
         "available": false,
         "price": 6000,
         "title": "FACTORY",
-        "checked_at": "2026-12-28T20:43:31.403882+00:00"
+        "checked_at": "2026-12-29T03:14:24.458377+00:00"
       },
       "usb-c-charging-cable:46563323412659": {
         "available": false,
         "price": 2000,
         "title": "FACTORY",
-        "checked_at": "2026-12-28T20:43:31.403882+00:00"
+        "checked_at": "2026-12-29T03:14:24.458377+00:00"
       },
       "usb-c-charging-cable:46563323445427": {
         "available": false,
         "price": 2000,
         "title": "SUPER BLUE",
-        "checked_at": "2026-12-28T20:43:31.403882+00:00"
+        "checked_at": "2026-12-29T03:14:24.458377+00:00"
       },
       "usb-c-charging-cable:46563323478195": {
         "available": false,
         "price": 2000,
         "title": "FROG",
-        "checked_at": "2026-12-28T20:43:31.403882+00:00"
+        "checked_at": "2026-12-29T03:14:24.458377+00:00"
       },
       "usb-c-charging-cable:46563323510963": {
         "available": false,
         "price": 2000,
         "title": "POWDER",
-        "checked_at": "2026-12-28T20:43:31.403882+00:00"
+        "checked_at": "2026-12-29T03:14:24.458377+00:00"
       },
       "lightning-charging-cable:46563323543731": {
         "available": false,
         "price": 2000,
         "title": "FACTORY",
-        "checked_at": "2026-12-28T20:43:31.403882+00:00"
+        "checked_at": "2026-12-29T03:14:24.458377+00:00"
       },
       "lightning-charging-cable:46563323576499": {
         "available": false,
         "price": 2000,
         "title": "SUPER BLUE",
-        "checked_at": "2026-12-28T20:43:31.403882+00:00"
+        "checked_at": "2026-12-29T03:14:24.458377+00:00"
       },
       "lightning-charging-cable:46563323609267": {
         "available": false,
         "price": 2000,
         "title": "FROG",
-        "checked_at": "2026-12-28T20:43:31.403882+00:00"
+        "checked_at": "2026-12-29T03:14:24.458377+00:00"
       },
       "lightning-charging-cable:46563323642035": {
         "available": false,
         "price": 2000,
         "title": "POWDER",
-        "checked_at": "2026-12-28T20:43:31.403882+00:00"
+        "checked_at": "2026-12-29T03:14:24.458377+00:00"
       },
       "_auto_handles": [
         "domo-powder",
@@ -248,7 +250,9 @@
         "juice-i-1",
         "boxy-t-shirt-copy",
         "reverse-no-zip-dots",
-        "hoodie"
+        "hoodie",
+        "glicky-heat",
+        "glicky-chrome"
       ],
       "_images": {
         "in-ear-wired-earbuds": "https://cdn.shopify.com/s/files/1/0631/8214/3667/files/earphones-paper-1__earphones-paper-1.webp?v=1796265906",
@@ -272,7 +276,9 @@
         "juice-i-1": "https://cdn.shopify.com/s/files/1/0631/8214/3667/files/juice-chalk_1_front.png?v=1796521737",
         "boxy-t-shirt-copy": "https://cdn.shopify.com/s/files/1/0631/8214/3667/files/SLT043-P0020_FRONT_THREE_500a2281-3483-4410-bd29-54fbc9f69c68.png?v=1784228022",
         "reverse-no-zip-dots": "https://cdn.shopify.com/s/files/1/0631/8214/3667/files/NOZIPHOODIE_DOTS_FRONT_0df9c17e-cadf-45b9-b11c-e8f4e8333aa0.png?v=1798040459",
-        "hoodie": "https://cdn.shopify.com/s/files/1/0631/8214/3667/files/HOODIE_CAVE_v2_FRONTcopy.png?v=1770860703"
+        "hoodie": "https://cdn.shopify.com/s/files/1/0631/8214/3667/files/HOODIE_CAVE_v2_FRONTcopy.png?v=1770860703",
+        "glicky-heat": "https://cdn.shopify.com/s/files/1/0631/8214/3667/files/SKYLRK_0519_SUNGLASSES0877composite.webp?v=1784469891",
+        "glicky-chrome": "https://cdn.shopify.com/s/files/1/0631/8214/3667/files/SKYLRK_0519_SUNGLASSES0999compositecopy.webp?v=1784469926"
       },
       "_titles": {
         "in-ear-wired-earbuds": "LED IN-EAR WIRED EARBUDS",
@@ -296,7 +302,9 @@
         "juice-i-1": "JUICE",
         "boxy-t-shirt-copy": "BOXY T-SHIRT - 3 PACK",
         "reverse-no-zip-dots": "NO ZIP - DOTS",
-        "hoodie": "HOODIE"
+        "hoodie": "HOODIE",
+        "glicky-heat": "GLICKY - HEAT",
+        "glicky-chrome": "GLICKY - CHROME"
       },
       "_status_sent": {
         "sent_at": "2026-12-10T06:35:21.226099+00:00"
@@ -307,15 +315,17 @@
         "rate_limited": false,
         "rate_limit_streak": 0,
         "failures": 0,
-        "attempts": 23,
-        "last_ok": "2026-12-28T20:43:31.403882+00:00"
+        "attempts": 25,
+        "last_ok": "2026-12-29T03:14:24.458377+00:00"
       },
-      "_last_check": 1798490611.4,
+      "_last_check": 1798514064.5,
       "_ever_avail": [
         "boxer-brief-3-pack-3",
         "boxy-t-shirt-copy",
         "domo-m-powder",
         "domo-powder",
+        "glicky-chrome",
+        "glicky-heat",
         "hoodie",
         "hoodie-2",
         "juice-i-1",
@@ -329,6 +339,34 @@
         "superweight-zip-hoodie-sea"
       ],
       "_catalog": [
+        {
+          "h": "glicky-heat",
+          "t": "GLICKY - HEAT",
+          "img": "https://cdn.shopify.com/s/files/1/0631/8214/3667/files/SKYLRK_0519_SUNGLASSES0877composite.webp?v=1784469891",
+          "pub": "2026-12-28T14:16:22-08:00",
+          "v": [
+            [
+              45700206756019,
+              "HEAT",
+              true,
+              19000
+            ]
+          ]
+        },
+        {
+          "h": "glicky-chrome",
+          "t": "GLICKY - CHROME",
+          "img": "https://cdn.shopify.com/s/files/1/0631/8214/3667/files/SKYLRK_0519_SUNGLASSES0999compositecopy.webp?v=1784469926",
+          "pub": "2026-12-28T14:16:21-08:00",
+          "v": [
+            [
+              45700206690483,
+              "CHROME",
+              true,
+              19000
+            ]
+          ]
+        },
         {
           "h": "reverse-no-zip-dots",
           "t": "NO ZIP - DOTS",
@@ -980,7 +1018,7 @@
             [
               46563323347123,
               "POWDER",
-              true,
+              false,
               19900
             ]
           ]
@@ -1172,7 +1210,9 @@
         "juice-i-1": "2026-12-19T17:12:17.514078+00:00",
         "boxy-t-shirt-copy": "2026-12-23T01:39:39.485341+00:00",
         "reverse-no-zip-dots": "2026-12-23T02:26:31.760503+00:00",
-        "hoodie": "2026-12-23T02:26:31.760503+00:00"
+        "hoodie": "2026-12-23T02:26:31.760503+00:00",
+        "glicky-heat": "2026-12-29T03:14:24.458377+00:00",
+        "glicky-chrome": "2026-12-29T03:14:24.458377+00:00"
       },
       "_soon_cols": {
         "at": 1798490611.84284,
@@ -1182,13 +1222,13 @@
         "available": true,
         "price": 9900,
         "title": "POWDER",
-        "checked_at": "2026-12-28T20:43:31.403882+00:00"
+        "checked_at": "2026-12-29T03:14:24.458377+00:00"
       },
       "juice-i-2:45671099334835": {
         "available": true,
         "price": 6000,
         "title": "MELON",
-        "checked_at": "2026-12-28T20:43:31.403882+00:00"
+        "checked_at": "2026-12-29T03:14:24.458377+00:00"
       },
       "_known_collections": [
         "dec-22",
@@ -1200,35 +1240,26 @@
         "available": true,
         "price": 6000,
         "title": "CHALK",
-        "checked_at": "2026-12-28T20:43:31.403882+00:00"
+        "checked_at": "2026-12-29T03:14:24.458377+00:00"
       },
       "_unlisted": [],
       "_budget": {
         "concurrency": 4,
         "per_minute": 120,
-        "window_count": 28,
-        "total": 28,
+        "window_count": 29,
+        "total": 29,
         "last_429": null,
-        "round_requests": 28,
+        "round_requests": 29,
         "unlisted_pending": 0
       },
       "_heartbeat": {
         "stall_alerted_for": "2026-12-27T19:11:16.285576+00:00",
         "last_stall_gap_secs": 13190,
-        "last_round_at": "2026-12-28T20:43:33.774026+00:00",
-        "last_round_secs": 2.4,
+        "last_round_at": "2026-12-29T03:14:27.357621+00:00",
+        "last_round_secs": 2.9,
         "last_round_ok": true,
-        "last_ok_at": "2026-12-28T20:43:33.774026+00:00",
+        "last_ok_at": "2026-12-29T03:14:27.357621+00:00",
         "rounds": [
-          {
-            "t": "2026-12-26T23:59:39.058266+00:00",
-            "ok": true,
-            "attempts": 23,
-            "failures": 0,
-            "rate_limited": false,
-            "secs": 1.3,
-            "events": 0
-          },
           {
             "t": "2026-12-27T00:38:41.322065+00:00",
             "ok": true,
@@ -1399,166 +1430,187 @@
             "rate_limited": false,
             "secs": 2.4,
             "events": 0
+          },
+          {
+            "t": "2026-12-29T03:14:27.357621+00:00",
+            "ok": true,
+            "attempts": 25,
+            "failures": 0,
+            "rate_limited": false,
+            "secs": 2.9,
+            "events": 2
           }
         ],
-        "last_notify_at": "2026-12-28T10:03:33.442163+00:00",
-        "last_notify_delay_secs": 0.5,
-        "last_notify_kind": "restock",
-        "last_event_at": "2026-12-28T10:03:33.442203+00:00",
+        "last_notify_at": "2026-12-29T03:14:27.357591+00:00",
+        "last_notify_delay_secs": 2.3,
+        "last_notify_kind": "new",
+        "last_event_at": "2026-12-29T03:14:27.357621+00:00",
         "stall_alerted_at": "2026-12-27T22:51:06.676991+00:00"
       },
       "boxy-t-shirt-copy:45670960038067": {
         "available": false,
         "price": 9000,
         "title": "PAPER / XS",
-        "checked_at": "2026-12-28T20:43:31.403882+00:00"
+        "checked_at": "2026-12-29T03:14:24.458377+00:00"
       },
       "boxy-t-shirt-copy:45670960070835": {
         "available": false,
         "price": 9000,
         "title": "PAPER / S",
-        "checked_at": "2026-12-28T20:43:31.403882+00:00"
+        "checked_at": "2026-12-29T03:14:24.458377+00:00"
       },
       "boxy-t-shirt-copy:45670960103603": {
         "available": false,
         "price": 9000,
         "title": "PAPER / M",
-        "checked_at": "2026-12-28T20:43:31.403882+00:00"
+        "checked_at": "2026-12-29T03:14:24.458377+00:00"
       },
       "boxy-t-shirt-copy:45670960136371": {
         "available": false,
         "price": 9000,
         "title": "PAPER / L",
-        "checked_at": "2026-12-28T20:43:31.403882+00:00"
+        "checked_at": "2026-12-29T03:14:24.458377+00:00"
       },
       "boxy-t-shirt-copy:45670960169139": {
         "available": false,
         "price": 9000,
         "title": "PAPER / XL",
-        "checked_at": "2026-12-28T20:43:31.403882+00:00"
+        "checked_at": "2026-12-29T03:14:24.458377+00:00"
       },
       "boxy-t-shirt-copy:45670960201907": {
         "available": false,
         "price": 9000,
         "title": "PAPER / XXL",
-        "checked_at": "2026-12-28T20:43:31.403882+00:00"
+        "checked_at": "2026-12-29T03:14:24.458377+00:00"
       },
       "boxy-t-shirt-copy:45696139362483": {
         "available": true,
         "price": 9000,
         "title": "JET / XS",
-        "checked_at": "2026-12-28T20:43:31.403882+00:00"
+        "checked_at": "2026-12-29T03:14:24.458377+00:00"
       },
       "boxy-t-shirt-copy:45696139395251": {
         "available": true,
         "price": 9000,
         "title": "JET / S",
-        "checked_at": "2026-12-28T20:43:31.403882+00:00"
+        "checked_at": "2026-12-29T03:14:24.458377+00:00"
       },
       "boxy-t-shirt-copy:45696139428019": {
         "available": true,
         "price": 9000,
         "title": "JET / M",
-        "checked_at": "2026-12-28T20:43:31.403882+00:00"
+        "checked_at": "2026-12-29T03:14:24.458377+00:00"
       },
       "boxy-t-shirt-copy:45696139460787": {
         "available": true,
         "price": 9000,
         "title": "JET / L",
-        "checked_at": "2026-12-28T20:43:31.403882+00:00"
+        "checked_at": "2026-12-29T03:14:24.458377+00:00"
       },
       "boxy-t-shirt-copy:45696139493555": {
         "available": true,
         "price": 9000,
         "title": "JET / XL",
-        "checked_at": "2026-12-28T20:43:31.403882+00:00"
+        "checked_at": "2026-12-29T03:14:24.458377+00:00"
       },
       "boxy-t-shirt-copy:45696139526323": {
         "available": true,
         "price": 9000,
         "title": "JET / XXL",
-        "checked_at": "2026-12-28T20:43:31.403882+00:00"
+        "checked_at": "2026-12-29T03:14:24.458377+00:00"
       },
       "reverse-no-zip-dots:45827209134259": {
         "available": true,
         "price": 24000,
         "title": "DOTS / XS",
-        "checked_at": "2026-12-28T20:43:31.403882+00:00"
+        "checked_at": "2026-12-29T03:14:24.458377+00:00"
       },
       "reverse-no-zip-dots:45827209167027": {
         "available": false,
         "price": 24000,
         "title": "DOTS / S",
-        "checked_at": "2026-12-28T20:43:31.403882+00:00"
+        "checked_at": "2026-12-29T03:14:24.458377+00:00"
       },
       "reverse-no-zip-dots:45827209199795": {
         "available": false,
         "price": 24000,
         "title": "DOTS / M",
-        "checked_at": "2026-12-28T20:43:31.403882+00:00"
+        "checked_at": "2026-12-29T03:14:24.458377+00:00"
       },
       "reverse-no-zip-dots:45827209232563": {
         "available": false,
         "price": 24000,
         "title": "DOTS / L",
-        "checked_at": "2026-12-28T20:43:31.403882+00:00"
+        "checked_at": "2026-12-29T03:14:24.458377+00:00"
       },
       "reverse-no-zip-dots:45827209265331": {
         "available": false,
         "price": 24000,
         "title": "DOTS / XL",
-        "checked_at": "2026-12-28T20:43:31.403882+00:00"
+        "checked_at": "2026-12-29T03:14:24.458377+00:00"
       },
       "reverse-no-zip-dots:45827209298099": {
         "available": false,
         "price": 24000,
         "title": "DOTS / XXL",
-        "checked_at": "2026-12-28T20:43:31.403882+00:00"
+        "checked_at": "2026-12-29T03:14:24.458377+00:00"
       },
       "hoodie:44948606124211": {
         "available": false,
         "price": 14000,
         "title": "CAVE / XS",
-        "checked_at": "2026-12-28T20:43:31.403882+00:00"
+        "checked_at": "2026-12-29T03:14:24.458377+00:00"
       },
       "hoodie:44948606091443": {
         "available": false,
         "price": 14000,
         "title": "CAVE / S",
-        "checked_at": "2026-12-28T20:43:31.403882+00:00"
+        "checked_at": "2026-12-29T03:14:24.458377+00:00"
       },
       "hoodie:44948606058675": {
         "available": true,
         "price": 14000,
         "title": "CAVE / M",
-        "checked_at": "2026-12-28T20:43:31.403882+00:00"
+        "checked_at": "2026-12-29T03:14:24.458377+00:00"
       },
       "hoodie:44948606025907": {
         "available": true,
         "price": 14000,
         "title": "CAVE / L",
-        "checked_at": "2026-12-28T20:43:31.403882+00:00"
+        "checked_at": "2026-12-29T03:14:24.458377+00:00"
       },
       "hoodie:44948605993139": {
         "available": true,
         "price": 14000,
         "title": "CAVE / XL",
-        "checked_at": "2026-12-28T20:43:31.403882+00:00"
+        "checked_at": "2026-12-29T03:14:24.458377+00:00"
       },
       "hoodie:44948605960371": {
         "available": false,
         "price": 14000,
         "title": "CAVE / 2XL",
-        "checked_at": "2026-12-28T20:43:31.403882+00:00"
+        "checked_at": "2026-12-29T03:14:24.458377+00:00"
       },
       "_platform": "shopify",
-      "_platform_at": 1798490611.8427927,
+      "_platform_at": 1798514065.0173728,
       "_scan_method": "Shopify 商品清單",
       "_scan_currency": "USD",
-      "_scan_total": 28
+      "_scan_total": 30,
+      "glicky-heat:45700206756019": {
+        "available": true,
+        "price": 19000,
+        "title": "HEAT",
+        "checked_at": "2026-12-29T03:14:24.458377+00:00"
+      },
+      "glicky-chrome:45700206690483": {
+        "available": true,
+        "price": 19000,
+        "title": "CHROME",
+        "checked_at": "2026-12-29T03:14:24.458377+00:00"
+      }
     },
     "carhartt-wip": {
-      "_last_check": 1798490611.4,
+      "_last_check": 1798514064.5,
       "_generic_cache": {
         "w-l-s-blackletter-script-waffle-t-s-wax-black-241": {
           "lm": "2026-12-28",
@@ -5559,10 +5611,985 @@
               }
             ]
           }
+        },
+        "s-s-signature-script-t-shirt-white-black-1037": {
+          "lm": "2026-12-29",
+          "at": 1798514070.7578704,
+          "p": {
+            "handle": "s-s-signature-script-t-shirt-white-black-1037",
+            "title": "S/S Signature Script T-Shirt",
+            "url": "https://www.carhartt-wip.com/p/s-s-signature-script-t-shirt-white-black-1037",
+            "currency": "EUR",
+            "tags": [],
+            "published_at": "",
+            "images": [
+              {
+                "src": "https://cdn.media.amplience.net/i/carhartt_wip/I033828_00A_XX-OF-01?$google_struc_main_of$"
+              }
+            ],
+            "variants": [
+              {
+                "id": "s-s-signature-script-t-shirt-white-black-1037",
+                "title": "White / Black（尺寸 XS/S/M/L/XL/XXL，各尺寸庫存以商品頁為準）",
+                "available": true,
+                "price": "45.00"
+              }
+            ]
+          }
+        },
+        "carhartt-wip-nike-waffle-t-shirt-black-black-pigment-garment-dyed-36": {
+          "lm": "2026-12-29",
+          "at": 1798514070.7578704,
+          "p": {
+            "handle": "carhartt-wip-nike-waffle-t-shirt-black-black-pigment-garment-dyed-36",
+            "title": "Carhartt WIP x Nike Waffle T-Shirt",
+            "url": "https://www.carhartt-wip.com/p/carhartt-wip-nike-waffle-t-shirt-black-black-pigment-garment-dyed-36",
+            "currency": "EUR",
+            "tags": [],
+            "published_at": "",
+            "images": [
+              {
+                "src": "https://cdn.media.amplience.net/i/carhartt_wip/I037679_00E_PG-OF-01?$google_struc_main_of$"
+              }
+            ],
+            "variants": [
+              {
+                "id": "carhartt-wip-nike-waffle-t-shirt-black-black-pigment-garment-dyed-36",
+                "title": "Black / Black（尺寸 XS/S/M/L/XL/XXL，各尺寸庫存以商品頁為準）",
+                "available": false,
+                "price": "99.00"
+              }
+            ]
+          }
+        },
+        "w-lova-short-blue-stone-washed-456": {
+          "lm": "2026-12-29",
+          "at": 1798514070.7578704,
+          "p": {
+            "handle": "w-lova-short-blue-stone-washed-456",
+            "title": "Women's Lova Short",
+            "url": "https://www.carhartt-wip.com/p/w-lova-short-blue-stone-washed-456",
+            "currency": "EUR",
+            "tags": [],
+            "published_at": "",
+            "images": [
+              {
+                "src": "https://cdn.media.amplience.net/i/carhartt_wip/I036286_01_06-OF-01?$google_struc_main_of$"
+              }
+            ],
+            "variants": [
+              {
+                "id": "w-lova-short-blue-stone-washed-456",
+                "title": "Blue（尺寸 XS/S/M/L，各尺寸庫存以商品頁為準）",
+                "available": true,
+                "price": "79.00"
+              }
+            ]
+          }
+        },
+        "w-rylan-pant-rylan-stripe-blue-stone-bleached-461": {
+          "lm": "2026-12-29",
+          "at": 1798514070.7578704,
+          "p": {
+            "handle": "w-rylan-pant-rylan-stripe-blue-stone-bleached-461",
+            "title": "Women's Rylan Pant",
+            "url": "https://www.carhartt-wip.com/p/w-rylan-pant-rylan-stripe-blue-stone-bleached-461",
+            "currency": "EUR",
+            "tags": [],
+            "published_at": "",
+            "images": [
+              {
+                "src": "https://cdn.media.amplience.net/i/carhartt_wip/I035581_32H_12-OF-01?$google_struc_main_of$"
+              }
+            ],
+            "variants": [
+              {
+                "id": "w-rylan-pant-rylan-stripe-blue-stone-bleached-461",
+                "title": "Rylan Stripe, Blue（尺寸 24/25/26/27/28/29/30/31/32/33/34，各尺寸庫存以商品頁為準）",
+                "available": true,
+                "price": "59.50"
+              }
+            ]
+          }
+        },
+        "patta-og-active-jacket-patta-dark-navy-patta-tobacco-43": {
+          "lm": "2026-12-29",
+          "at": 1798514070.7578704,
+          "p": {
+            "handle": "patta-og-active-jacket-patta-dark-navy-patta-tobacco-43",
+            "title": "Patta x Carhartt WIP OG Active Jacket",
+            "url": "https://www.carhartt-wip.com/p/patta-og-active-jacket-patta-dark-navy-patta-tobacco-43",
+            "currency": "EUR",
+            "tags": [],
+            "published_at": "",
+            "images": [
+              {
+                "src": "https://cdn.media.amplience.net/i/carhartt_wip/I036742_3T1_XX-OF-01?$google_struc_main_of$"
+              }
+            ],
+            "variants": [
+              {
+                "id": "patta-og-active-jacket-patta-dark-navy-patta-tobacco-43",
+                "title": "Patta Dark Navy / Patta Tobacco（尺寸 XS/S/M/L/XL/XXL，各尺寸庫存以商品頁為準）",
+                "available": true,
+                "price": "349.00"
+              }
+            ]
+          }
+        },
+        "cotton-boxer-white-709": {
+          "lm": "2026-12-29",
+          "at": 1798514070.7578704,
+          "p": {
+            "handle": "cotton-boxer-white-709",
+            "title": "Cotton Boxer",
+            "url": "https://www.carhartt-wip.com/p/cotton-boxer-white-709",
+            "currency": "EUR",
+            "tags": [],
+            "published_at": "",
+            "images": [
+              {
+                "src": "https://cdn.media.amplience.net/i/carhartt_wip/I032355_02_XX-ST-01?$google_struc_main_st$"
+              }
+            ],
+            "variants": [
+              {
+                "id": "cotton-boxer-white-709",
+                "title": "White（尺寸 XS/S/M/L/XL/XXL，各尺寸庫存以商品頁為準）",
+                "available": true,
+                "price": "29.00"
+              }
+            ]
+          }
+        },
+        "w-s-s-chester-t-shirt-blue-1385": {
+          "lm": "2026-12-29",
+          "at": 1798514070.7578704,
+          "p": {
+            "handle": "w-s-s-chester-t-shirt-blue-1385",
+            "title": "Women's S/S Chester T-Shirt",
+            "url": "https://www.carhartt-wip.com/p/w-s-s-chester-t-shirt-blue-1385",
+            "currency": "EUR",
+            "tags": [],
+            "published_at": "",
+            "images": [
+              {
+                "src": "https://cdn.media.amplience.net/i/carhartt_wip/I030656_01_XX-OF-01?$google_struc_main_of$"
+              }
+            ],
+            "variants": [
+              {
+                "id": "w-s-s-chester-t-shirt-blue-1385",
+                "title": "Blue（尺寸 XS/S/M/L，各尺寸庫存以商品頁為準）",
+                "available": true,
+                "price": "39.00"
+              }
+            ]
+          }
+        },
+        "s-s-script-t-shirt-white-black-39": {
+          "lm": "2026-12-29",
+          "at": 1798514070.7578704,
+          "p": {
+            "handle": "s-s-script-t-shirt-white-black-39",
+            "title": "S/S Script T-Shirt",
+            "url": "https://www.carhartt-wip.com/p/s-s-script-t-shirt-white-black-39",
+            "currency": "EUR",
+            "tags": [],
+            "published_at": "",
+            "images": [
+              {
+                "src": "https://cdn.media.amplience.net/i/carhartt_wip/I031047_00A_XX-OF-01?$google_struc_main_of$"
+              }
+            ],
+            "variants": [
+              {
+                "id": "s-s-script-t-shirt-white-black-39",
+                "title": "White / Black（尺寸 XS/S/M/L/XL/XXL，各尺寸庫存以商品頁為準）",
+                "available": true,
+                "price": "39.00"
+              }
+            ]
+          }
+        },
+        "w-tyson-jacket-ash-heather-1266": {
+          "lm": "2026-12-29",
+          "at": 1798514070.7578704,
+          "p": {
+            "handle": "w-tyson-jacket-ash-heather-1266",
+            "title": "Women's Tyson Jacket",
+            "url": "https://www.carhartt-wip.com/p/w-tyson-jacket-ash-heather-1266",
+            "currency": "EUR",
+            "tags": [],
+            "published_at": "",
+            "images": [
+              {
+                "src": "https://cdn.media.amplience.net/i/carhartt_wip/I037730_482_XX-OF-01?$google_struc_main_of$"
+              }
+            ],
+            "variants": [
+              {
+                "id": "w-tyson-jacket-ash-heather-1266",
+                "title": "Ash Heather（尺寸 XS/S/M/L，各尺寸庫存以商品頁為準）",
+                "available": true,
+                "price": "129.00"
+              }
+            ]
+          }
+        },
+        "hooded-american-script-jacket-duck-blue-3717": {
+          "lm": "2026-12-29",
+          "at": 1798514070.7578704,
+          "p": {
+            "handle": "hooded-american-script-jacket-duck-blue-3717",
+            "title": "Hooded American Script Jacket",
+            "url": "https://www.carhartt-wip.com/p/hooded-american-script-jacket-duck-blue-3717",
+            "currency": "EUR",
+            "tags": [],
+            "published_at": "",
+            "images": [
+              {
+                "src": "https://cdn.media.amplience.net/i/carhartt_wip/I033063_05B_XX-OF-01?$google_struc_main_of$"
+              }
+            ],
+            "variants": [
+              {
+                "id": "hooded-american-script-jacket-duck-blue-3717",
+                "title": "Duck Blue（尺寸 XS/S/M/L/XL/XXL，各尺寸庫存以商品頁為準）",
+                "available": true,
+                "price": "119.00"
+              }
+            ]
+          }
+        },
+        "standard-crew-neck-t-shirt-grey-heather-grey-heather-36": {
+          "lm": "2026-12-29",
+          "at": 1798514070.7578704,
+          "p": {
+            "handle": "standard-crew-neck-t-shirt-grey-heather-grey-heather-36",
+            "title": "Standard Crew Neck T-Shirt",
+            "url": "https://www.carhartt-wip.com/p/standard-crew-neck-t-shirt-grey-heather-grey-heather-36",
+            "currency": "EUR",
+            "tags": [],
+            "published_at": "",
+            "images": [
+              {
+                "src": "https://cdn.media.amplience.net/i/carhartt_wip/I037601_14F_XX-OF-01?$google_struc_main_of$"
+              }
+            ],
+            "variants": [
+              {
+                "id": "standard-crew-neck-t-shirt-grey-heather-grey-heather-36",
+                "title": "Grey Heather + Grey Heather（尺寸 S/M/L/XL/XXL，各尺寸庫存以商品頁為準）",
+                "available": true,
+                "price": "39.00"
+              }
+            ]
+          }
+        },
+        "santa-fe-belt-black-silver-1156": {
+          "lm": "2026-12-29",
+          "at": 1798514070.7578704,
+          "p": {
+            "handle": "santa-fe-belt-black-silver-1156",
+            "title": "Santa Fe Belt",
+            "url": "https://www.carhartt-wip.com/p/santa-fe-belt-black-silver-1156",
+            "currency": "EUR",
+            "tags": [],
+            "published_at": "",
+            "images": [
+              {
+                "src": "https://cdn.media.amplience.net/i/carhartt_wip/I037776_0M4_XX-ST-01?$google_struc_main_st$"
+              }
+            ],
+            "variants": [
+              {
+                "id": "santa-fe-belt-black-silver-1156",
+                "title": "Black / Silver（尺寸 XS/S/M/L/XL，各尺寸庫存以商品頁為準）",
+                "available": true,
+                "price": "109.00"
+              }
+            ]
+          }
+        },
+        "walter-shirt-jac-saguaro-garment-dyed-1712": {
+          "lm": "2026-12-29",
+          "at": 1798514070.7578704,
+          "p": {
+            "handle": "walter-shirt-jac-saguaro-garment-dyed-1712",
+            "title": "Walter Shirt Jac",
+            "url": "https://www.carhartt-wip.com/p/walter-shirt-jac-saguaro-garment-dyed-1712",
+            "currency": "EUR",
+            "tags": [],
+            "published_at": "",
+            "images": [
+              {
+                "src": "https://cdn.media.amplience.net/i/carhartt_wip/I033578_2ZU_GD-OF-01?$google_struc_main_of$"
+              }
+            ],
+            "variants": [
+              {
+                "id": "walter-shirt-jac-saguaro-garment-dyed-1712",
+                "title": "Saguaro（尺寸 XS/S/M/L/XL/XXL，各尺寸庫存以商品頁為準）",
+                "available": true,
+                "price": "89.50"
+              }
+            ]
+          }
+        },
+        "og-single-knee-short-blue-rinsed-666": {
+          "lm": "2026-12-29",
+          "at": 1798514070.7578704,
+          "p": {
+            "handle": "og-single-knee-short-blue-rinsed-666",
+            "title": "OG Single Knee Short",
+            "url": "https://www.carhartt-wip.com/p/og-single-knee-short-blue-rinsed-666",
+            "currency": "EUR",
+            "tags": [],
+            "published_at": "",
+            "images": [
+              {
+                "src": "https://cdn.media.amplience.net/i/carhartt_wip/I037020_01_02-OF-01?$google_struc_main_of$"
+              }
+            ],
+            "variants": [
+              {
+                "id": "og-single-knee-short-blue-rinsed-666",
+                "title": "Blue（尺寸 XS/S/M/L/XL/XXL，各尺寸庫存以商品頁為準）",
+                "available": true,
+                "price": "99.00"
+              }
+            ]
+          }
+        },
+        "s-s-fan-t-shirt-white-809": {
+          "lm": "2026-12-29",
+          "at": 1798514070.7578704,
+          "p": {
+            "handle": "s-s-fan-t-shirt-white-809",
+            "title": "S/S Fan T-Shirt",
+            "url": "https://www.carhartt-wip.com/p/s-s-fan-t-shirt-white-809",
+            "currency": "EUR",
+            "tags": [],
+            "published_at": "",
+            "images": [
+              {
+                "src": "https://cdn.media.amplience.net/i/carhartt_wip/I036900_02_XX-OF-01?$google_struc_main_of$"
+              }
+            ],
+            "variants": [
+              {
+                "id": "s-s-fan-t-shirt-white-809",
+                "title": "White（尺寸 XS/S/M/L/XL/XXL，各尺寸庫存以商品頁為準）",
+                "available": true,
+                "price": "45.00"
+              }
+            ]
+          }
+        },
+        "tyson-sweat-pant-ash-heather-1140": {
+          "lm": "2026-12-29",
+          "at": 1798514070.7578704,
+          "p": {
+            "handle": "tyson-sweat-pant-ash-heather-1140",
+            "title": "Tyson Sweat Pant",
+            "url": "https://www.carhartt-wip.com/p/tyson-sweat-pant-ash-heather-1140",
+            "currency": "EUR",
+            "tags": [],
+            "published_at": "",
+            "images": [
+              {
+                "src": "https://cdn.media.amplience.net/i/carhartt_wip/I037784_482_XX-OF-01?$google_struc_main_of$"
+              }
+            ],
+            "variants": [
+              {
+                "id": "tyson-sweat-pant-ash-heather-1140",
+                "title": "Ash Heather（尺寸 XS/S/M/L/XL/XXL，各尺寸庫存以商品頁為準）",
+                "available": true,
+                "price": "99.00"
+              }
+            ]
+          }
+        },
+        "w-s-s-dog-t-shirt-white-39": {
+          "lm": "2026-12-29",
+          "at": 1798514070.7578704,
+          "p": {
+            "handle": "w-s-s-dog-t-shirt-white-39",
+            "title": "Women's S/S Pup T-Shirt",
+            "url": "https://www.carhartt-wip.com/p/w-s-s-dog-t-shirt-white-39",
+            "currency": "EUR",
+            "tags": [],
+            "published_at": "",
+            "images": [
+              {
+                "src": "https://cdn.media.amplience.net/i/carhartt_wip/I037545_02_XX-OF-01?$google_struc_main_of$"
+              }
+            ],
+            "variants": [
+              {
+                "id": "w-s-s-dog-t-shirt-white-39",
+                "title": "White（尺寸 XS/S/M/L，各尺寸庫存以商品頁為準）",
+                "available": true,
+                "price": "45.00"
+              }
+            ]
+          }
+        },
+        "patta-shoulder-bag-patta-tobacco-31": {
+          "lm": "2026-12-29",
+          "at": 1798514070.7578704,
+          "p": {
+            "handle": "patta-shoulder-bag-patta-tobacco-31",
+            "title": "Patta x Carhartt WIP Shoulder Bag",
+            "url": "https://www.carhartt-wip.com/p/patta-shoulder-bag-patta-tobacco-31",
+            "currency": "EUR",
+            "tags": [],
+            "published_at": "",
+            "images": [
+              {
+                "src": "https://cdn.media.amplience.net/i/carhartt_wip/I036746_3SW_XX-OF-01?$google_struc_main_of$"
+              }
+            ],
+            "variants": [
+              {
+                "id": "patta-shoulder-bag-patta-tobacco-31",
+                "title": "Patta Tobacco",
+                "available": true,
+                "price": "99.00"
+              }
+            ]
+          }
+        },
+        "gordan-beanie-wip-dusty-h-1249": {
+          "lm": "2026-12-29",
+          "at": 1798514070.7578704,
+          "p": {
+            "handle": "gordan-beanie-wip-dusty-h-1249",
+            "title": "Gordan Beanie",
+            "url": "https://www.carhartt-wip.com/p/gordan-beanie-wip-dusty-h-1249",
+            "currency": "EUR",
+            "tags": [],
+            "published_at": "",
+            "images": [
+              {
+                "src": "https://cdn.media.amplience.net/i/carhartt_wip/I034236_3TF_XX-OF-01?$google_struc_main_of$"
+              }
+            ],
+            "variants": [
+              {
+                "id": "gordan-beanie-wip-dusty-h-1249",
+                "title": "WIP Dusty H",
+                "available": true,
+                "price": "29.00"
+              }
+            ]
+          }
+        },
+        "a-shirt-black-black-1362": {
+          "lm": "2026-12-29",
+          "at": 1798514070.7578704,
+          "p": {
+            "handle": "a-shirt-black-black-1362",
+            "title": "A-Shirt",
+            "url": "https://www.carhartt-wip.com/p/a-shirt-black-black-1362",
+            "currency": "EUR",
+            "tags": [],
+            "published_at": "",
+            "images": [
+              {
+                "src": "https://cdn.media.amplience.net/i/carhartt_wip/I037640_933_XX-OF-01?$google_struc_main_of$"
+              }
+            ],
+            "variants": [
+              {
+                "id": "a-shirt-black-black-1362",
+                "title": "Black + Black（尺寸 XS/S/M/L/XL/XXL，各尺寸庫存以商品頁為準）",
+                "available": true,
+                "price": "39.00"
+              }
+            ]
+          }
+        },
+        "w-s-s-stitch-arch-t-shirt-white-1039": {
+          "lm": "2026-12-29",
+          "at": 1798514070.7578704,
+          "p": {
+            "handle": "w-s-s-stitch-arch-t-shirt-white-1039",
+            "title": "Women's S/S Stitch Arch T-Shirt",
+            "url": "https://www.carhartt-wip.com/p/w-s-s-stitch-arch-t-shirt-white-1039",
+            "currency": "EUR",
+            "tags": [],
+            "published_at": "",
+            "images": [
+              {
+                "src": "https://cdn.media.amplience.net/i/carhartt_wip/I037827_02_XX-OF-01?$google_struc_main_of$"
+              }
+            ],
+            "variants": [
+              {
+                "id": "w-s-s-stitch-arch-t-shirt-white-1039",
+                "title": "White（尺寸 XS/S/M/L，各尺寸庫存以商品頁為準）",
+                "available": true,
+                "price": "45.00"
+              }
+            ]
+          }
+        },
+        "baird-shirt-jac-baird-check-black-409": {
+          "lm": "2026-12-29",
+          "at": 1798514070.7578704,
+          "p": {
+            "handle": "baird-shirt-jac-baird-check-black-409",
+            "title": "Baird Shirt Jac",
+            "url": "https://www.carhartt-wip.com/p/baird-shirt-jac-baird-check-black-409",
+            "currency": "EUR",
+            "tags": [],
+            "published_at": "",
+            "images": [
+              {
+                "src": "https://cdn.media.amplience.net/i/carhartt_wip/I037142_3UA_XX-OF-01?$google_struc_main_of$"
+              }
+            ],
+            "variants": [
+              {
+                "id": "baird-shirt-jac-baird-check-black-409",
+                "title": "Baird Check, Black（尺寸 XS/S/M/L/XL/XXL，各尺寸庫存以商品頁為準）",
+                "available": true,
+                "price": "189.00"
+              }
+            ]
+          }
+        },
+        "s-s-sweetest-thing-t-shirt-white-1202": {
+          "lm": "2026-12-29",
+          "at": 1798514070.7578704,
+          "p": {
+            "handle": "s-s-sweetest-thing-t-shirt-white-1202",
+            "title": "S/S Sweetest Thing T-Shirt",
+            "url": "https://www.carhartt-wip.com/p/s-s-sweetest-thing-t-shirt-white-1202",
+            "currency": "EUR",
+            "tags": [],
+            "published_at": "",
+            "images": [
+              {
+                "src": "https://cdn.media.amplience.net/i/carhartt_wip/I037757_02_XX-OF-01?$google_struc_main_of$"
+              }
+            ],
+            "variants": [
+              {
+                "id": "s-s-sweetest-thing-t-shirt-white-1202",
+                "title": "White（尺寸 XS/S/M/L/XL/XXL，各尺寸庫存以商品頁為準）",
+                "available": true,
+                "price": "45.00"
+              }
+            ]
+          }
+        },
+        "chase-swim-trunks-black-gold-40": {
+          "lm": "2026-12-29",
+          "at": 1798514070.7578704,
+          "p": {
+            "handle": "chase-swim-trunks-black-gold-40",
+            "title": "Chase Swim Trunks",
+            "url": "https://www.carhartt-wip.com/p/chase-swim-trunks-black-gold-40",
+            "currency": "EUR",
+            "tags": [],
+            "published_at": "",
+            "images": [
+              {
+                "src": "https://cdn.media.amplience.net/i/carhartt_wip/I035062_00F_XX-OF-01?$google_struc_main_of$"
+              }
+            ],
+            "variants": [
+              {
+                "id": "chase-swim-trunks-black-gold-40",
+                "title": "Black / Gold（尺寸 XS/S/M/L/XL/XXL，各尺寸庫存以商品頁為準）",
+                "available": true,
+                "price": "65.00"
+              }
+            ]
+          }
+        },
+        "w-carhartt-sweat-black-white-111": {
+          "lm": "2026-12-29",
+          "at": 1798514070.7578704,
+          "p": {
+            "handle": "w-carhartt-sweat-black-white-111",
+            "title": "Women's Carhartt Sweatshirt",
+            "url": "https://www.carhartt-wip.com/p/w-carhartt-sweat-black-white-111",
+            "currency": "EUR",
+            "tags": [],
+            "published_at": "",
+            "images": [
+              {
+                "src": "https://cdn.media.amplience.net/i/carhartt_wip/I033647_0D2_XX-OF-01?$google_struc_main_of$"
+              }
+            ],
+            "variants": [
+              {
+                "id": "w-carhartt-sweat-black-white-111",
+                "title": "Black / White（尺寸 XS/S/M/L，各尺寸庫存以商品頁為準）",
+                "available": true,
+                "price": "89.00"
+              }
+            ]
+          }
+        },
+        "s-s-season-t-shirt-white-1205": {
+          "lm": "2026-12-29",
+          "at": 1798514070.7578704,
+          "p": {
+            "handle": "s-s-season-t-shirt-white-1205",
+            "title": "S/S Season T-Shirt",
+            "url": "https://www.carhartt-wip.com/p/s-s-season-t-shirt-white-1205",
+            "currency": "EUR",
+            "tags": [],
+            "published_at": "",
+            "images": [
+              {
+                "src": "https://cdn.media.amplience.net/i/carhartt_wip/I037755_02_XX-OF-01?$google_struc_main_of$"
+              }
+            ],
+            "variants": [
+              {
+                "id": "s-s-season-t-shirt-white-1205",
+                "title": "White（尺寸 XS/S/M/L/XL/XXL，各尺寸庫存以商品頁為準）",
+                "available": true,
+                "price": "39.00"
+              }
+            ]
+          }
+        },
+        "bayfield-tote-black-rinsed-599": {
+          "lm": "2026-12-29",
+          "at": 1798514070.7578704,
+          "p": {
+            "handle": "bayfield-tote-black-rinsed-599",
+            "title": "Bayfield Tote",
+            "url": "https://www.carhartt-wip.com/p/bayfield-tote-black-rinsed-599",
+            "currency": "EUR",
+            "tags": [],
+            "published_at": "",
+            "images": [
+              {
+                "src": "https://cdn.media.amplience.net/i/carhartt_wip/I031403_89_02-OF-01?$google_struc_main_of$"
+              }
+            ],
+            "variants": [
+              {
+                "id": "bayfield-tote-black-rinsed-599",
+                "title": "Black",
+                "available": true,
+                "price": "69.00"
+              }
+            ]
+          }
+        },
+        "w-l-s-bronson-polo-bronson-stripe-black-361": {
+          "lm": "2026-12-29",
+          "at": 1798514070.7578704,
+          "p": {
+            "handle": "w-l-s-bronson-polo-bronson-stripe-black-361",
+            "title": "Women's L/S Bronson Polo",
+            "url": "https://www.carhartt-wip.com/p/w-l-s-bronson-polo-bronson-stripe-black-361",
+            "currency": "EUR",
+            "tags": [],
+            "published_at": "",
+            "images": [
+              {
+                "src": "https://cdn.media.amplience.net/i/carhartt_wip/I037172_3UI_XX-OF-01?$google_struc_main_of$"
+              }
+            ],
+            "variants": [
+              {
+                "id": "w-l-s-bronson-polo-bronson-stripe-black-361",
+                "title": "Bronson Stripe, Black（尺寸 XS/S/M/L，各尺寸庫存以商品頁為準）",
+                "available": true,
+                "price": "59.00"
+              }
+            ]
+          }
+        },
+        "w-ruben-pant-blue-rinsed-937": {
+          "lm": "2026-12-29",
+          "at": 1798514070.7578704,
+          "p": {
+            "handle": "w-ruben-pant-blue-rinsed-937",
+            "title": "Women's Ruben Pant",
+            "url": "https://www.carhartt-wip.com/p/w-ruben-pant-blue-rinsed-937",
+            "currency": "EUR",
+            "tags": [],
+            "published_at": "",
+            "images": [
+              {
+                "src": "https://cdn.media.amplience.net/i/carhartt_wip/I037878_01_02-OF-01?$google_struc_main_of$"
+              }
+            ],
+            "variants": [
+              {
+                "id": "w-ruben-pant-blue-rinsed-937",
+                "title": "Blue（尺寸 24/25/26/27/28/29/30/31/32/33/34，各尺寸庫存以商品頁為準）",
+                "available": true,
+                "price": "99.00"
+              }
+            ]
+          }
+        },
+        "s-s-1989-winners-t-shirt-white-heavy-stone-wash-151": {
+          "lm": "2026-12-29",
+          "at": 1798514070.7578704,
+          "p": {
+            "handle": "s-s-1989-winners-t-shirt-white-heavy-stone-wash-151",
+            "title": "S/S 1989 Winners T-Shirt",
+            "url": "https://www.carhartt-wip.com/p/s-s-1989-winners-t-shirt-white-heavy-stone-wash-151",
+            "currency": "EUR",
+            "tags": [],
+            "published_at": "",
+            "images": [
+              {
+                "src": "https://cdn.media.amplience.net/i/carhartt_wip/I037264_02_60-OF-01?$google_struc_main_of$"
+              }
+            ],
+            "variants": [
+              {
+                "id": "s-s-1989-winners-t-shirt-white-heavy-stone-wash-151",
+                "title": "White（尺寸 XS/S/M/L/XL/XXL，各尺寸庫存以商品頁為準）",
+                "available": true,
+                "price": "49.00"
+              }
+            ]
+          }
+        },
+        "patta-half-zip-sweater-patta-safety-orange-patta-black-34": {
+          "lm": "2026-12-29",
+          "at": 1798514070.7578704,
+          "p": {
+            "handle": "patta-half-zip-sweater-patta-safety-orange-patta-black-34",
+            "title": "Patta x Carhartt WIP Half Zip Sweater",
+            "url": "https://www.carhartt-wip.com/p/patta-half-zip-sweater-patta-safety-orange-patta-black-34",
+            "currency": "EUR",
+            "tags": [],
+            "published_at": "",
+            "images": [
+              {
+                "src": "https://cdn.media.amplience.net/i/carhartt_wip/I036877_3SY_XX-OF-01?$google_struc_main_of$"
+              }
+            ],
+            "variants": [
+              {
+                "id": "patta-half-zip-sweater-patta-safety-orange-patta-black-34",
+                "title": "Patta Safety Orange / Patta Black（尺寸 XS/S/M/L/XL/XXL，各尺寸庫存以商品頁為準）",
+                "available": true,
+                "price": "199.00"
+              }
+            ]
+          }
+        },
+        "curtis-sweater-jacket-tangled-black-642": {
+          "lm": "2026-12-29",
+          "at": 1798514070.7578704,
+          "p": {
+            "handle": "curtis-sweater-jacket-tangled-black-642",
+            "title": "Curtis Sweater Jacket",
+            "url": "https://www.carhartt-wip.com/p/curtis-sweater-jacket-tangled-black-642",
+            "currency": "EUR",
+            "tags": [],
+            "published_at": "",
+            "images": [
+              {
+                "src": "https://cdn.media.amplience.net/i/carhartt_wip/I037033_3Z8_XX-OF-01?$google_struc_main_of$"
+              }
+            ],
+            "variants": [
+              {
+                "id": "curtis-sweater-jacket-tangled-black-642",
+                "title": "Tangled Black（尺寸 XS/S/M/L/XL/XXL，各尺寸庫存以商品頁為準）",
+                "available": true,
+                "price": "149.00"
+              }
+            ]
+          }
+        },
+        "phoenix-tote-bag-black-575": {
+          "lm": "2026-12-29",
+          "at": 1798514070.7578704,
+          "p": {
+            "handle": "phoenix-tote-bag-black-575",
+            "title": "Arizona Tote Bag",
+            "url": "https://www.carhartt-wip.com/p/phoenix-tote-bag-black-575",
+            "currency": "EUR",
+            "tags": [],
+            "published_at": "",
+            "images": [
+              {
+                "src": "https://cdn.media.amplience.net/i/carhartt_wip/I037068_89_XX-OF-01?$google_struc_main_of$"
+              }
+            ],
+            "variants": [
+              {
+                "id": "phoenix-tote-bag-black-575",
+                "title": "Black",
+                "available": true,
+                "price": "99.00"
+              }
+            ]
+          }
+        },
+        "bib-overall-black-568": {
+          "lm": "2026-12-29",
+          "at": 1798514070.7578704,
+          "p": {
+            "handle": "bib-overall-black-568",
+            "title": "Bib Overall",
+            "url": "https://www.carhartt-wip.com/p/bib-overall-black-568",
+            "currency": "EUR",
+            "tags": [],
+            "published_at": "",
+            "images": [
+              {
+                "src": "https://cdn.media.amplience.net/i/carhartt_wip/I026462_89_02-OF-01?$google_struc_main_of$"
+              }
+            ],
+            "variants": [
+              {
+                "id": "bib-overall-black-568",
+                "title": "Black（尺寸 26/30/26/32/27/30/27/32/28/30/28/32/29/30/29/32/30/30/30/32/31/30/31/32，各尺寸庫存以商品頁為準）",
+                "available": true,
+                "price": "189.00"
+              }
+            ]
+          }
+        },
+        "hooded-chez-wip-sweat-jacket-black-green-107": {
+          "lm": "2026-12-29",
+          "at": 1798514070.7578704,
+          "p": {
+            "handle": "hooded-chez-wip-sweat-jacket-black-green-107",
+            "title": "Hooded Chez WIP Jacket",
+            "url": "https://www.carhartt-wip.com/p/hooded-chez-wip-sweat-jacket-black-green-107",
+            "currency": "EUR",
+            "tags": [],
+            "published_at": "",
+            "images": [
+              {
+                "src": "https://cdn.media.amplience.net/i/carhartt_wip/I037280_1XD_XX-OF-01?$google_struc_main_of$"
+              }
+            ],
+            "variants": [
+              {
+                "id": "hooded-chez-wip-sweat-jacket-black-green-107",
+                "title": "Black / Green（尺寸 XS/S/M/L/XL/XXL，各尺寸庫存以商品頁為準）",
+                "available": true,
+                "price": "159.00"
+              }
+            ]
+          }
+        },
+        "clapton-jacket-black-black-34": {
+          "lm": "2026-12-29",
+          "at": 1798514070.7578704,
+          "p": {
+            "handle": "clapton-jacket-black-black-34",
+            "title": "Clapton Jacket",
+            "url": "https://www.carhartt-wip.com/p/clapton-jacket-black-black-34",
+            "currency": "EUR",
+            "tags": [],
+            "published_at": "",
+            "images": [
+              {
+                "src": "https://cdn.media.amplience.net/i/carhartt_wip/I036944_00E_XX-ST-01?$google_struc_main_st$"
+              }
+            ],
+            "variants": [
+              {
+                "id": "clapton-jacket-black-black-34",
+                "title": "Black / Black（尺寸 XS/S/M/L/XL/XXL，各尺寸庫存以商品頁為準）",
+                "available": true,
+                "price": "249.00"
+              }
+            ]
+          }
+        },
+        "master-pant-tobacco-rinsed-1251": {
+          "lm": "2026-12-29",
+          "at": 1798514070.7578704,
+          "p": {
+            "handle": "master-pant-tobacco-rinsed-1251",
+            "title": "Master Pant",
+            "url": "https://www.carhartt-wip.com/p/master-pant-tobacco-rinsed-1251",
+            "currency": "EUR",
+            "tags": [],
+            "published_at": "",
+            "images": [
+              {
+                "src": "https://cdn.media.amplience.net/i/carhartt_wip/I034233_47_02-OF-01?$google_struc_main_of$"
+              }
+            ],
+            "variants": [
+              {
+                "id": "master-pant-tobacco-rinsed-1251",
+                "title": "Tobacco（尺寸 26/30/26/32/26/34/27/30/27/32/27/34/28/30/28/32/28/34/29/30/29/32/29/34，各尺寸庫存以商品頁為準）",
+                "available": true,
+                "price": "99.00"
+              }
+            ]
+          }
+        },
+        "bumper-windscreen-sunshade-multicolor-331": {
+          "lm": "2026-12-29",
+          "at": 1798514070.7578704,
+          "p": {
+            "handle": "bumper-windscreen-sunshade-multicolor-331",
+            "title": "Bumper Windscreen Sunshade",
+            "url": "https://www.carhartt-wip.com/p/bumper-windscreen-sunshade-multicolor-331",
+            "currency": "EUR",
+            "tags": [],
+            "published_at": "",
+            "images": [
+              {
+                "src": "https://cdn.media.amplience.net/i/carhartt_wip/I037193_08_XX-ST-01?$google_struc_main_st$"
+              }
+            ],
+            "variants": [
+              {
+                "id": "bumper-windscreen-sunshade-multicolor-331",
+                "title": "Multicolor",
+                "available": false,
+                "price": "49.00"
+              }
+            ]
+          }
+        },
+        "madison-sweater-dark-navy-wax-703": {
+          "lm": "2026-12-29",
+          "at": 1798514070.7578704,
+          "p": {
+            "handle": "madison-sweater-dark-navy-wax-703",
+            "title": "Madison Sweater",
+            "url": "https://www.carhartt-wip.com/p/madison-sweater-dark-navy-wax-703",
+            "currency": "EUR",
+            "tags": [],
+            "published_at": "",
+            "images": [
+              {
+                "src": "https://cdn.media.amplience.net/i/carhartt_wip/I030841_0CO_XX-OF-01?$google_struc_main_of$"
+              }
+            ],
+            "variants": [
+              {
+                "id": "madison-sweater-dark-navy-wax-703",
+                "title": "Dark Navy / Wax（尺寸 XS/S/M/L/XL/XXL，各尺寸庫存以商品頁為準）",
+                "available": true,
+                "price": "99.00"
+              }
+            ]
+          }
         }
       },
       "_platform": "sitemap",
-      "_platform_at": 1798490625.3465285,
+      "_platform_at": 1798514078.4193163,
       "_scan_method": "sitemap＋商品頁標記（JSON-LD）",
       "_scan_currency": "EUR",
       "_scan_total": 785,
@@ -6354,11 +7381,15 @@
         "world-class-varsity-black-831"
       ],
       "_ever_avail": [
+        "a-shirt-black-black-1362",
         "af1-skateboard-trucks-carhartt-orange-silver-45",
         "american-script-sweat-short-ash-heather-703",
         "american-script-sweatshirt-duck-blue-4522",
         "arch-script-cap-wip-dusty-h-42",
+        "baird-shirt-jac-baird-check-black-409",
+        "bayfield-tote-black-rinsed-599",
         "belmar-jacket-blue-rinsed-91",
+        "bib-overall-black-568",
         "big-school-sweat-dark-grey-heather-248",
         "bisham-sweater-dark-navy-134",
         "blevin-beanie-black-507",
@@ -6372,23 +7403,30 @@
         "carhartt-wip-nike-t-shirt-wip-h-brown-pigment-garment-dyed-33",
         "chase-beanie-black-gold-1752",
         "chase-sweat-short-black-gold-38",
+        "chase-swim-trunks-black-gold-40",
+        "clapton-jacket-black-black-34",
         "clapton-tote-bag-camo-feather-tree-black-850",
         "cloud-heart-swim-trunks-lily-732",
         "cole-cargo-pant-black-garment-dyed-128",
         "cole-cargo-short-black-garment-dyed-508",
+        "cotton-boxer-white-709",
         "crawton-pant-cypress-garment-dyed-224",
         "cubist-keychain-multicolor-335",
         "curtis-beanie-shady-purple-498",
+        "curtis-sweater-jacket-tangled-black-642",
         "cut-out-beanie-icesheet-white-81",
         "detroit-jacket-winter-dark-navy-black-rigid-12",
         "duck-fair-isle-scarf-duck-fair-isle-jacquard-wip-h-brown-1159",
         "floyde-short-ristretto-garment-dyed-1284",
+        "gordan-beanie-wip-dusty-h-1249",
         "half-zip-american-script-sweatshirt-duck-blue-4442",
         "harper-polo-carbon-garment-dyed-828",
         "hartt-coin-wallet-black-420",
         "heart-pocket-mirror-silver-57",
         "heart-tray-black-white-994",
+        "hooded-american-script-jacket-duck-blue-3717",
         "hooded-bumper-sticker-sweatshirt-ash-heather-770",
+        "hooded-chez-wip-sweat-jacket-black-green-107",
         "hooded-dirty-work-sweat-black-1033",
         "hooded-electric-boogie-sweat-lakers-395",
         "kade-cargo-pant-shungite-stone-washed-1138",
@@ -6414,9 +7452,11 @@
         "lambert-cap-black-moon-wash-164",
         "landon-short-blue-rinsed-1848",
         "mack-sweat-pant-black-wax-489",
+        "madison-sweater-dark-navy-wax-703",
         "mandelson-jacket-leaf-garment-dyed-987",
         "mandler-cargo-short-black-garment-dyed-878",
         "martin-vest-sweater-black-1000",
+        "master-pant-tobacco-rinsed-1251",
         "mira-beanie-black-496",
         "module-script-jacket-black-white-826",
         "newel-pant-blue-stone-washed-114",
@@ -6425,13 +7465,18 @@
         "og-santa-fe-jacket-black-black-light-stone-washed-4074",
         "og-single-knee-graphic-pant-black-heavy-stone-wash-534",
         "og-single-knee-pant-blue-rigid-1131",
+        "og-single-knee-short-blue-rinsed-666",
         "og-trucker-jacket-black-black-stone-canvas-148",
         "osborn-cargo-pant-camo-feather-tree-black-rinsed-101",
         "otis-messenger-bag-black-919",
         "otis-weekend-bag-black-912",
         "palace-og-chore-coat-palace-camo-peanut-peanut-stone-washed-32",
         "parson-scarf-parson-check-wip-dusty-h-464",
+        "patta-half-zip-sweater-patta-safety-orange-patta-black-34",
+        "patta-og-active-jacket-patta-dark-navy-patta-tobacco-43",
+        "patta-shoulder-bag-patta-tobacco-31",
         "phoenix-keyholder-tobacco-gold-565",
+        "phoenix-tote-bag-black-575",
         "pinball-sweatshirt-leaf-777",
         "prentis-vest-liner-black-black-87",
         "radiate-airpods-case-yosemite-obsidian-60",
@@ -6440,6 +7485,7 @@
         "regular-cargo-short-black-rinsed-41",
         "richmond-wallet-black-712",
         "ruben-double-knee-pant-wip-h-brown-light-stone-washed-1104",
+        "s-s-1989-winners-t-shirt-white-heavy-stone-wash-151",
         "s-s-acton-t-shirt-acton-stripe-black-salt-1256",
         "s-s-blinkerfluid-t-shirt-white-234",
         "s-s-bumper-stickers-t-shirt-white-856",
@@ -6449,6 +7495,7 @@
         "s-s-dirty-laundry-t-shirt-blue-160",
         "s-s-dutty-t-shirt-salt-1193",
         "s-s-ezra-pocket-t-shirt-ezra-stripe-black-wax-633",
+        "s-s-fan-t-shirt-white-809",
         "s-s-grape-picker-t-shirt-white-250",
         "s-s-limn-t-shirt-raven-156",
         "s-s-loop-script-t-shirt-salt-garment-dyed-1253",
@@ -6457,12 +7504,17 @@
         "s-s-piping-shirt-saguaro-black-1391",
         "s-s-pocket-t-shirt-white-281",
         "s-s-press-script-t-shirt-black-141",
+        "s-s-script-t-shirt-white-black-39",
         "s-s-sean-hamilton-shirt-aop-sean-hamilton-453",
+        "s-s-season-t-shirt-white-1205",
+        "s-s-signature-script-t-shirt-white-black-1037",
         "s-s-stitch-arch-t-shirt-white-1208",
+        "s-s-sweetest-thing-t-shirt-white-1202",
         "s-s-tiger-t-shirt-white-52",
         "s-s-vote-t-shirt-white-139",
         "s-s-wayne-polo-dark-navy-garment-dyed-694",
         "s-s-wireless-t-shirt-black-173",
+        "santa-fe-belt-black-silver-1156",
         "santa-fe-keyholder-black-silver-1155",
         "script-belt-black-black-311",
         "season-ornaments-set-multicolor-995",
@@ -6471,12 +7523,15 @@
         "small-heart-beanie-natural-474",
         "spoiled-cap-black-318",
         "springfield-jacket-black-misty-grey-403",
+        "standard-crew-neck-t-shirt-grey-heather-grey-heather-36",
         "stanwood-parka-cypress-622",
+        "tyson-sweat-pant-ash-heather-1140",
         "w-arca-jacket-black-chalk-wash-105",
         "w-atoka-active-jacket-black-341",
         "w-atoka-detroit-jacket-black-black-440",
         "w-bisham-sweater-jacket-black-136",
         "w-brandon-double-knee-pant-blue-rigid-545",
+        "w-carhartt-sweat-black-white-111",
         "w-carter-sweater-jacket-black-garment-dyed-1363",
         "w-casey-high-neck-sweat-black-silver-403",
         "w-clare-jacket-black-black-stone-canvas-1302",
@@ -6486,10 +7541,12 @@
         "w-jens-pant-blue-heavy-stone-wash-77",
         "w-kingston-pant-black-stone-washed-196",
         "w-l-s-blackletter-script-waffle-t-s-wax-black-241",
+        "w-l-s-bronson-polo-bronson-stripe-black-361",
         "w-l-s-gowan-shirt-gowan-stripe-lapis-511",
         "w-l-s-philipa-t-shirt-white-374",
         "w-lauryn-shirt-jac-black-410",
         "w-limn-script-sweater-black-wax-337",
+        "w-lova-short-blue-stone-washed-456",
         "w-michigan-sweater-black-972",
         "w-og-active-jacket-winter-wip-h-brown-rinsed-1339",
         "w-og-arctic-jacket-blue-rigid-960",
@@ -6497,18 +7554,25 @@
         "w-phoenix-jacket-black-648",
         "w-prescott-shirt-jac-hamilton-brown-tobacco-garment-dyed-39",
         "w-ruben-double-knee-pant-duck-blue-light-stone-washed-1279",
+        "w-ruben-pant-blue-rinsed-937",
+        "w-rylan-pant-rylan-stripe-blue-stone-bleached-461",
         "w-s-s-chase-t-shirt-black-gold-838",
+        "w-s-s-chester-t-shirt-blue-1385",
         "w-s-s-cloud-heart-t-shirt-cozy-purple-1395",
         "w-s-s-clover-t-shirt-wax-818",
+        "w-s-s-dog-t-shirt-white-39",
         "w-s-s-dutty-t-shirt-salt-1046",
         "w-s-s-garble-t-shirt-white-835",
         "w-s-s-honey-t-shirt-white-1043",
         "w-s-s-nelson-t-shirt-styx-garment-dyed-804",
         "w-s-s-pocket-t-shirt-white-1215",
+        "w-s-s-stitch-arch-t-shirt-white-1039",
         "w-s-s-wiptopia-ii-t-shirt-white-316",
         "w-simple-pant-blue-stone-washed-230",
         "w-skye-liner-cypress-wax-188",
         "w-small-heart-patch-sweat-black-black-401",
+        "w-tyson-jacket-ash-heather-1266",
+        "walter-shirt-jac-saguaro-garment-dyed-1712",
         "wild-life-cap-gentle-blue-284",
         "wip-wash-bag-clear-33",
         "world-class-varsity-black-831"
@@ -9860,6 +10924,630 @@
               20900
             ]
           ]
+        },
+        {
+          "h": "s-s-signature-script-t-shirt-white-black-1037",
+          "t": "S/S Signature Script T-Shirt",
+          "img": "https://cdn.media.amplience.net/i/carhartt_wip/I033828_00A_XX-OF-01?$google_struc_main_of$",
+          "pub": "",
+          "u": "https://www.carhartt-wip.com/p/s-s-signature-script-t-shirt-white-black-1037",
+          "cur": "EUR",
+          "v": [
+            [
+              "s-s-signature-script-t-shirt-white-black-1037",
+              "White / Black（尺寸 XS/S/M/L/XL/XXL，各尺寸庫存以商品頁為準）",
+              true,
+              4500
+            ]
+          ]
+        },
+        {
+          "h": "carhartt-wip-nike-waffle-t-shirt-black-black-pigment-garment-dyed-36",
+          "t": "Carhartt WIP x Nike Waffle T-Shirt",
+          "img": "https://cdn.media.amplience.net/i/carhartt_wip/I037679_00E_PG-OF-01?$google_struc_main_of$",
+          "pub": "",
+          "u": "https://www.carhartt-wip.com/p/carhartt-wip-nike-waffle-t-shirt-black-black-pigment-garment-dyed-36",
+          "cur": "EUR",
+          "v": [
+            [
+              "carhartt-wip-nike-waffle-t-shirt-black-black-pigment-garment-dyed-36",
+              "Black / Black（尺寸 XS/S/M/L/XL/XXL，各尺寸庫存以商品頁為準）",
+              false,
+              9900
+            ]
+          ]
+        },
+        {
+          "h": "w-lova-short-blue-stone-washed-456",
+          "t": "Women's Lova Short",
+          "img": "https://cdn.media.amplience.net/i/carhartt_wip/I036286_01_06-OF-01?$google_struc_main_of$",
+          "pub": "",
+          "u": "https://www.carhartt-wip.com/p/w-lova-short-blue-stone-washed-456",
+          "cur": "EUR",
+          "v": [
+            [
+              "w-lova-short-blue-stone-washed-456",
+              "Blue（尺寸 XS/S/M/L，各尺寸庫存以商品頁為準）",
+              true,
+              7900
+            ]
+          ]
+        },
+        {
+          "h": "w-rylan-pant-rylan-stripe-blue-stone-bleached-461",
+          "t": "Women's Rylan Pant",
+          "img": "https://cdn.media.amplience.net/i/carhartt_wip/I035581_32H_12-OF-01?$google_struc_main_of$",
+          "pub": "",
+          "u": "https://www.carhartt-wip.com/p/w-rylan-pant-rylan-stripe-blue-stone-bleached-461",
+          "cur": "EUR",
+          "v": [
+            [
+              "w-rylan-pant-rylan-stripe-blue-stone-bleached-461",
+              "Rylan Stripe, Blue（尺寸 24/25/26/27/28/29/30/31/32/33/34，各尺寸庫存以商品頁為準）",
+              true,
+              5950
+            ]
+          ]
+        },
+        {
+          "h": "patta-og-active-jacket-patta-dark-navy-patta-tobacco-43",
+          "t": "Patta x Carhartt WIP OG Active Jacket",
+          "img": "https://cdn.media.amplience.net/i/carhartt_wip/I036742_3T1_XX-OF-01?$google_struc_main_of$",
+          "pub": "",
+          "u": "https://www.carhartt-wip.com/p/patta-og-active-jacket-patta-dark-navy-patta-tobacco-43",
+          "cur": "EUR",
+          "v": [
+            [
+              "patta-og-active-jacket-patta-dark-navy-patta-tobacco-43",
+              "Patta Dark Navy / Patta Tobacco（尺寸 XS/S/M/L/XL/XXL，各尺寸庫存以商品頁為準）",
+              true,
+              34900
+            ]
+          ]
+        },
+        {
+          "h": "cotton-boxer-white-709",
+          "t": "Cotton Boxer",
+          "img": "https://cdn.media.amplience.net/i/carhartt_wip/I032355_02_XX-ST-01?$google_struc_main_st$",
+          "pub": "",
+          "u": "https://www.carhartt-wip.com/p/cotton-boxer-white-709",
+          "cur": "EUR",
+          "v": [
+            [
+              "cotton-boxer-white-709",
+              "White（尺寸 XS/S/M/L/XL/XXL，各尺寸庫存以商品頁為準）",
+              true,
+              2900
+            ]
+          ]
+        },
+        {
+          "h": "w-s-s-chester-t-shirt-blue-1385",
+          "t": "Women's S/S Chester T-Shirt",
+          "img": "https://cdn.media.amplience.net/i/carhartt_wip/I030656_01_XX-OF-01?$google_struc_main_of$",
+          "pub": "",
+          "u": "https://www.carhartt-wip.com/p/w-s-s-chester-t-shirt-blue-1385",
+          "cur": "EUR",
+          "v": [
+            [
+              "w-s-s-chester-t-shirt-blue-1385",
+              "Blue（尺寸 XS/S/M/L，各尺寸庫存以商品頁為準）",
+              true,
+              3900
+            ]
+          ]
+        },
+        {
+          "h": "s-s-script-t-shirt-white-black-39",
+          "t": "S/S Script T-Shirt",
+          "img": "https://cdn.media.amplience.net/i/carhartt_wip/I031047_00A_XX-OF-01?$google_struc_main_of$",
+          "pub": "",
+          "u": "https://www.carhartt-wip.com/p/s-s-script-t-shirt-white-black-39",
+          "cur": "EUR",
+          "v": [
+            [
+              "s-s-script-t-shirt-white-black-39",
+              "White / Black（尺寸 XS/S/M/L/XL/XXL，各尺寸庫存以商品頁為準）",
+              true,
+              3900
+            ]
+          ]
+        },
+        {
+          "h": "w-tyson-jacket-ash-heather-1266",
+          "t": "Women's Tyson Jacket",
+          "img": "https://cdn.media.amplience.net/i/carhartt_wip/I037730_482_XX-OF-01?$google_struc_main_of$",
+          "pub": "",
+          "u": "https://www.carhartt-wip.com/p/w-tyson-jacket-ash-heather-1266",
+          "cur": "EUR",
+          "v": [
+            [
+              "w-tyson-jacket-ash-heather-1266",
+              "Ash Heather（尺寸 XS/S/M/L，各尺寸庫存以商品頁為準）",
+              true,
+              12900
+            ]
+          ]
+        },
+        {
+          "h": "hooded-american-script-jacket-duck-blue-3717",
+          "t": "Hooded American Script Jacket",
+          "img": "https://cdn.media.amplience.net/i/carhartt_wip/I033063_05B_XX-OF-01?$google_struc_main_of$",
+          "pub": "",
+          "u": "https://www.carhartt-wip.com/p/hooded-american-script-jacket-duck-blue-3717",
+          "cur": "EUR",
+          "v": [
+            [
+              "hooded-american-script-jacket-duck-blue-3717",
+              "Duck Blue（尺寸 XS/S/M/L/XL/XXL，各尺寸庫存以商品頁為準）",
+              true,
+              11900
+            ]
+          ]
+        },
+        {
+          "h": "standard-crew-neck-t-shirt-grey-heather-grey-heather-36",
+          "t": "Standard Crew Neck T-Shirt",
+          "img": "https://cdn.media.amplience.net/i/carhartt_wip/I037601_14F_XX-OF-01?$google_struc_main_of$",
+          "pub": "",
+          "u": "https://www.carhartt-wip.com/p/standard-crew-neck-t-shirt-grey-heather-grey-heather-36",
+          "cur": "EUR",
+          "v": [
+            [
+              "standard-crew-neck-t-shirt-grey-heather-grey-heather-36",
+              "Grey Heather + Grey Heather（尺寸 S/M/L/XL/XXL，各尺寸庫存以商品頁為準）",
+              true,
+              3900
+            ]
+          ]
+        },
+        {
+          "h": "santa-fe-belt-black-silver-1156",
+          "t": "Santa Fe Belt",
+          "img": "https://cdn.media.amplience.net/i/carhartt_wip/I037776_0M4_XX-ST-01?$google_struc_main_st$",
+          "pub": "",
+          "u": "https://www.carhartt-wip.com/p/santa-fe-belt-black-silver-1156",
+          "cur": "EUR",
+          "v": [
+            [
+              "santa-fe-belt-black-silver-1156",
+              "Black / Silver（尺寸 XS/S/M/L/XL，各尺寸庫存以商品頁為準）",
+              true,
+              10900
+            ]
+          ]
+        },
+        {
+          "h": "walter-shirt-jac-saguaro-garment-dyed-1712",
+          "t": "Walter Shirt Jac",
+          "img": "https://cdn.media.amplience.net/i/carhartt_wip/I033578_2ZU_GD-OF-01?$google_struc_main_of$",
+          "pub": "",
+          "u": "https://www.carhartt-wip.com/p/walter-shirt-jac-saguaro-garment-dyed-1712",
+          "cur": "EUR",
+          "v": [
+            [
+              "walter-shirt-jac-saguaro-garment-dyed-1712",
+              "Saguaro（尺寸 XS/S/M/L/XL/XXL，各尺寸庫存以商品頁為準）",
+              true,
+              8950
+            ]
+          ]
+        },
+        {
+          "h": "og-single-knee-short-blue-rinsed-666",
+          "t": "OG Single Knee Short",
+          "img": "https://cdn.media.amplience.net/i/carhartt_wip/I037020_01_02-OF-01?$google_struc_main_of$",
+          "pub": "",
+          "u": "https://www.carhartt-wip.com/p/og-single-knee-short-blue-rinsed-666",
+          "cur": "EUR",
+          "v": [
+            [
+              "og-single-knee-short-blue-rinsed-666",
+              "Blue（尺寸 XS/S/M/L/XL/XXL，各尺寸庫存以商品頁為準）",
+              true,
+              9900
+            ]
+          ]
+        },
+        {
+          "h": "s-s-fan-t-shirt-white-809",
+          "t": "S/S Fan T-Shirt",
+          "img": "https://cdn.media.amplience.net/i/carhartt_wip/I036900_02_XX-OF-01?$google_struc_main_of$",
+          "pub": "",
+          "u": "https://www.carhartt-wip.com/p/s-s-fan-t-shirt-white-809",
+          "cur": "EUR",
+          "v": [
+            [
+              "s-s-fan-t-shirt-white-809",
+              "White（尺寸 XS/S/M/L/XL/XXL，各尺寸庫存以商品頁為準）",
+              true,
+              4500
+            ]
+          ]
+        },
+        {
+          "h": "tyson-sweat-pant-ash-heather-1140",
+          "t": "Tyson Sweat Pant",
+          "img": "https://cdn.media.amplience.net/i/carhartt_wip/I037784_482_XX-OF-01?$google_struc_main_of$",
+          "pub": "",
+          "u": "https://www.carhartt-wip.com/p/tyson-sweat-pant-ash-heather-1140",
+          "cur": "EUR",
+          "v": [
+            [
+              "tyson-sweat-pant-ash-heather-1140",
+              "Ash Heather（尺寸 XS/S/M/L/XL/XXL，各尺寸庫存以商品頁為準）",
+              true,
+              9900
+            ]
+          ]
+        },
+        {
+          "h": "w-s-s-dog-t-shirt-white-39",
+          "t": "Women's S/S Pup T-Shirt",
+          "img": "https://cdn.media.amplience.net/i/carhartt_wip/I037545_02_XX-OF-01?$google_struc_main_of$",
+          "pub": "",
+          "u": "https://www.carhartt-wip.com/p/w-s-s-dog-t-shirt-white-39",
+          "cur": "EUR",
+          "v": [
+            [
+              "w-s-s-dog-t-shirt-white-39",
+              "White（尺寸 XS/S/M/L，各尺寸庫存以商品頁為準）",
+              true,
+              4500
+            ]
+          ]
+        },
+        {
+          "h": "patta-shoulder-bag-patta-tobacco-31",
+          "t": "Patta x Carhartt WIP Shoulder Bag",
+          "img": "https://cdn.media.amplience.net/i/carhartt_wip/I036746_3SW_XX-OF-01?$google_struc_main_of$",
+          "pub": "",
+          "u": "https://www.carhartt-wip.com/p/patta-shoulder-bag-patta-tobacco-31",
+          "cur": "EUR",
+          "v": [
+            [
+              "patta-shoulder-bag-patta-tobacco-31",
+              "Patta Tobacco",
+              true,
+              9900
+            ]
+          ]
+        },
+        {
+          "h": "gordan-beanie-wip-dusty-h-1249",
+          "t": "Gordan Beanie",
+          "img": "https://cdn.media.amplience.net/i/carhartt_wip/I034236_3TF_XX-OF-01?$google_struc_main_of$",
+          "pub": "",
+          "u": "https://www.carhartt-wip.com/p/gordan-beanie-wip-dusty-h-1249",
+          "cur": "EUR",
+          "v": [
+            [
+              "gordan-beanie-wip-dusty-h-1249",
+              "WIP Dusty H",
+              true,
+              2900
+            ]
+          ]
+        },
+        {
+          "h": "a-shirt-black-black-1362",
+          "t": "A-Shirt",
+          "img": "https://cdn.media.amplience.net/i/carhartt_wip/I037640_933_XX-OF-01?$google_struc_main_of$",
+          "pub": "",
+          "u": "https://www.carhartt-wip.com/p/a-shirt-black-black-1362",
+          "cur": "EUR",
+          "v": [
+            [
+              "a-shirt-black-black-1362",
+              "Black + Black（尺寸 XS/S/M/L/XL/XXL，各尺寸庫存以商品頁為準）",
+              true,
+              3900
+            ]
+          ]
+        },
+        {
+          "h": "w-s-s-stitch-arch-t-shirt-white-1039",
+          "t": "Women's S/S Stitch Arch T-Shirt",
+          "img": "https://cdn.media.amplience.net/i/carhartt_wip/I037827_02_XX-OF-01?$google_struc_main_of$",
+          "pub": "",
+          "u": "https://www.carhartt-wip.com/p/w-s-s-stitch-arch-t-shirt-white-1039",
+          "cur": "EUR",
+          "v": [
+            [
+              "w-s-s-stitch-arch-t-shirt-white-1039",
+              "White（尺寸 XS/S/M/L，各尺寸庫存以商品頁為準）",
+              true,
+              4500
+            ]
+          ]
+        },
+        {
+          "h": "baird-shirt-jac-baird-check-black-409",
+          "t": "Baird Shirt Jac",
+          "img": "https://cdn.media.amplience.net/i/carhartt_wip/I037142_3UA_XX-OF-01?$google_struc_main_of$",
+          "pub": "",
+          "u": "https://www.carhartt-wip.com/p/baird-shirt-jac-baird-check-black-409",
+          "cur": "EUR",
+          "v": [
+            [
+              "baird-shirt-jac-baird-check-black-409",
+              "Baird Check, Black（尺寸 XS/S/M/L/XL/XXL，各尺寸庫存以商品頁為準）",
+              true,
+              18900
+            ]
+          ]
+        },
+        {
+          "h": "s-s-sweetest-thing-t-shirt-white-1202",
+          "t": "S/S Sweetest Thing T-Shirt",
+          "img": "https://cdn.media.amplience.net/i/carhartt_wip/I037757_02_XX-OF-01?$google_struc_main_of$",
+          "pub": "",
+          "u": "https://www.carhartt-wip.com/p/s-s-sweetest-thing-t-shirt-white-1202",
+          "cur": "EUR",
+          "v": [
+            [
+              "s-s-sweetest-thing-t-shirt-white-1202",
+              "White（尺寸 XS/S/M/L/XL/XXL，各尺寸庫存以商品頁為準）",
+              true,
+              4500
+            ]
+          ]
+        },
+        {
+          "h": "chase-swim-trunks-black-gold-40",
+          "t": "Chase Swim Trunks",
+          "img": "https://cdn.media.amplience.net/i/carhartt_wip/I035062_00F_XX-OF-01?$google_struc_main_of$",
+          "pub": "",
+          "u": "https://www.carhartt-wip.com/p/chase-swim-trunks-black-gold-40",
+          "cur": "EUR",
+          "v": [
+            [
+              "chase-swim-trunks-black-gold-40",
+              "Black / Gold（尺寸 XS/S/M/L/XL/XXL，各尺寸庫存以商品頁為準）",
+              true,
+              6500
+            ]
+          ]
+        },
+        {
+          "h": "w-carhartt-sweat-black-white-111",
+          "t": "Women's Carhartt Sweatshirt",
+          "img": "https://cdn.media.amplience.net/i/carhartt_wip/I033647_0D2_XX-OF-01?$google_struc_main_of$",
+          "pub": "",
+          "u": "https://www.carhartt-wip.com/p/w-carhartt-sweat-black-white-111",
+          "cur": "EUR",
+          "v": [
+            [
+              "w-carhartt-sweat-black-white-111",
+              "Black / White（尺寸 XS/S/M/L，各尺寸庫存以商品頁為準）",
+              true,
+              8900
+            ]
+          ]
+        },
+        {
+          "h": "s-s-season-t-shirt-white-1205",
+          "t": "S/S Season T-Shirt",
+          "img": "https://cdn.media.amplience.net/i/carhartt_wip/I037755_02_XX-OF-01?$google_struc_main_of$",
+          "pub": "",
+          "u": "https://www.carhartt-wip.com/p/s-s-season-t-shirt-white-1205",
+          "cur": "EUR",
+          "v": [
+            [
+              "s-s-season-t-shirt-white-1205",
+              "White（尺寸 XS/S/M/L/XL/XXL，各尺寸庫存以商品頁為準）",
+              true,
+              3900
+            ]
+          ]
+        },
+        {
+          "h": "bayfield-tote-black-rinsed-599",
+          "t": "Bayfield Tote",
+          "img": "https://cdn.media.amplience.net/i/carhartt_wip/I031403_89_02-OF-01?$google_struc_main_of$",
+          "pub": "",
+          "u": "https://www.carhartt-wip.com/p/bayfield-tote-black-rinsed-599",
+          "cur": "EUR",
+          "v": [
+            [
+              "bayfield-tote-black-rinsed-599",
+              "Black",
+              true,
+              6900
+            ]
+          ]
+        },
+        {
+          "h": "w-l-s-bronson-polo-bronson-stripe-black-361",
+          "t": "Women's L/S Bronson Polo",
+          "img": "https://cdn.media.amplience.net/i/carhartt_wip/I037172_3UI_XX-OF-01?$google_struc_main_of$",
+          "pub": "",
+          "u": "https://www.carhartt-wip.com/p/w-l-s-bronson-polo-bronson-stripe-black-361",
+          "cur": "EUR",
+          "v": [
+            [
+              "w-l-s-bronson-polo-bronson-stripe-black-361",
+              "Bronson Stripe, Black（尺寸 XS/S/M/L，各尺寸庫存以商品頁為準）",
+              true,
+              5900
+            ]
+          ]
+        },
+        {
+          "h": "w-ruben-pant-blue-rinsed-937",
+          "t": "Women's Ruben Pant",
+          "img": "https://cdn.media.amplience.net/i/carhartt_wip/I037878_01_02-OF-01?$google_struc_main_of$",
+          "pub": "",
+          "u": "https://www.carhartt-wip.com/p/w-ruben-pant-blue-rinsed-937",
+          "cur": "EUR",
+          "v": [
+            [
+              "w-ruben-pant-blue-rinsed-937",
+              "Blue（尺寸 24/25/26/27/28/29/30/31/32/33/34，各尺寸庫存以商品頁為準）",
+              true,
+              9900
+            ]
+          ]
+        },
+        {
+          "h": "s-s-1989-winners-t-shirt-white-heavy-stone-wash-151",
+          "t": "S/S 1989 Winners T-Shirt",
+          "img": "https://cdn.media.amplience.net/i/carhartt_wip/I037264_02_60-OF-01?$google_struc_main_of$",
+          "pub": "",
+          "u": "https://www.carhartt-wip.com/p/s-s-1989-winners-t-shirt-white-heavy-stone-wash-151",
+          "cur": "EUR",
+          "v": [
+            [
+              "s-s-1989-winners-t-shirt-white-heavy-stone-wash-151",
+              "White（尺寸 XS/S/M/L/XL/XXL，各尺寸庫存以商品頁為準）",
+              true,
+              4900
+            ]
+          ]
+        },
+        {
+          "h": "patta-half-zip-sweater-patta-safety-orange-patta-black-34",
+          "t": "Patta x Carhartt WIP Half Zip Sweater",
+          "img": "https://cdn.media.amplience.net/i/carhartt_wip/I036877_3SY_XX-OF-01?$google_struc_main_of$",
+          "pub": "",
+          "u": "https://www.carhartt-wip.com/p/patta-half-zip-sweater-patta-safety-orange-patta-black-34",
+          "cur": "EUR",
+          "v": [
+            [
+              "patta-half-zip-sweater-patta-safety-orange-patta-black-34",
+              "Patta Safety Orange / Patta Black（尺寸 XS/S/M/L/XL/XXL，各尺寸庫存以商品頁為準）",
+              true,
+              19900
+            ]
+          ]
+        },
+        {
+          "h": "curtis-sweater-jacket-tangled-black-642",
+          "t": "Curtis Sweater Jacket",
+          "img": "https://cdn.media.amplience.net/i/carhartt_wip/I037033_3Z8_XX-OF-01?$google_struc_main_of$",
+          "pub": "",
+          "u": "https://www.carhartt-wip.com/p/curtis-sweater-jacket-tangled-black-642",
+          "cur": "EUR",
+          "v": [
+            [
+              "curtis-sweater-jacket-tangled-black-642",
+              "Tangled Black（尺寸 XS/S/M/L/XL/XXL，各尺寸庫存以商品頁為準）",
+              true,
+              14900
+            ]
+          ]
+        },
+        {
+          "h": "phoenix-tote-bag-black-575",
+          "t": "Arizona Tote Bag",
+          "img": "https://cdn.media.amplience.net/i/carhartt_wip/I037068_89_XX-OF-01?$google_struc_main_of$",
+          "pub": "",
+          "u": "https://www.carhartt-wip.com/p/phoenix-tote-bag-black-575",
+          "cur": "EUR",
+          "v": [
+            [
+              "phoenix-tote-bag-black-575",
+              "Black",
+              true,
+              9900
+            ]
+          ]
+        },
+        {
+          "h": "bib-overall-black-568",
+          "t": "Bib Overall",
+          "img": "https://cdn.media.amplience.net/i/carhartt_wip/I026462_89_02-OF-01?$google_struc_main_of$",
+          "pub": "",
+          "u": "https://www.carhartt-wip.com/p/bib-overall-black-568",
+          "cur": "EUR",
+          "v": [
+            [
+              "bib-overall-black-568",
+              "Black（尺寸 26/30/26/32/27/30/27/32/28/30/28/32/29/30/29/32/30/30/30/32/31/30/31/32，各尺寸庫存以商品頁為準）",
+              true,
+              18900
+            ]
+          ]
+        },
+        {
+          "h": "hooded-chez-wip-sweat-jacket-black-green-107",
+          "t": "Hooded Chez WIP Jacket",
+          "img": "https://cdn.media.amplience.net/i/carhartt_wip/I037280_1XD_XX-OF-01?$google_struc_main_of$",
+          "pub": "",
+          "u": "https://www.carhartt-wip.com/p/hooded-chez-wip-sweat-jacket-black-green-107",
+          "cur": "EUR",
+          "v": [
+            [
+              "hooded-chez-wip-sweat-jacket-black-green-107",
+              "Black / Green（尺寸 XS/S/M/L/XL/XXL，各尺寸庫存以商品頁為準）",
+              true,
+              15900
+            ]
+          ]
+        },
+        {
+          "h": "clapton-jacket-black-black-34",
+          "t": "Clapton Jacket",
+          "img": "https://cdn.media.amplience.net/i/carhartt_wip/I036944_00E_XX-ST-01?$google_struc_main_st$",
+          "pub": "",
+          "u": "https://www.carhartt-wip.com/p/clapton-jacket-black-black-34",
+          "cur": "EUR",
+          "v": [
+            [
+              "clapton-jacket-black-black-34",
+              "Black / Black（尺寸 XS/S/M/L/XL/XXL，各尺寸庫存以商品頁為準）",
+              true,
+              24900
+            ]
+          ]
+        },
+        {
+          "h": "master-pant-tobacco-rinsed-1251",
+          "t": "Master Pant",
+          "img": "https://cdn.media.amplience.net/i/carhartt_wip/I034233_47_02-OF-01?$google_struc_main_of$",
+          "pub": "",
+          "u": "https://www.carhartt-wip.com/p/master-pant-tobacco-rinsed-1251",
+          "cur": "EUR",
+          "v": [
+            [
+              "master-pant-tobacco-rinsed-1251",
+              "Tobacco（尺寸 26/30/26/32/26/34/27/30/27/32/27/34/28/30/28/32/28/34/29/30/29/32/29/34，各尺寸庫存以商品頁為準）",
+              true,
+              9900
+            ]
+          ]
+        },
+        {
+          "h": "bumper-windscreen-sunshade-multicolor-331",
+          "t": "Bumper Windscreen Sunshade",
+          "img": "https://cdn.media.amplience.net/i/carhartt_wip/I037193_08_XX-ST-01?$google_struc_main_st$",
+          "pub": "",
+          "u": "https://www.carhartt-wip.com/p/bumper-windscreen-sunshade-multicolor-331",
+          "cur": "EUR",
+          "v": [
+            [
+              "bumper-windscreen-sunshade-multicolor-331",
+              "Multicolor",
+              false,
+              4900
+            ]
+          ]
+        },
+        {
+          "h": "madison-sweater-dark-navy-wax-703",
+          "t": "Madison Sweater",
+          "img": "https://cdn.media.amplience.net/i/carhartt_wip/I030841_0CO_XX-OF-01?$google_struc_main_of$",
+          "pub": "",
+          "u": "https://www.carhartt-wip.com/p/madison-sweater-dark-navy-wax-703",
+          "cur": "EUR",
+          "v": [
+            [
+              "madison-sweater-dark-navy-wax-703",
+              "Dark Navy / Wax（尺寸 XS/S/M/L/XL/XXL，各尺寸庫存以商品頁為準）",
+              true,
+              9900
+            ]
+          ]
         }
       ],
       "_health": {
@@ -9868,13 +11556,13 @@
         "rate_limit_streak": 0,
         "failures": 0,
         "attempts": 1,
-        "last_ok": "2026-12-28T20:43:33.774553+00:00"
+        "last_ok": "2026-12-29T03:14:27.693635+00:00"
       },
       "_heartbeat": {
-        "last_round_at": "2026-12-28T20:43:45.350707+00:00",
-        "last_round_secs": 11.6,
+        "last_round_at": "2026-12-29T03:14:38.422601+00:00",
+        "last_round_secs": 10.7,
         "last_round_ok": true,
-        "last_ok_at": "2026-12-28T20:43:45.350707+00:00",
+        "last_ok_at": "2026-12-29T03:14:38.422601+00:00",
         "rounds": [
           {
             "t": "2026-12-28T13:18:38.369896+00:00",
@@ -9911,14 +11599,23 @@
             "rate_limited": false,
             "secs": 11.6,
             "events": 0
+          },
+          {
+            "t": "2026-12-29T03:14:38.422601+00:00",
+            "ok": true,
+            "attempts": 1,
+            "failures": 0,
+            "rate_limited": false,
+            "secs": 10.7,
+            "events": 0
           }
         ]
       },
       "_budget": {
         "concurrency": 4,
         "per_minute": 120,
-        "window_count": 38,
-        "total": 38,
+        "window_count": 39,
+        "total": 39,
         "last_429": null,
         "round_requests": 10,
         "unlisted_pending": 0
@@ -9971,19 +11668,19 @@
     }
   },
   "_intel": {
-    "checked_ts": 1798490625.4,
+    "checked_ts": 1798514078.4,
     "feeds": {
       "https://hypebeast.com/feed": {
-        "checked": "2026-12-28T20:43:45+00:00",
+        "checked": "2026-12-29T03:14:38+00:00",
         "count": 20
       },
       "https://sneakernews.com/feed/": {
-        "checked": "2026-12-28T20:43:45+00:00",
+        "checked": "2026-12-29T03:14:38+00:00",
         "count": 7
       },
       "https://www.highsnobiety.com/feed/": {
-        "checked": "2026-12-28T20:43:45+00:00",
-        "count": 8
+        "checked": "2026-12-29T03:14:38+00:00",
+        "count": 9
       }
     },
     "baseline": [
@@ -9992,6 +11689,98 @@
       "https://www.highsnobiety.com/feed/"
     ],
     "items": [
+      {
+        "title": "‘Gran Turismo 4’ Fans Build a 32-Seat Grandstand for Online Races",
+        "link": "https://hypebeast.com/2026/12/gran-turismo-4-r-spec-online-spectator-mode-replays",
+        "published": "2026-12-28T23:22:40+00:00",
+        "summary": "Summary Up to 32 spectators can join an online race in progress in the latest GT4 R-Spec test buildDrivers can save online races and watch them offline in Replay Theater Twenty-two years after Gran Turismo 4 debuted on PlayStation 2, fans have found a way to pack the grandstands. The latest test bui",
+        "source": "Hypebeast",
+        "seen": "2026-12-29T03:14:38+00:00",
+        "match": false
+      },
+      {
+        "title": "Rich The Kid Teases New Music With Migos for 2027",
+        "link": "https://hypebeast.com/2026/12/rich-the-kid-migos-2027-new-music-teaser",
+        "published": "2026-12-28T23:22:40+00:00",
+        "summary": "Summary Rich The Kid tagged Migos in a post teasing new music for 2027He hasn’t said whether the collaboration is part of the Migos project Quavo discussed in October Rich The Kid has put a year on his next collaboration with Migos. On Monday, December 28, the rapper wrote on X, “New Rich The Kid & ",
+        "source": "Hypebeast",
+        "seen": "2026-12-29T03:14:38+00:00",
+        "release": "2026-12-28",
+        "match": false
+      },
+      {
+        "title": "The Nike Air Force 1 Uses Gradients For Its Latest “Valentine’s Day” Pair",
+        "link": "https://sneakernews.com/2026/12/28/nike-air-force-1-valentines-day-sail-barely-grape-jf1977-119/",
+        "published": "2026-12-28T23:00:58+00:00",
+        "summary": "All-Star Weekend and the Super Bowl are massive days on the upcoming calendar when it comes to footwear, but in terms of influence on the... © Sneaker News , 2026. | Permalink | No comment | Add to del.icio.us The post The Nike Air Force 1 Uses Gradients For Its Latest \"Valentine's Day\" Pair appeare",
+        "source": "Sneaker News",
+        "seen": "2026-12-29T03:14:38+00:00",
+        "match": false
+      },
+      {
+        "title": "Kevin Durant Brings Cowboy Boot Stitching to the Nike KD 19",
+        "link": "https://hypebeast.com/2026/12/kevin-durant-nike-kd-19-texas-black-orange-cowboy-boot-stitching",
+        "published": "2026-12-28T22:42:39+00:00",
+        "summary": "Summary Kevin Durant wore a new black and orange Nike KD 19 against the Thunder in HoustonThe “Texas” colorway features cowboy boot-style stitching and has no confirmed release date Kevin Durant took the floor in Houston on December 27 in a pair of Nike KD 19s with stitching straight out of a Wester",
+        "source": "Hypebeast",
+        "seen": "2026-12-29T03:14:38+00:00",
+        "release": "2026-12-27",
+        "match": false
+      },
+      {
+        "title": "Converse’s Greasiest Chuck Taylors Belong in the 'Mad Max' Universe",
+        "link": "https://www.highsnobiety.com/p/converse-chuck-70-distressed-leather/",
+        "published": "2026-12-28T22:01:44+00:00",
+        "summary": "Converse debuts a Distressed Leather Chuck 70 sneaker which looks like it survived the apocalypse in the most luxe way.",
+        "source": "Highsnobiety",
+        "seen": "2026-12-29T03:14:38+00:00",
+        "match": false
+      },
+      {
+        "title": "Despite Nike Contract Termination, Kevin Durant Debuts A New KD 19 “Texas” Colorway",
+        "link": "https://sneakernews.com/2026/12/28/nike-kd-19-texas/",
+        "published": "2026-12-28T22:00:16+00:00",
+        "summary": "The Kevin Durant-Nike breakup story isn’t even close to over. Shortly after Shams Charania dropped the news that Nike had terminated his lifetime partnership due... © Sneaker News , 2026. | Permalink | No comment | Add to del.icio.us The post Despite Nike Contract Termination, Kevin Durant Debuts A ",
+        "source": "Sneaker News",
+        "seen": "2026-12-29T03:14:38+00:00",
+        "match": false
+      },
+      {
+        "title": "adidas’ Blue Leather Sneaker Is as Luxe as It Is Spezial",
+        "link": "https://www.highsnobiety.com/p/adidas-handball-spezial-leather/",
+        "published": "2026-12-28T21:58:13+00:00",
+        "summary": "adidas drops a nice vintage-ish blue leather Handball Spezial sneaker. Here's everything on the luxe release.",
+        "source": "Highsnobiety",
+        "seen": "2026-12-29T03:14:38+00:00",
+        "match": false
+      },
+      {
+        "title": "Shai’s Signature Nike Hoops Shoe Is as Saucy as the Original",
+        "link": "https://www.highsnobiety.com/p/nike-shai-002/",
+        "published": "2026-12-28T21:52:39+00:00",
+        "summary": "Nike reveals Shai Gilgeous-Alexander's signature shoe, the Shai 002. It's just as clean as his first sneaker.",
+        "source": "Highsnobiety",
+        "seen": "2026-12-29T03:14:38+00:00",
+        "match": false
+      },
+      {
+        "title": "Jordan Brand Lets London’s Creatives Style Its Spring 2027 Lookbook",
+        "link": "https://hypebeast.com/2026/12/jordan-brand-spring-2027-london-lookbook-3stacks",
+        "published": "2026-12-28T21:16:06+00:00",
+        "summary": "Summary 3stacks directed Jordan Brand’s Spring 2027 lookbook in LondonThe cast styled their own looks, including the Air Jordan ’72 and Free the Youth x Air Jordan 3 It takes a second to spot the Air Jordan ’72 in Jordan Brand’s Spring 2027 lookbook. A pair of jeans nearly swallows the low-tops, lea",
+        "source": "Hypebeast",
+        "seen": "2026-12-29T03:14:38+00:00",
+        "match": false
+      },
+      {
+        "title": "The Nike Mind 001 Wears Ripple Patterns In “Bright Crimson”",
+        "link": "https://sneakernews.com/2026/12/28/nike-mind-001-bright-crimson-ja7753-635/",
+        "published": "2026-12-28T21:00:40+00:00",
+        "summary": "2027 will determine whether Nike Mind, the Beaverton brand’s neuroscience-backed recovery line, is a passing fad or has the potential to become a lasting cornerstone... © Sneaker News , 2026. | Permalink | No comment | Add to del.icio.us The post The Nike Mind 001 Wears Ripple Patterns In \"Bright Cr",
+        "source": "Sneaker News",
+        "seen": "2026-12-29T03:14:38+00:00",
+        "match": false
+      },
       {
         "title": "Nike’s All-New Thicc Sneaker Is Like a Swoosh Balenci-HOKA Runner",
         "link": "https://www.highsnobiety.com/p/nike-flow-neva-sneakers/",
@@ -11008,99 +12797,6 @@
         "seen": "2026-12-25T11:43:06+00:00",
         "release": "2027-01-16",
         "match": false
-      },
-      {
-        "title": "INNERRAUM Wraps the Nike Air Force 1 Low in Black Armor",
-        "link": "https://hypebeast.com/2026/12/innerraum-nike-air-force-1-low-black-ir2889-001-first-look",
-        "published": "2026-12-25T11:18:02+00:00",
-        "summary": "Summary New images show the INNERRAUM x Nike Air Force 1 Low in black with an open framework around the heel and toe.Sneaker Market reports a January 19, 2027 release at $200 USD. Nike has yet to confirm those details. On INNERRAUM’s take on the Nike Air Force 1 Low, the Swoosh has some competition.",
-        "source": "Hypebeast",
-        "seen": "2026-12-25T11:43:06+00:00",
-        "release": "2027-01-19",
-        "match": false
-      },
-      {
-        "title": "HUMAN MADE Turns Its Heart Logo Into a Japanese New Year Offering",
-        "link": "https://hypebeast.com/2026/12/human-made-a-ke-o-made-2027-kagami-mochi-daruma-otoshi-release",
-        "published": "2026-12-25T11:17:57+00:00",
-        "summary": "Summary HUMAN MADE’s A-KE-O MADE collection includes a wooden kagami mochi, a Daruma Otoshi game and hinoki cypress cups.All seven pieces go on sale December 26 at 11 a.m. JST, or December 25 at 9 p.m. EST. For its 2027 New Year collection, HUMAN MADE has reimagined the traditional Japanese rice cak",
-        "source": "Hypebeast",
-        "seen": "2026-12-25T11:43:06+00:00",
-        "release": "2026-12-26T02:00Z",
-        "match": true
-      },
-      {
-        "title": "WTAPS Puts Eric Haze’s Handstyle Across a Black Varsity Jacket",
-        "link": "https://hypebeast.com/2026/12/wtaps-eric-haze-varsity-jacket-re-haze-january-2027-release",
-        "published": "2026-12-25T10:39:09+00:00",
-        "summary": "Summary WTAPS is releasing a varsity jacket, T-shirt and sweatshirt featuring graphics Eric Haze drew for his 2024 RE.HAZE exhibition.The collection launches online at noon JST on January 2, 2027, with the Aoyama store following on January 6. From the front, the first hint of Eric Haze’s hand on the",
-        "source": "Hypebeast",
-        "seen": "2026-12-25T11:08:51+00:00",
-        "release": "2027-01-02",
-        "match": false
-      },
-      {
-        "title": "A Camo Prada America’s Cup With Frank Ocean’s Homer Branding Surfaces",
-        "link": "https://hypebeast.com/2026/12/frank-ocean-homer-prada-americas-cup-camo-sneaker-first-look",
-        "published": "2026-12-25T10:38:55+00:00",
-        "summary": "Summary An unboxing video shows a camouflage Prada America’s Cup with Homer branding on the box and insole.Neither label has announced a retail release for the pair. The first sign of Frank Ocean’s Homer is on the shoebox. Just below Prada’s familiar red stripe, the label’s checkerboard lettering ru",
-        "source": "Hypebeast",
-        "seen": "2026-12-25T11:08:51+00:00",
-        "match": false
-      },
-      {
-        "title": "BALMUDA Plans To Pause North American Sales in April",
-        "link": "https://hypebeast.com/2026/12/balmuda-north-america-sales-pause-april-2027-service",
-        "published": "2026-12-25T10:38:10+00:00",
-        "summary": "Summary BALMUDA plans to pause North American sales around the end of April 2027, citing rising material costs and US tariff policy.The company will continue to service products it has already sold. BALMUDA plans to stop selling its appliances in North America around the end of April 2027. For anyon",
-        "source": "Hypebeast",
-        "seen": "2026-12-25T11:08:51+00:00",
-        "match": false
-      },
-      {
-        "title": "Sofia Coppola Takes Her Important Flowers Planner to UNIQLO UT",
-        "link": "https://hypebeast.com/2026/12/sofia-coppola-uniqlo-ut-important-flowers-t-shirts-japan-release",
-        "published": "2026-12-25T10:38:09+00:00",
-        "summary": "Summary UNIQLO has previewed four graphic tees with Important Flowers, Sofia Coppola’s publishing imprint.The women’s UT collection is due in Japan in March 2027. One of the prints in Sofia Coppola’s new UNIQLO UT collection looks like a snapshot tucked into a notebook. A white border frames a clust",
-        "source": "Hypebeast",
-        "seen": "2026-12-25T11:08:51+00:00",
-        "match": false
-      },
-      {
-        "title": "The Breakup of a Lifetime: What’s Next for Kevin Durant After His Sudden Nike Split?",
-        "link": "https://hypebeast.com/2026/12/breakup-of-a-lifetime-whats-next-for-kevin-durant-after-his-sudden-nike-split-feature",
-        "published": "2026-12-25T09:35:34+00:00",
-        "summary": "Suiting up for the Houston Rockets on Wednesday night, Kevin Durant steps onto an NBA floor in unfamiliar territory: for the first time since his 2007 rookie debut, the 19-year veteran is playing without a sneaker contract.Nike’s abrupt termination of Kevin Durant’s nearly two-decade partnership—and",
-        "source": "Hypebeast",
-        "seen": "2026-12-25T10:29:51+00:00",
-        "match": false
-      },
-      {
-        "title": "M. Night Shyamalan Sets Next Blockbuster Event Film at Warner Bros. for September 2028",
-        "link": "https://hypebeast.com/2026/12/m-night-shyamalan-sets-next-blockbuster-film-warner-bros-september-2028-release-date-news",
-        "published": "2026-12-25T09:05:08+00:00",
-        "summary": "Summary Warner Bros. Pictures has dated an untitled M. Night Shyamalan blockbuster event picture for September 2028The broader studio reshuffle slates Mary Bronstein's 'Nasty' for September 2027 at Clockwork and moves New Line's 'The Revenge of La Llorona' to May 2027Warner Bros. Pictures also pulle",
-        "source": "Hypebeast",
-        "seen": "2026-12-25T09:53:06+00:00",
-        "match": false
-      },
-      {
-        "title": "Nike Goes Heavy on \"Challenge Red\" for the Air Max Plus",
-        "link": "https://hypebeast.com/2026/12/nike-air-max-plus-challenge-red-black-dm0032-047-official-look-release-info",
-        "published": "2026-12-25T08:32:15+00:00",
-        "summary": "Summary Nike is revisiting a familiar red-and-black palette on the Air Max Plus with a \"Challenge Red\" and black colorway set for Spring 2027Nearly every inch of the textile upper comes covered in \"Challenge Red,\" balanced by black wavy TPU overlays and a mostly black sole unit Priced at $190 USD, t",
-        "source": "Hypebeast",
-        "seen": "2026-12-25T09:12:30+00:00",
-        "match": false
-      },
-      {
-        "title": "NOCTA and Nike Expand Their Footwear Lineup With the Air Modmax \"Volt\"",
-        "link": "https://hypebeast.com/2026/12/nocta-nike-air-modmax-volt-iq6711-700-first-look-release-info",
-        "published": "2026-12-25T07:18:04+00:00",
-        "summary": "Summary Drake and Nike are adding a brand-new Air Modmax silhouette to the growing NOCTA footwear rangeCovered in Volt aside from a small silver area at the toe, the design pairs VaporMax and Liquid Max outsole cups with a wavy padded upperThe NOCTA x Nike Air Modmax \"Volt\" launches in Spring 2027 v",
-        "source": "Hypebeast",
-        "seen": "2026-12-25T07:38:11+00:00",
-        "match": false
       }
     ],
     "keywords": [
@@ -11116,7 +12812,7 @@
     ]
   },
   "_heartbeat": {
-    "last_ok_at": "2026-12-28T20:43:45.350707+00:00",
+    "last_ok_at": "2026-12-29T03:14:38.422601+00:00",
     "age_secs": 0,
     "stalled": false
   },
