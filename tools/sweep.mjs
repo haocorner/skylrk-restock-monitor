@@ -305,19 +305,22 @@ for (const width of WIDTHS) {
       await shot(page, `index-${width}-soon`);
       await click('#heroSoonBtn', '上方即將發售(返回)');
     }
-    // 版面規則 2026-12-28：工具列兩層縮排、按鈕保留可見、標籤與內容一致
+    // 明顯重排 2026-12-29：品牌大卡→膠囊篩選→搜尋→清單→工具區→分享卡，按鈕全保留、標籤與內容一致
     const tb = await page.evaluate(() => {
-      const rows = [...document.querySelectorAll('.toolbar .trow')];
       const vis = id => { const el = document.getElementById(id); if (!el) return false;
         const r = el.getBoundingClientRect(); return r.width > 0 && r.height >= 40; };
-      return { rows: rows.length,
-        subIndent: rows[1] ? rows[1].getBoundingClientRect().x - rows[0].getBoundingClientRect().x : 0,
+      const y = sel => { const el = document.querySelector(sel); return el ? el.getBoundingClientRect().y + scrollY : -1; };
+      const brand = document.querySelector('#brands .brand');
+      return { order: [y('#brands'), y('.hero'), y('.toolbar'), y('#list'), y('.tools'), y('.share-card')],
+        brandH: brand ? Math.round(brand.getBoundingClientRect().height) : 0,
+        toolH: Math.min(...['soonBtn','calBtn','openSet','openNotify'].map(id => document.getElementById(id).getBoundingClientRect().height)),
         btns: ['q','refresh','soonBtn','calBtn','openSet','openNotify'].every(vis),
         labels: ['soonBtn','calBtn','openSet','openNotify'].map(id => document.getElementById(id).textContent.trim()).join('/') };
     });
-    ok(tb.rows === 2 && tb.subIndent > 0 && tb.btns, `${tag} 工具列兩層縮排按鈕保留`, JSON.stringify(tb));
+    ok(tb.order.every((v, i) => v >= 0 && (i === 0 || v > tb.order[i - 1])) && tb.brandH >= 72 && tb.toolH >= 64 && tb.btns,
+      `${tag} 重排分區順序＋品牌大卡＋工具大按鍵保留`, JSON.stringify(tb));
     ok(/即將/.test(tb.labels) && /日曆/.test(tb.labels) && /結帳/.test(tb.labels) && /推播/.test(tb.labels),
-      `${tag} 工具列標籤齊全`, tb.labels);
+      `${tag} 工具區標籤齊全`, tb.labels);
     if (await click('#soonBtn', '即將發售')) {
       const pressed = await page.getAttribute('#soonBtn', 'aria-pressed');
       ok(pressed === 'true', `${tag} 工具列即將鈕同步`, String(pressed));

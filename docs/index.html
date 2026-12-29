@@ -234,30 +234,72 @@
     .v a { margin:-11px -13px; padding:11px 13px; }
     .btn { font-size:15px; }
   }
+
+  /* ===== 明顯重排 2026-12-29：深色標題帶、品牌大卡、膠囊篩選、工具後置 ===== */
+  body { background:linear-gradient(180deg,#FFF1E2 0%,#FFF8F0 40%,#EAF6EF 100%) fixed; }
+  header { max-width:none; margin:0; padding:calc(14px + env(safe-area-inset-top)) 16px 16px;
+    background:#1E2A38; border-radius:0 0 28px 28px; box-shadow:0 10px 24px rgba(30,42,56,.25); }
+  header .hin { max-width:760px; margin:0 auto; }
+  header h1 { font-size:24px; letter-spacing:.12em; color:#fff; display:flex; align-items:center; gap:8px; }
+  header .sub { color:#B9C7D8; margin-top:2px; }
+  header .sub .age { color:#FFD166; }
+  .zone { max-width:760px; margin:0 auto; padding:14px 12px 0; }
+  .zone-t { font-size:15px; font-weight:800; color:#26303B; margin:0 4px 8px; letter-spacing:.04em; }
+  .zone-t small { color:#7A8798; font-weight:600; margin-left:6px; }
+  .brands { padding:2px 2px 10px; gap:10px; }
+  .brand { position:relative; min-width:148px; min-height:82px; border-radius:24px; padding:14px 16px;
+    flex-direction:column; align-items:flex-start; justify-content:center; gap:5px; font-size:17px;
+    box-shadow:0 8px 18px rgba(190,140,80,.18); white-space:normal; text-align:left; }
+  .brand .n { font-size:11px; padding:2px 8px; }
+  .brand .rm { position:absolute; top:8px; right:8px; }
+  .brand.add { border:2px dashed rgba(255,255,255,.65); align-items:center; text-align:center; }
+  .hero { background:#26303B; border-radius:999px; padding:6px; gap:6px; margin:0; box-shadow:0 8px 20px rgba(38,48,59,.25); }
+  .hero .cap, button.cap { background:transparent; box-shadow:none; border-radius:999px; padding:10px 4px 8px; color:#fff; }
+  .hero .cap.hot, .hero .cap.good { background:transparent; }
+  .hero .cap .ic { display:inline; font-size:16px; margin-right:4px; }
+  .hero .cap .big { display:inline; font-size:20px; color:#fff; }
+  .hero .cap.good .big, .hero .cap.hot .big { color:#fff; }
+  .hero .cap .lbl { color:#B9C7D8; margin-top:1px; }
+  button.cap.on { background:#FF7A45; outline:none; }
+  button.cap.on .lbl { color:#FFE9DC; }
+  #heartbeat { max-width:760px; margin:8px auto 0; padding:0 16px; color:#5A6B80; }
+  .toolbar { top:8px; margin:12px auto 0; width:calc(100% - 24px); border-radius:24px;
+    background:rgba(255,255,255,.94); box-shadow:0 8px 20px rgba(190,140,80,.18); padding:10px; }
+  .toolbar input[type=search] { box-shadow:none; background:#FFF4E8; }
+  .toolbar .chip { box-shadow:none; background:#26303B; color:#fff; }
+  main { padding-top:12px; }
+  .tools { display:grid; grid-template-columns:1fr 1fr; gap:10px; }
+  .tools .chip { min-height:78px; border-radius:24px; font-size:17px; background:rgba(255,255,255,.96); }
+  .tools .chip.on { background:#26303B; color:#fff; }
+  .share-card { background:#26303B; border-radius:28px; padding:18px; text-align:center; color:#D7E2F0;
+    box-shadow:0 10px 24px rgba(38,48,59,.25); margin-bottom:calc(8px + env(safe-area-inset-bottom)); }
+  .share-card a { display:block; background:#FF7A45; color:#fff; text-decoration:none; font-weight:800; font-size:17px;
+    border-radius:999px; padding:16px; min-height:54px; }
+  .share-card .warn { display:block; margin-top:10px; font-size:13px; color:#B9C7D8; line-height:1.6; }
+  @media (max-width:420px) { header h1 { font-size:22px; } .brand { min-width:138px; } .hero .cap .big { font-size:18px; } }
   </style>
 </head>
 <body>
-<header>
+<header><div class="hin">
   <h1><span class="wave">📡</span> DROP RADAR</h1>
   <div class="sub"><span class="dot" id="dot">●</span> <span id="brandLabel">多品牌補貨監測</span>　<span id="updated">載入中…</span><span class="age" id="age"></span></div>
+</div></header>
+<section class="zone" aria-label="品牌">
+  <p class="zone-t">🏷️ 品牌<small>左右滑切換</small></p>
   <div class="brands" id="brands" aria-label="品牌列"></div>
+</section>
+<section class="zone" aria-label="篩選" style="padding-top:2px">
   <div class="hero" aria-label="篩選">
-    <button type="button" class="cap good" id="heroInBtn" aria-pressed="false"><div class="ic">🛒</div><div class="big" id="heroIn">–</div><div class="lbl">有貨款式</div></button>
-    <button type="button" class="cap hot" id="heroSoonBtn" aria-pressed="false"><div class="ic">🔜</div><div class="big" id="heroSoon">–</div><div class="lbl">即將發售</div></button>
-    <button type="button" class="cap" id="heroMonBtn" aria-pressed="false"><div class="ic">💓</div><div class="big" id="heroMon">–</div><div class="lbl">監測狀態</div></button>
+    <button type="button" class="cap good" id="heroInBtn" aria-pressed="false"><span class="ic">🛒</span><span class="big" id="heroIn">–</span><div class="lbl">有貨款式</div></button>
+    <button type="button" class="cap hot" id="heroSoonBtn" aria-pressed="false"><span class="ic">🔜</span><span class="big" id="heroSoon">–</span><div class="lbl">即將發售</div></button>
+    <button type="button" class="cap" id="heroMonBtn" aria-pressed="false"><span class="ic">💓</span><span class="big" id="heroMon">–</span><div class="lbl">監測狀態</div></button>
   </div>
-  <div class="sub" id="heartbeat"></div>
-</header>
-<div class="toolbar">
+</section>
+<div class="sub" id="heartbeat"></div>
+<div class="toolbar" aria-label="搜尋">
   <div class="trow main">
     <input type="search" id="q" placeholder="🔍 搜尋 / 貼網址" aria-label="搜尋商品或貼上商品網址">
     <button class="chip" id="refresh">↻ 更新</button>
-  </div>
-  <div class="trow sub" aria-label="分頁功能">
-    <button class="chip" id="soonBtn" aria-pressed="false">🔜 即將</button>
-    <button class="chip" id="calBtn" aria-pressed="false">📅 日曆</button>
-    <button class="chip" id="openSet" aria-haspopup="dialog">⚙️ 結帳</button>
-    <button class="chip" id="openNotify" aria-haspopup="dialog">🔔 推播</button>
   </div>
 </div>
 <dialog class="sheet" id="setDlg" aria-labelledby="setTitle">
@@ -367,6 +409,15 @@
 </dialog>
 <div class="toast" id="toast" role="status" hidden></div>
 <main id="list"><p class="note">載入庫存中…</p></main>
+<section class="zone" aria-label="工具">
+  <p class="zone-t">🧰 工具</p>
+  <div class="tools">
+    <button class="chip" id="soonBtn" aria-pressed="false">🔜 即將</button>
+    <button class="chip" id="calBtn" aria-pressed="false">📅 日曆</button>
+    <button class="chip" id="openSet" aria-haspopup="dialog">⚙️ 結帳</button>
+    <button class="chip" id="openNotify" aria-haspopup="dialog">🔔 推播</button>
+  </div>
+</section>
 <p class="note">🔔 補貨・上新・降價 → Discord 通知<br>📱 加入主畫面，當 App 用</p>
 <script>
 // The repo this page belongs to: read from the Pages address (owner.github.io/repo/),
@@ -1592,7 +1643,10 @@ function savePrefs() {
   prefs = readForm();
   try { localStorage.setItem(PREFS_KEY, JSON.stringify(prefs)); } catch { say("這個瀏覽器不允許儲存（可能是無痕模式）。", true); return false; }
   picked = {};               // re-apply the size priority to every card
-  markSetChip();
+  document.querySelector(".tools")?.addEventListener("click", e => {
+  if (e.target.closest("#soonBtn,#calBtn")) setTimeout(() => document.getElementById("list").scrollIntoView({ behavior: "smooth", block: "start" }), 60);
+});
+markSetChip();
   refreshBookmarklet();
   render();
   return true;
@@ -1811,6 +1865,6 @@ load();
 setInterval(() => { if (!document.hidden) load(); }, 60000);
 document.addEventListener("visibilitychange", () => { if (!document.hidden) load(); });
 </script>
-<p class="foot-note"><a href="share.html">💻 桌面程式下載・分享給朋友</a><span class="warn">結帳提醒：包裹保護（約 $2.98）是選購，不需要就關掉再付款</span></p>
+<section class="zone" aria-label="分享"><div class="share-card"><a href="share.html">💻 桌面程式下載・分享給朋友</a><span class="warn">結帳提醒：包裹保護（約 $2.98）是選購，不需要就關掉再付款</span></div></section>
 </body>
 </html>
