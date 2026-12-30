@@ -250,6 +250,9 @@ for (const width of WIDTHS) {
     ok(brandBar.length >= 2 && /SKYLRK/.test(brandBar[0]) && brandBar.some(t => t.includes('加品牌')),
       `${tag} 品牌列 SKYLRK 第一顆＋加品牌鈕`, brandBar.join(' | '));
     ok(await page.evaluate(() => !document.getElementById('heroEar')), `${tag} 無寫死耳機卡`);
+    const hmCard = brandBar.find(t => t.includes('HUMAN MADE'));
+    ok(!!hmCard && /(件|官網擋伺服器掃描|HM CONTAINERS)/.test(hmCard),
+      `${tag} HUMAN MADE 品牌卡＋掃描狀態`, brandBar.join(' | '));
     if (await click('#heroInBtn', '上方有貨篩選')) {
       const st = await page.evaluate(() => ({
         pressed: document.getElementById('heroInBtn').getAttribute('aria-pressed'),

@@ -120,6 +120,22 @@
       "targets": [],
       "size_priority": [],
       "alert_new": false
+    },
+    {
+      "id": "human-made",
+      "domain": "www.humanmade.jp",
+      "label": "HUMAN MADE",
+      "scope": "HM CONTAINERS 10 款",
+      "catalog_url": "https://www.humanmade.jp/en/hm-containers/",
+      "currency": "USD",
+      "watch_new": true,
+      "keywords": [
+        "container"
+      ],
+      "exclude_keywords": [],
+      "price_alerts": "off",
+      "targets": [],
+      "size_priority": []
     }
   ],
   "intel": {

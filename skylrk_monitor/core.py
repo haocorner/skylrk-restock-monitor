@@ -430,7 +430,8 @@ def store_view(store):
     return {"store": store["domain"], "currency": store.get("currency", ""), "targets": store["targets"],
             "price_alerts": store.get("price_alerts", "drop"), "watch_new": store.get("watch_new", True),
             "keywords": store.get("keywords", []), "exclude_keywords": store.get("exclude_keywords", []),
-            "size_priority": store.get("size_priority", []), "alert_new": store.get("alert_new", True)}
+            "size_priority": store.get("size_priority", []), "alert_new": store.get("alert_new", True),
+            "catalog_url": store.get("catalog_url", ""), "label": store.get("label", "")}
 
 
 def parse_handle(text):
@@ -866,7 +867,8 @@ def fetch_sitemap_handles(store):
 GENERIC_MAX_FETCH = 40
 GENERIC_TTL = 6 * 3600
 PLATFORM_LABELS = {"shopify": "Shopify 商品清單", "woocommerce": "WooCommerce 商店 API",
-                   "sitemap": "sitemap＋商品頁標記（JSON-LD）"}
+                   "sitemap": "sitemap＋商品頁標記（JSON-LD）",
+                   "category": "分類頁標記（SOLD OUT）"}
 
 
 def _strip_tags(text):
@@ -944,6 +946,70 @@ def parse_jsonld_product(html_text, url):
                               "available": _avail_bool(meta.get("product:availability") or meta.get("og:availability")),
                               "price": f"{float(price):.2f}" if price else "0"}]}
     return None
+
+
+
+def parse_category_catalog(html_text, page_url):
+    """Category page (e.g. HUMAN MADE HM CONTAINERS) -> catalog products.
+
+    Only product links under the category path are kept, so the monitored
+    scope stays that one category. Availability comes from the category
+    page's own SOLD OUT marker: HUMAN MADE product-page JSON-LD claims
+    InStock before release, so it must never override this."""
+    base = urllib.parse.urlparse(page_url)
+    cat_path = base.path if base.path.endswith("/") else base.path + "/"
+    merged = {}
+    for m in re.finditer(r'<a\b[^>]*href="([^"]+)"[^>]*>(.*?)</a>', html_text or "", re.S | re.I):
+        href = html.unescape(m.group(1)).strip()
+        url = urllib.parse.urljoin(page_url, href)
+        parts = urllib.parse.urlparse(url)
+        if parts.netloc != base.netloc or not parts.path.startswith(cat_path):
+            continue
+        slug = parts.path[len(cat_path):].strip("/")
+        if not slug or "/" in slug:
+            continue
+        handle = re.sub(r"\.html?$", "", slug, flags=re.I)
+        text = re.sub(r"\s+", " ", _strip_tags(m.group(2))).strip()
+        img_m = re.search(r'<img\b[^>]*(?:src|data-src)="([^"]+)"', m.group(2), re.I)
+        rec = merged.setdefault(handle, {"url": url.split("?")[0].split("#")[0],
+                                         "texts": [], "img": ""})
+        if text and text not in rec["texts"]:
+            rec["texts"].append(text)
+        if img_m and not rec["img"]:
+            rec["img"] = urllib.parse.urljoin(page_url, html.unescape(img_m.group(1)))
+    out = []
+    for handle, rec in merged.items():
+        text = " ".join(rec["texts"])
+        price_m = re.search(r"\$\s*([\d,]+(?:\.\d{1,2})?)", text)
+        if not price_m:
+            continue  # nav/banner link under the category, not a product card
+        sold_out = bool(re.search(r"SOLD\s*OUT", text, re.I))
+        title = re.sub(r"SOLD\s*OUT", " ", text, flags=re.I)
+        title = re.sub(r"AVAILABLE\s+\w+", " ", title, flags=re.I)
+        title = re.sub(r"\$\s*[\d,]+(?:\.\d{1,2})?", " ", title)
+        title = re.sub(r"\s+", " ", title).strip(" -|")
+        # Card text repeats the title (image alt + caption): keep one copy.
+        half = len(title) // 2
+        if half and title[:half].strip() == title[half:].strip():
+            title = title[:half].strip()
+        price = float(price_m.group(1).replace(",", ""))
+        out.append({"handle": handle, "title": title or handle, "url": rec["url"],
+                    "currency": "USD", "tags": ["coming soon"] if sold_out and
+                    re.search(r"AVAILABLE\s+\w+", text, re.I) else [],
+                    "published_at": "",
+                    "images": [{"src": rec["img"]}] if rec["img"] else [],
+                    "variants": [{"id": handle, "title": "Default Title",
+                                  "available": not sold_out,
+                                  "price": f"{price:.2f}"}]})
+    return out
+
+
+def fetch_category_catalog(catalog_url, fetch_page=None):
+    fetch_page = fetch_page or fetch_page_html
+    products = parse_category_catalog(fetch_page(catalog_url), catalog_url)
+    if not products:
+        raise ValueError("分類頁找不到商品卡（版面可能改了）")
+    return products
 
 
 def fetch_woo_catalog(store, max_pages=3, fetch_json=None):
@@ -1081,11 +1147,23 @@ def fetch_sitemap_catalog(store, state=None, max_fetch=GENERIC_MAX_FETCH,
     return out, len(entries), currency
 
 
-def fetch_catalog_any(store, state=None, currency="", fetch_json=None, fetch_text=None, fetch_page=None):
+def fetch_catalog_any(store, state=None, currency="", fetch_json=None, fetch_text=None, fetch_page=None, catalog_url=""):
     """Probe platform and read the catalog: Shopify -> WooCommerce ->
     sitemap+JSON-LD. Returns (products, info{platform, method, currency,
     total, detailed}). Known platform (state) is tried first and re-probed
     weekly. Raises with a plain-language reason when nothing works."""
+    if catalog_url:  # scoped category watch (e.g. HUMAN MADE containers only)
+        products = fetch_category_catalog(catalog_url, fetch_page=fetch_page)
+        info = {"platform": "category", "currency": currency or "USD",
+                "total": len(products), "detailed": len(products),
+                "method": PLATFORM_LABELS["category"]}
+        if isinstance(state, dict):
+            state["_platform"] = "category"
+            state["_platform_at"] = time.time()
+            state["_scan_method"] = info["method"]
+            state["_scan_currency"] = info["currency"]
+            state["_scan_total"] = info["total"]
+        return products, info
     known = state.get("_platform") if isinstance(state, dict) else None
     known_at = state.get("_platform_at", 0) if isinstance(state, dict) else 0
     order = ["shopify", "woocommerce", "sitemap"]
@@ -1338,6 +1416,7 @@ def _restock_payload(store, product, variant, currency="", label=None, quantity=
         "label": label or variant.get("title") or "Default",
         "price": variant.get("price"), "currency": currency,
         "quantity": sanitize_quantity(quantity), "image": product_image(product),
+        "url": product.get("url") or "",
         "attempts": 0, "next_retry": 0, "queued_at": time.time(),
     }
 
@@ -1385,12 +1464,13 @@ def _send_payload(webhook_url, p):
     store = p["store"]
     price_text = fmt_price(p.get("price")) + (f" {p['currency']}" if p.get("currency") else "")
     if p["kind"] == "restock":
-        product_url = f"https://{store}/products/{p['handle']}?variant={p['variant_id']}"
+        product_url = p.get("url") or f"https://{store}/products/{p['handle']}?variant={p['variant_id']}"
         cart_url = f"https://{store}/cart/{p['variant_id']}:{p['quantity']}?checkout"
+        desc = f"[{p['title']}]({product_url})" + ("" if p.get("url") else f"\n[直接結帳]({cart_url})")
         embed = {
             "title": f"補貨通知　{store}",
             "url": product_url,
-            "description": f"[{p['title']}]({product_url})\n[直接結帳]({cart_url})",
+            "description": desc,
             "color": 0x2ECC71,
             "fields": [
                 {"name": "價格", "value": price_text, "inline": True},
@@ -1933,7 +2013,7 @@ def check_once(config, state, webhook_url, log=print, telegram=None, event_log=N
         attempts += 1
     catalog_info = {}
     try:
-        catalog, catalog_info = (fetch_catalog_any(store, state=state, currency=currency)
+        catalog, catalog_info = (fetch_catalog_any(store, state=state, currency=currency, catalog_url=config.get("catalog_url", ""))
                                  if watch_new else ([], {}))
         if catalog_info:
             log(f"  掃描方式：{catalog_info['method']}，共 {catalog_info['total']} 件"
@@ -1992,6 +2072,25 @@ def check_once(config, state, webhook_url, log=print, telegram=None, event_log=N
                 if h not in unlisted:
                     unlisted.append(h)
             state["_unlisted"] = unlisted
+        if platform != "shopify":
+            # Non-Shopify restock/release: SOLD OUT -> available flip on the
+            # catalog itself (first sighting baselines silently).
+            prev_avail = state.get("_catalog_avail")
+            cur_avail = {p.get("handle"): any(v.get("available") for v in p.get("variants", []))
+                         for p in catalog if p.get("handle") and not p.get("_stub")}
+            if isinstance(prev_avail, dict) and config.get("alert_new", True) is not False:
+                for product in catalog:
+                    h = product.get("handle")
+                    if cur_avail.get(h) and prev_avail.get(h) is False and keyword_match(product, keywords, exclude):
+                        variant = next(v for v in product.get("variants", []) if v.get("available"))
+                        log(f"  -> 補貨/開賣! {product.get('title')} ({h})")
+                        log(f"RESTOCK_EVENT {store} {h} {variant.get('id')} 1 {product.get('title')}")
+                        payload = _restock_payload(store, product, variant, currency, quantity=1)
+                        payload["price"] = catalog_price_cents(product)
+                        _queue_alert(state, payload, webhook_url, telegram, log=log)
+                        _event("restock", handle=h, variant_id=variant.get("id"),
+                               title=product.get("title"), price=payload["price"], currency=currency)
+            state["_catalog_avail"] = cur_avail
         catalog_snapshot(catalog, state, now,
                          soon_handles=upcoming_collection_handles(store, state)
                          if platform == "shopify" else ())

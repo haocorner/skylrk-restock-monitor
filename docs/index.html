@@ -682,7 +682,9 @@ async function load() {
       if (hostKey(st.domain) === hostKey(STORE)) continue;
       const bk = (state._stores || {})[st.id] || {};
       const items = catToItems(bk._catalog);
-      gh.set(hostKey(st.domain), { domain: st.domain, currency: st.currency || bk._scan_currency || "", items,
+      gh.set(hostKey(st.domain), { domain: st.domain, label: st.label || "", scope: st.scope || "",
+        catalogUrl: st.catalog_url || "", builtin: st.alert_new !== false,
+        currency: st.currency || bk._scan_currency || "", items,
         platform: bk._platform || "", method: bk._scan_method || "", total: bk._scan_total || items.length,
         cat: new Map((bk._catalog || []).map(p => [p.h, p])),
         checked: bk._last_check ? new Date(bk._last_check * 1000) : null, error: (bk._health || {}).last_error || "", web: st.alert_new === false });
@@ -884,9 +886,17 @@ function renderBrands() {
   const cur = browse ? hostKey(browse.host) : hostKey(STORE);
   const seen = new Set([hostKey(STORE)]);
   const mine = sites.filter(x => { const k = hostKey(x.host); if (seen.has(k)) return false; seen.add(k); return true; });
+  const builtin = [...ghStores.values()].filter(g => g.builtin && !seen.has(hostKey(g.domain)));
+  for (const g of builtin) seen.add(hostKey(g.domain));
   el.innerHTML =
     `<button type="button" class="brand${cur === hostKey(STORE) && !browse ? " on" : ""}" data-brand="${STORE}">🏷️ SKYLRK</button>` +
-    mine.map(x => {
+    builtin.map(g => {
+      const sub = g.items.length ? `${esc(scanLabel(g))}・${g.items.length} 件`
+        : (g.error || ghBlocked[hostKey(g.domain)]) ? "官網擋伺服器掃描" + (g.scope ? `・${esc(g.scope)}` : "")
+        : esc(g.scope || "監測中");
+      return `<button type="button" class="brand${cur === hostKey(g.domain) ? " on" : ""}" data-ghbrand="${esc(g.domain)}">🏷️ ${esc(g.label || g.domain)}<span class="n">${sub}</span></button>`;
+    }).join("") +
+    mine.filter(x => !builtin.some(g => hostKey(g.domain) === hostKey(x.host))).map(x => {
       const n = (siteSoon[x.id] || []).length;
       const g = ghStore(x.host);
       const scan = g && g.items.length ? `<span class="n">${esc(scanLabel(g))}・${g.items.length} 件</span>` : "";
@@ -1058,6 +1068,9 @@ document.getElementById("brands").addEventListener("click", e => {
     toast("貼上品牌官網或分類網址（例：https://品牌官網/collections/all），就會加入品牌列追蹤。");
     const q = document.getElementById("q"); q.focus(); q.scrollIntoView({ block: "center" }); return; }
   if (e.target.closest("[data-brand]")) { browse = null; showSoonView(false); setCal(false); render(); return; }
+  const gb = e.target.closest("[data-ghbrand]");
+  if (gb) { const g = ghStore(gb.dataset.ghbrand); query = ""; qEl.value = "";
+    openBrowse(gb.dataset.ghbrand, new URL(g?.catalogUrl || ("https://" + gb.dataset.ghbrand + "/"))); return; }
   const chip = e.target.closest("[data-site]");
   if (!chip) return;
   const rec = sites.find(x => x.id === chip.dataset.site);

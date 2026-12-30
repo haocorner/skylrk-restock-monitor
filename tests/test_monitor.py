@@ -1602,6 +1602,56 @@ class GenericCatalogTests(unittest.TestCase):
         self.assertIn("sitemap", msg)
         self.assertIn("785", msg)
 
+    HM_PAGE = (
+        '<a href="/en/hm-containers/HM00GD035.html"><img src="/img/35.jpg" alt="CONTAINER 50L CUTTER MAT">'
+        'SOLD OUT AVAILABLE Friday</a>'
+        '<a href="/en/hm-containers/HM00GD035.html">CONTAINER 50L CUTTER MAT $55.00</a>'
+        '<a href="/en/hm-containers/HM00GD036.html">CONTAINER 74L CUTTER MAT $64.00</a>'
+        '<a href="/en/other/HM00GD999.html">OTHER THING $10.00</a>'
+        '<a href="/en/hm-containers/">HM CONTAINERS</a>')
+
+    def test_humanmade_category_parse_soldout_marker_wins(self):
+        prods = core.parse_category_catalog(
+            self.HM_PAGE, "https://www.humanmade.jp/en/hm-containers/")
+        self.assertEqual([p["handle"] for p in prods], ["HM00GD035", "HM00GD036"],
+                         "only the containers category, nav links dropped")
+        self.assertFalse(prods[0]["variants"][0]["available"], "SOLD OUT marker = unavailable")
+        self.assertTrue(prods[1]["variants"][0]["available"], "no SOLD OUT marker = available")
+        self.assertEqual(prods[0]["variants"][0]["price"], "55.00")
+        self.assertEqual(prods[0]["title"], "CONTAINER 50L CUTTER MAT")
+        self.assertEqual(prods[0]["url"],
+                         "https://www.humanmade.jp/en/hm-containers/HM00GD035.html")
+
+    def test_humanmade_release_flip_alerts_once(self):
+        page = {"html": self.HM_PAGE}
+        orig = core.fetch_page_html
+        core.fetch_page_html = lambda url: page["html"]
+        sent = []
+        orig_send = core._send_payload
+        core._send_payload = lambda hook, p: sent.append(p) or True
+        try:
+            cfg = core.migrate_config({"stores": [{
+                "id": "human-made", "domain": "www.humanmade.jp", "label": "HUMAN MADE",
+                "catalog_url": "https://www.humanmade.jp/en/hm-containers/",
+                "currency": "USD", "keywords": ["container"], "price_alerts": "off"}]})
+            view = core.store_view(cfg["stores"][0])
+            state = core.check_once(view, {}, HOOK, log=lambda *a: None)
+            self.assertEqual(sent, [], "first sighting baselines silently")
+            page["html"] = self.HM_PAGE.replace("SOLD OUT AVAILABLE Friday", "")
+            state = core.check_once(view, state, HOOK, log=lambda *a: None)
+            flips = [p for p in sent if p["kind"] == "restock"]
+            self.assertEqual(len(flips), 1, "SOLD OUT -> available = one release alert")
+            self.assertEqual(flips[0]["url"],
+                             "https://www.humanmade.jp/en/hm-containers/HM00GD035.html")
+            self.assertEqual(flips[0]["price"], 5500)
+            state = core.check_once(view, state, HOOK, log=lambda *a: None)
+            self.assertEqual(len([p for p in sent if p["kind"] == "restock"]), 1,
+                             "still available -> no duplicate")
+        finally:
+            core.fetch_page_html = orig
+            core._send_payload = orig_send
+
+
 
 class ShopAppTests(unittest.TestCase):
     def test_link_and_detection(self):
