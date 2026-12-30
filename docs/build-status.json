@@ -3,17 +3,17 @@
  "live": "2.2.3",
  "assets": {
   "ShopifyMonitor-Windows.zip": {
-   "at": "2026-12-28T14:03:33Z",
+   "at": "2026-12-30T06:39:42Z",
    "state": "ok"
   },
   "ShopifyMonitor-macOS.zip": {
-   "at": "2026-12-28T14:13:37Z",
+   "at": "2026-12-30T06:44:36Z",
    "state": "ok"
   },
   "ShopifyMonitor-macOS-Intel.zip": {
-   "at": "2026-12-28T14:03:55Z",
+   "at": "2026-12-30T06:44:21Z",
    "state": "ok"
   }
  },
- "checked_at": "2026-12-28T14:13Z"
+ "checked_at": "2026-12-30T06:44Z"
 }
