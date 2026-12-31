@@ -675,8 +675,11 @@ async function load() {
   loading = true;
   const list = document.getElementById("list");
   try {
-    let [config, state, relay] = await Promise.all([getJSON(RAW + "config.json"), getJSON(RAW + "state.json"),
-      getJSON(RAW + "relay.json").catch(() => ({}))]);
+    let [config, state, relay, liveProducts] = await Promise.all([getJSON(RAW + "config.json"), getJSON(RAW + "state.json"),
+      getJSON(RAW + "relay.json").catch(() => ({})),
+      // 官網即時目錄：state.json 由 GitHub 層更新、常落後數小時，新品先從官網補上畫面。
+      fetch(`https://${STORE}/products.json?limit=250`, { cache: "no-store" })
+        .then(r => r.ok ? r.json() : null).then(j => Array.isArray(j?.products) ? j.products : []).catch(() => [])]);
     const gh = new Map();
     for (const st of (Array.isArray(config.stores) ? config.stores : [])) {
       if (hostKey(st.domain) === hostKey(STORE)) continue;
@@ -719,6 +722,27 @@ async function load() {
     for (const h of (state._auto_handles || [])) if (!known.has(h)) { targets.push({ handle: h, variants: [], auto: true }); known.add(h); }
     for (const h of quick) if (!h.includes("/") && !known.has(h)) { targets.push({ handle: h, variants: [], quick: true }); known.add(h); }
     const cat = new Map((state._catalog || []).map(p => [p.h, p]));
+    // 即時補新品：只補 state 目錄還沒有的商品，不覆蓋既有資料。
+    // 價格防在地化：先拿重疊款式的官網價跟 state 的 USD 價比對，吻合才標 USD；
+    // 不吻合（官網回在地幣別）就不標價，顯示「價格以官網為準」，不亂換算。
+    {
+      const statePrice = new Map();
+      for (const p of cat.values()) for (const v of (p.v || [])) if (v[3] > 0) statePrice.set(String(v[0]), v[3]);
+      let overlap = 0, match = 0;
+      for (const p of liveProducts) for (const v of (p.variants || [])) {
+        const sp = statePrice.get(String(v.id));
+        if (sp) { overlap++; if (Math.abs(Math.round(parseFloat(v.price) * 100) - sp) <= 1) match++; }
+      }
+      const usdTrusted = overlap >= 5 && match / overlap >= 0.8;
+      for (const p of liveProducts) {
+        if (!p.handle || cat.has(p.handle)) continue;
+        cat.set(p.handle, { h: p.handle, t: p.title || p.handle,
+          img: (p.images || [])[0]?.src || "", pub: p.published_at || p.created_at || "", live: true,
+          v: (p.variants || []).map(v => [v.id, v.title || "", !!v.available,
+            usdTrusted ? Math.round(parseFloat(v.price) * 100) || 0 : 0]) });
+        if (!known.has(p.handle)) { targets.push({ handle: p.handle, variants: [], auto: true, live: true }); known.add(p.handle); }
+      }
+    }
     const catRows = p => (p?.v || []).map(([id, title, av, price]) =>
       ({ label: title && title !== "Default Title" ? title : "單一款式", id: String(id), price, available: !!av }));
     const fixImg = img => {
@@ -728,9 +752,10 @@ async function load() {
       return img;
     };
 
-    // Prices/availability come from the bot state only: the store's live .js
-    // endpoint localizes prices by visitor country (TWD in Taiwan) regardless
-    // of the currency parameter, which would mismatch the configured label.
+    // Prices/availability for known products come from the bot state: the store's
+    // live .js endpoint localizes prices by visitor country (TWD in Taiwan).
+    // Live-merged new products (above) only show a price when the live price was
+    // verified to match state's USD prices on overlapping variants.
     let latest = "";
     const cards = [];
     for (const t of targets) {
@@ -750,7 +775,7 @@ async function load() {
       if (t.label && !title.toLowerCase().includes(String(t.label).toLowerCase())) title += " — " + t.label;
       const inRows = rows.filter(r => r.available);
       const img = fixImg(state._images?.[t.handle] || cat.get(t.handle)?.img);
-      cards.push({ handle: t.handle, title, rows, inCount: inRows.length, auto: !!t.auto, quick: quick.includes(t.handle),
+      cards.push({ handle: t.handle, title, rows, inCount: inRows.length, auto: !!t.auto, live: !!t.live, quick: quick.includes(t.handle),
         soon: !!cat.get(t.handle)?.soon, img, currency: config.currency || "", qty: t.quantity || 1, tprio: t.size_priority || [], sprio: config.sizePriority || [], search: ((t.label || "") + " " + (t.note || "")).toLowerCase() });
     }
     for (const key of quick.filter(k => k.includes("/"))) {
@@ -1036,9 +1061,9 @@ function render() {
     const buyLabel = `直接結帳${c.rows.length > 1 ? `（${pickRows.length > 3 ? `${pickRows.length} 款` : pickRows.map(shortLabel).join("、")}）` : ""}${qtyLabel}`;
     return `<section class="card">
       <div class="head">${c.img ? `<a href="${url}"><img class="thumb" src="${esc(c.img)}" alt="${esc(c.title)}" loading="lazy"></a>` : ""}<div class="info">
-      <h2><a href="${url}">${esc(c.title)}</a>${c.auto ? " 🆕" : ""}${c.soon ? `<span class="badge soon">即將發售</span>` : ""}${c.quick && !showSoon ? `<span class="badge quick">⭐ 快選</span>` : ""}${c.ext ? `<span class="badge host">${esc(host)}</span>` : ""}</h2>
+      <h2><a href="${url}">${esc(c.title)}</a>${c.auto ? " 🆕" : ""}${c.live ? `<span class="badge quick">官網即時</span>` : ""}${c.soon ? `<span class="badge soon">即將發售</span>` : ""}${c.quick && !showSoon ? `<span class="badge quick">⭐ 快選</span>` : ""}${c.ext ? `<span class="badge host">${esc(host)}</span>` : ""}</h2>
       <div class="meta">${c.rows.length
-        ? `💲${fmtPrice(minPrice)} ${esc(c.currency)}${priceRange ? " 起" : ""}　·　${c.soon && !c.inCount ? `尚未開賣${WHY_TEXT[c.why] ? `<span class="why">（${WHY_TEXT[c.why]}）</span>` : ""}` : `✅ 有貨 ${c.inCount}/${c.rows.length}`}`
+        ? `${prices.length ? `💲${fmtPrice(minPrice)} ${esc(c.currency)}${priceRange ? " 起" : ""}${c.live ? "（官網即時）" : ""}` : "價格以官網為準"}　·　${c.soon && !c.inCount ? `尚未開賣${WHY_TEXT[c.why] ? `<span class="why">（${WHY_TEXT[c.why]}）</span>` : ""}` : `✅ 有貨 ${c.inCount}/${c.rows.length}`}`
         : c.ext ? (c.checking ? "讀取庫存中…" : extBlockedNote(host))
         : "還沒在商店目錄找到，上架後會自動顯示"}${c.pub && showSoon ? `　·　頁面公開 ${new Date(c.pub).toLocaleDateString("zh-TW", { month: "numeric", day: "numeric" })}` : ""}${c.quick && !showSoon ? `<button class="linkbtn" data-unquick="${esc(c.handle)}">移除快選</button>` : ""}</div>
       <div class="variants">${c.rows.map(r => r.available

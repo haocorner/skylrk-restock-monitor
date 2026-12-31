@@ -185,6 +185,18 @@ for (const width of WIDTHS) {
       R.metrics.ogIndex = d.og;
     }
     ok(d.cards.length > 0, `${tag} 監測頁有商品卡`, `cards=${d.cards.length}`);
+    // 回歸（2026-12-31 新品沒上畫面）：官網有、state 目錄還沒有的新品，畫面要即時補上。
+    try {
+      const [liveJ, stateJ] = await Promise.all([
+        fetch('https://skylrk.com/products.json?limit=250').then(r => r.json()),
+        fetch('https://raw.githubusercontent.com/haocorner/skylrk-restock-monitor/main/state.json').then(r => r.json())]);
+      const inState = new Set((stateJ._stores?.skylrk?._catalog || []).map(p => p.h));
+      const missing = (liveJ.products || []).map(p => p.handle).filter(h => !inState.has(h));
+      const shown = new Set(d.cards.map(c => (c.product || '').split('/products/')[1]));
+      const notShown = missing.filter(h => !shown.has(h));
+      ok(notShown.length === 0, `${tag} 官網新品即時上畫面（缺 state ${missing.length} 件）`, notShown.join(','));
+      if (width === WIDTHS[0]) R.metrics.liveNew = missing;
+    } catch (e) { warn(false, `${tag} 官網新品即時檢查略過`, String(e).slice(0, 80)); }
     ok(!/NT\$|TWD|台幣/.test(d.prices), `${tag} 價格只顯示 USD（無 NT$/TWD）`, d.prices.slice(0, 120));
     ok(d.bodyHas298, `${tag} 包裹保護 $2.98 提醒存在`);
     ok(!d.bodyHasBape, `${tag} 無 BAPE 區塊`);
