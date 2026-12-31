@@ -786,10 +786,15 @@ async function load() {
     const hbEl = document.getElementById("heartbeat");
     if (hbEl && hb.last_ok_at) {
       const okAge = Math.max(0, Math.floor((Date.now() - new Date(hb.last_ok_at).getTime()) / 60000));
-      const stalled = okAge > 10;
+      // 以備援層為準：SKYLRK 由 30 秒快速通道＋5 分鐘備援守著，GitHub 層
+      // 排程常態空窗 3–7 小時不是停擺；超過 8 小時才警示（同停擺告警門檻）。
+      const stalled = okAge > 480;
       const delay = typeof hb.last_notify_delay_secs === "number" ? `　上次通知延遲 ${hb.last_notify_delay_secs} 秒` : "";
       const rounds = Array.isArray(hb.rounds) ? hb.rounds.slice(-5).map(r => r.ok ? "●" : "○").join("") : "";
-      hbEl.textContent = `${stalled ? "⚠️ 監測停擺" : "💓 心跳正常"}　上次成功掃描 ${okAge} 分鐘前${rounds ? "　近5輪 " + rounds : ""}${delay}`;
+      const ghAge = okAge >= 120 ? `${Math.floor(okAge / 60)} 小時` : `${okAge} 分鐘`;
+      hbEl.textContent = stalled
+        ? `⚠️ GitHub 層超過 8 小時未掃描（上次 ${ghAge}前）　備援層仍在守 SKYLRK${rounds ? "　近5輪 " + rounds : ""}${delay}`
+        : `💓 備援監測中（快速通道＋備援）　GitHub 層上次掃描 ${ghAge}前${rounds ? "　近5輪 " + rounds : ""}${delay}`;
       hbEl.style.color = stalled ? "#b42318" : "";
     } else if (hbEl) {
       hbEl.textContent = "";
@@ -866,7 +871,7 @@ function updateHero() {
     inEl.textContent = (lastData || []).reduce((n, c) => n + c.inCount, 0);
     soonEl.textContent = soonCards().length;
     monEl.textContent = lastHb.last_ok_at
-      ? (Math.floor((Date.now() - new Date(lastHb.last_ok_at).getTime()) / 60000) > 10 ? "停擺" : "正常") : "–";
+      ? (Math.floor((Date.now() - new Date(lastHb.last_ok_at).getTime()) / 60000) > 480 ? "待查" : "正常") : "–";
   }
   const lbl = document.getElementById("brandLabel");
   if (lbl) lbl.textContent = browse ? browse.host + " 補貨監測" : "多品牌補貨監測";

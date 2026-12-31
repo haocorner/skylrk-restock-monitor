@@ -145,10 +145,42 @@ def load_json(path, default):
             return default
 
 
+def _slim_state(data):
+    """Drop redundant empty fields from monitor state before saving
+    (generic-cache products duplicate catalog data; empty tags/published_at
+    and empty catalog pub add bytes the page must download every load).
+    Returns a pruned copy; the live state dict is untouched."""
+    import copy
+    data = copy.deepcopy(data)
+    stores = data.get("_stores") if isinstance(data, dict) else None
+    buckets = list(stores.values()) if isinstance(stores, dict) else [data]
+    for b in buckets:
+        if not isinstance(b, dict):
+            continue
+        for hit in (b.get("_generic_cache") or {}).values():
+            prod = hit.get("p") if isinstance(hit, dict) else None
+            if isinstance(prod, dict):
+                if not prod.get("tags"):
+                    prod.pop("tags", None)
+                if not prod.get("published_at"):
+                    prod.pop("published_at", None)
+            if isinstance(hit, dict) and isinstance(hit.get("at"), float):
+                hit["at"] = int(hit["at"])
+        for entry in b.get("_catalog") or []:
+            if isinstance(entry, dict) and not entry.get("pub"):
+                entry.pop("pub", None)
+    return data
+
+
 def save_json(path, data):
-    """Atomic UTF-8 write: tmp file + os.replace, keeping the previous copy as .bak."""
+    """Atomic UTF-8 write: tmp file + os.replace, keeping the previous copy as .bak.
+    state.json is machine-read (monitor + web page download it every load),
+    so it is written compact and slimmed; human-edited config stays indented."""
     p = Path(path)
-    text = json.dumps(data, indent=2, ensure_ascii=False) + "\n"
+    if p.name == "state.json":
+        text = json.dumps(_slim_state(data), separators=(",", ":"), ensure_ascii=False) + "\n"
+    else:
+        text = json.dumps(data, indent=2, ensure_ascii=False) + "\n"
     tmp = p.with_name(p.name + ".tmp")
     tmp.write_text(text, encoding="utf-8")
     if p.exists():
@@ -1409,6 +1441,36 @@ def check_for_update(current=APP_VERSION):
     return None
 
 
+def size_availability(variants):
+    """尺寸可用性（與備援層一致）：label + available；真數量只在
+    inventory_quantity 真實存在時帶入，絕不編造（Shopify 公開 JSON
+    不提供此欄位，2026-12-28 實測）。"""
+    out = []
+    for v in variants or []:
+        label = str(v.get("title") or "").strip()
+        if not label or label == "Default Title":
+            continue
+        entry = {"label": label, "available": bool(v.get("available"))}
+        qty = v.get("inventory_quantity")
+        if isinstance(qty, int) and not isinstance(qty, bool):
+            entry["inventory_quantity"] = qty
+        out.append(entry)
+    return out
+
+
+def _sizes_text(sizes):
+    parts = []
+    for e in sizes or []:
+        if not isinstance(e, dict) or not e.get("label"):
+            continue
+        mark = "✅" if e.get("available") else "❌"
+        qty = e.get("inventory_quantity")
+        label = str(e["label"]).replace(" / ", "/")
+        parts.append(f"{label}{mark}×{qty}" if isinstance(qty, int) and not isinstance(qty, bool)
+                     else f"{label}{mark}")
+    return " ".join(parts)
+
+
 def _restock_payload(store, product, variant, currency="", label=None, quantity=1):
     return {
         "kind": "restock", "store": store, "handle": product.get("handle"),
@@ -1416,7 +1478,7 @@ def _restock_payload(store, product, variant, currency="", label=None, quantity=
         "label": label or variant.get("title") or "Default",
         "price": variant.get("price"), "currency": currency,
         "quantity": sanitize_quantity(quantity), "image": product_image(product),
-        "url": product.get("url") or "",
+        "url": product.get("url") or "", "sizes": size_availability(product.get("variants")),
         "attempts": 0, "next_retry": 0, "queued_at": time.time(),
     }
 
@@ -1432,7 +1494,8 @@ def _new_product_payload(store, product, currency=""):
         "labels": [v.get("title") for v in avail if v.get("title")],
         "url": product.get("url") or "",
         "first_vid": (avail[0].get("id") if avail and not product.get("url") else None),
-        "image": product_image(product), "attempts": 0, "next_retry": 0, "queued_at": time.time(),
+        "image": product_image(product), "sizes": size_availability(variants),
+        "attempts": 0, "next_retry": 0, "queued_at": time.time(),
     }
 
 
@@ -1554,6 +1617,9 @@ def _send_payload(webhook_url, p):
             ],
             "timestamp": datetime.now(timezone.utc).isoformat(),
         }
+    sizes = _sizes_text(p.get("sizes"))
+    if sizes and p["kind"] in ("restock", "price", "new"):
+        embed["fields"].append({"name": "尺寸", "value": sizes[:1024], "inline": False})
     if p.get("image"):
         embed["thumbnail"] = {"url": p["image"]}
     return _post_webhook(webhook_url, {"username": APP_NAME, "embeds": [embed]})
@@ -1650,6 +1716,9 @@ def _telegram_text(p):
         buttons = [("商品頁", product_url)]
         if p.get("first_vid"):
             buttons.insert(0, ("直接結帳", f"https://{store}/cart/{p['first_vid']}:1?checkout"))
+    sizes = _sizes_text(p.get("sizes"))
+    if sizes and p["kind"] in ("restock", "price", "new"):
+        lines.append(f"尺寸：{_esc(sizes)}")
     return "\n".join(lines), buttons
 
 
@@ -1882,7 +1951,7 @@ def backoff_factor(state):
     return min(8, 2 ** streak) if streak else 1
 
 
-STALL_AFTER_SECS = 600  # 10 minutes without a successful scan = dashboard stalled flag
+STALL_AFTER_SECS = 8 * 3600  # GitHub schedule gaps of 3-7h are routine; backup/fastlane cover SKYLRK, so only flag stalled past 8h (same as stall alert)
 # Discord stall *alerts* use a much higher bar: GitHub Actions */5 is
 # best-effort. Recalibrated 2026-12-28 from observed state-commit gaps:
 # 3-7 hour GitHub-layer gaps are now routine, so the old 90-minute bar

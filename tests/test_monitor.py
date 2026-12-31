@@ -673,7 +673,7 @@ class CatalogSnapshotTests(unittest.TestCase):
             {"handle": "tagged", "title": "BAG", "tags": ["Coming Soon"], "published_at": "2024-01-01T00:00:00Z",
              "variants": [{"id": 3, "title": "OS", "available": False, "price": "10"}]},
             {"handle": "live", "title": "HOODIE", "published_at": "2026-12-12T00:00:00Z",
-             "variants": [{"id": 4, "title": "L", "available": True, "price": "140.00"}]},
+             "variants": [{"id": 4, "title": "L", "available": True, "price": 14000}]},
         ]
         state = {}
         snap = core.catalog_snapshot(cat[1:], state, now)    # monitoring starts: baseline
@@ -1442,10 +1442,12 @@ class HeartbeatTests(unittest.TestCase):
 
     def test_aggregate_heartbeat_stalled_flag(self):
         from datetime import datetime, timedelta, timezone
-        old = (datetime.now(timezone.utc) - timedelta(minutes=30)).isoformat()
-        agg = core.aggregate_heartbeat({"_stores": {"a": {"_heartbeat": {"last_ok_at": old}}}})
-        self.assertTrue(agg["stalled"])
-        self.assertGreaterEqual(agg["age_secs"], 1790)
+        # GitHub 排程常態空窗 3-7 小時不是停擺（備援層守著）；>8 小時才標
+        for hours, want in ((7, False), (9, True)):
+            old = (datetime.now(timezone.utc) - timedelta(hours=hours)).isoformat()
+            agg = core.aggregate_heartbeat({"_stores": {"a": {"_heartbeat": {"last_ok_at": old}}}})
+            self.assertEqual(agg["stalled"], want)
+        self.assertGreaterEqual(agg["age_secs"], 9 * 3600 - 10)
 
 
 class NotifyFilterTests(unittest.TestCase):
@@ -1713,3 +1715,44 @@ class RepoMoveTests(unittest.TestCase):
             self.assertEqual(core.current_repo(old.upper() + "/"), core.REPO_SLUG)
         self.assertEqual(core.current_repo("someone/fork"), "someone/fork")
         self.assertEqual(core.current_repo(""), core.REPO_SLUG)
+
+
+class AUpgradeTests(unittest.TestCase):
+    def test_sizes_line_no_invented_qty(self):
+        prod = {"handle": "hoodie-2", "title": "HOODIE", "variants": [
+            {"id": 1, "title": "DOTS / XS", "available": True, "price": 14000},
+            {"id": 2, "title": "DOTS / S", "available": False, "price": 14000},
+            {"id": 3, "title": "DOTS / M", "available": True, "price": 14000,
+             "inventory_quantity": 4}]}
+        p = core._restock_payload("skylrk.com", prod, prod["variants"][0], "USD")
+        self.assertEqual(core._sizes_text(p["sizes"]), "DOTS/XS✅ DOTS/S❌ DOTS/M✅×4")
+        sent = {}
+        orig = core._post_webhook
+        core._post_webhook = lambda url, payload: sent.update(payload) or True
+        try:
+            self.assertTrue(core._send_payload("https://hook", p))
+        finally:
+            core._post_webhook = orig
+        fields = {f["name"]: f["value"] for f in sent["embeds"][0]["fields"]}
+        self.assertEqual(fields["尺寸"], "DOTS/XS✅ DOTS/S❌ DOTS/M✅×4")
+        text, _ = core._telegram_text(p)
+        self.assertIn("尺寸：DOTS/XS✅", text)
+
+    def test_state_json_saved_compact_and_slim(self):
+        import tempfile, os, json
+        state = {"_stores": {"carhartt-wip": {
+            "_generic_cache": {"a": {"lm": "2026-12-28", "at": 1798463894.5,
+                "p": {"handle": "a", "title": "A", "tags": [], "published_at": ""}}},
+            "_catalog": [{"h": "a", "t": "A", "pub": "", "v": []}]}}}
+        with tempfile.TemporaryDirectory() as d:
+            path = os.path.join(d, "state.json")
+            core.save_json(path, state)
+            raw = open(path, encoding="utf-8").read()
+            self.assertNotIn("\n  ", raw)  # compact, no indent
+            got = json.loads(raw)
+            prod = got["_stores"]["carhartt-wip"]["_generic_cache"]["a"]["p"]
+            self.assertNotIn("tags", prod)
+            self.assertNotIn("published_at", prod)
+            self.assertNotIn("pub", got["_stores"]["carhartt-wip"]["_catalog"][0])
+        # live state untouched
+        self.assertIn("tags", state["_stores"]["carhartt-wip"]["_generic_cache"]["a"]["p"])

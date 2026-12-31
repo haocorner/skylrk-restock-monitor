@@ -268,6 +268,9 @@ for (const width of WIDTHS) {
       const hbVis = await page.evaluate(() => document.getElementById('heartbeat').style.display !== 'none'
         && document.getElementById('heartbeat').textContent.length > 0);
       ok(hbVis, `${tag} 監測狀態詳情展開`);
+      const hbTxt = await page.evaluate(() => document.getElementById('heartbeat').textContent);
+      ok(/備援|GitHub 層/.test(hbTxt) && !hbTxt.includes('監測停擺'),
+        `${tag} 心跳以備援層為準標層別`, hbTxt);
       await click('#heroMonBtn', '上方監測狀態(收起)');
     }
     if (await click('#addBrand', '加品牌')) {
