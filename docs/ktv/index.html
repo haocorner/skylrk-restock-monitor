@@ -204,7 +204,46 @@
   .key:active{transform:translateY(1px) scale(.99)}
   .key-cut{background:linear-gradient(180deg,#df5a52,#c73e38);border-color:rgba(255,255,255,.14);color:#fff;box-shadow:0 12px 24px rgba(199,62,56,.3)}
   .key-insert{background:linear-gradient(180deg,#eaa845,#de8434);border-color:rgba(255,255,255,.14);color:#2a1503;box-shadow:0 12px 24px rgba(222,132,52,.28)}
-  .key-yt{grid-column:span 2;background:linear-gradient(180deg,#d64540,#b92f2a);border-color:rgba(255,255,255,.12);color:#fff;font-size:14.5px;white-space:nowrap;box-shadow:0 12px 24px rgba(185,47,42,.28)}
+  .key-yt{grid-column:1/-1;background:linear-gradient(180deg,#d64540,#b92f2a);border-color:rgba(255,255,255,.12);color:#fff;font-size:15.5px;white-space:nowrap;box-shadow:0 12px 24px rgba(185,47,42,.28)}
+  .key-applause{background:linear-gradient(180deg,#9a6fd0,#7a4fb5);border-color:rgba(255,255,255,.14);color:#fff;box-shadow:0 12px 24px rgba(122,79,181,.3)}
+  .key-share{background:linear-gradient(180deg,#3a9bb5,#257a94);border-color:rgba(255,255,255,.14);color:#fff;box-shadow:0 12px 24px rgba(37,122,148,.3)}
+  .key-applause.clapping{animation:clap-pop .45s ease}
+  @keyframes clap-pop{0%{transform:scale(1)}35%{transform:scale(1.06)}100%{transform:scale(1)}}
+  @media (prefers-reduced-motion:reduce){.key-applause.clapping{animation:none}}
+
+  /* enhancement toggles + share panel */
+  .enhance-row{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:10px}
+  .toggle-btn{
+    min-height:52px;border-radius:14px;border:1px solid var(--soft-line);
+    background:var(--soft);color:var(--ink-2);box-shadow:var(--soft-shadow);
+    font-size:15px;font-weight:800;letter-spacing:.04em;
+    display:flex;align-items:center;justify-content:center;gap:8px;padding:8px 6px;
+    transition:transform .12s ease;
+  }
+  .toggle-btn svg{width:19px;height:19px;flex:0 0 auto}
+  .toggle-btn:active{transform:translateY(1px) scale(.99)}
+  .toggle-btn .t-state{
+    flex:0 0 auto;font-size:12.5px;font-weight:900;letter-spacing:.08em;
+    border-radius:999px;padding:3px 10px;background:rgba(127,127,160,.22);color:var(--ink-3);
+  }
+  .toggle-btn[aria-pressed="true"]{color:var(--ink)}
+  .toggle-btn[aria-pressed="true"] .t-state{background:linear-gradient(95deg,#2e9e7e,#1d7a63);color:#fff}
+  .share-panel{display:none;margin-top:10px;gap:9px}
+  .share-panel.show{display:flex}
+  .share-panel input{
+    flex:1 1 auto;min-width:0;min-height:52px;border-radius:14px;
+    border:1.5px solid var(--input-line);background:var(--input-bg);
+    padding:10px 14px;font-size:14px;color:var(--ink-2);
+  }
+  .share-panel .copy-btn{
+    flex:0 0 auto;min-width:104px;min-height:52px;border-radius:14px;
+    border:1px solid rgba(255,255,255,.14);
+    background:linear-gradient(95deg,#e07856,#d6457c);color:#fff;
+    font-size:16px;font-weight:800;letter-spacing:.05em;padding:10px 14px;
+    box-shadow:0 10px 22px rgba(214,69,124,.3);transition:transform .12s ease;
+  }
+  .share-panel .copy-btn:active{transform:translateY(1px) scale(.99)}
+  @media (prefers-reduced-motion:reduce){.toggle-btn,.share-panel .copy-btn{transition:none}.toggle-btn:active,.share-panel .copy-btn:active{transform:none}}
   .key .heart-on{color:#ff5c9e;display:inline-flex}
   html[data-mode="bright"] .key .heart-on,html[data-mode="elder"] .key .heart-on{color:#e91e7f}
   .key .heart-off{display:inline-flex}
@@ -411,6 +450,13 @@
   html[data-mode="elder"] .key{min-height:78px;font-size:21px;border-width:2px}
   html[data-mode="elder"] .key svg{width:27px;height:27px}
   html[data-mode="elder"] .key-yt{grid-column:1/-1;font-size:20px}
+  html[data-mode="elder"] .enhance-row{grid-template-columns:1fr;gap:11px}
+  html[data-mode="elder"] .toggle-btn{min-height:68px;font-size:21px;border-width:2px;white-space:nowrap}
+  html[data-mode="elder"] .toggle-btn svg{width:24px;height:24px}
+  html[data-mode="elder"] .toggle-btn .t-state{font-size:16px;padding:5px 14px}
+  html[data-mode="elder"] .share-panel{flex-direction:column}
+  html[data-mode="elder"] .share-panel input{min-height:64px;font-size:16px;border-width:2px}
+  html[data-mode="elder"] .share-panel .copy-btn{min-height:64px;font-size:20px;width:100%}
   html[data-mode="elder"] label.field-label{font-size:19px;color:#111}
   html[data-mode="elder"] .field{flex-direction:column;gap:10px}
   html[data-mode="elder"] .field input{min-height:68px;font-size:20px;border-width:2px;padding:12px 16px}
@@ -507,10 +553,34 @@
         插播
       </button>
       <button type="button" class="key" id="favNowBtn" aria-pressed="false"></button>
+      <button type="button" class="key key-applause" id="applauseBtn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M12 3v3M5.6 5.6l2.1 2.1M18.4 5.6l-2.1 2.1M3 12h3M18 12h3"/><path d="M8.5 20.5c-1-2.8-.6-6 1.2-8.2.8-1 2.3-.8 2.9.3.5-.9 2-1 2.7-.1 1.7 2.2 2 5.3 1 8z" fill="currentColor" stroke="none" opacity=".9"/></svg>
+        掌聲
+      </button>
+      <button type="button" class="key key-share" id="shareBtn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="6" cy="12" r="3"/><circle cx="18" cy="5.5" r="3"/><circle cx="18" cy="18.5" r="3"/><path d="M8.7 10.7l6.6-3.9M8.7 13.3l6.6 3.9"/></svg>
+        分享歌單
+      </button>
       <a class="key key-yt" id="ytNowLink" href="#" target="_blank" rel="noopener">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2.5" y="5.5" width="19" height="13" rx="4"/><path d="M10 9.5l5 2.5-5 2.5z" fill="currentColor" stroke="none"/></svg>
         YouTube 播放
       </a>
+    </div>
+
+    <div class="enhance-row">
+      <button type="button" class="toggle-btn" id="autoNextToggle" aria-pressed="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 5l7 7-7 7z" fill="currentColor" stroke="none"/><path d="M13 5l7 7-7 7z" fill="currentColor" stroke="none" opacity=".55"/></svg>
+        自動下一首<span class="t-state" id="autoNextState">開</span>
+      </button>
+      <button type="button" class="toggle-btn" id="wakeToggle" aria-pressed="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5 5l1.8 1.8M17.2 17.2L19 19M19 5l-1.8 1.8M6.8 17.2L5 19"/></svg>
+        螢幕常亮<span class="t-state" id="wakeState">開</span>
+      </button>
+    </div>
+
+    <div class="share-panel" id="sharePanel">
+      <input id="shareLink" type="text" readonly aria-label="歌單分享連結">
+      <button type="button" class="copy-btn" id="copyShareBtn">複製連結</button>
     </div>
   </section>
 
@@ -574,7 +644,7 @@
   <footer class="legal">
     <p><strong>免責聲明</strong>　本站為個人點歌工具，影片由 YouTube 提供並在其播放器播放；本站不儲存、不下載、不重製任何影片或音樂。播放可用性依 YouTube 與權利人設定，無法嵌入時請用紅色按鈕前往 YouTube。</p>
     <p><strong>著作權</strong>　歌曲、伴唱影片及相關權利均屬原創作者、唱片公司與上傳者所有；本站僅提供連結與嵌入播放，與 YouTube 及權利人無隸屬或授權關係。權利人如需移除連結，請聯絡站方處理。</p>
-    <p><strong>補充說明</strong>　已點、收藏、最近唱過與錄音只存在你的裝置，不上傳；錄音需你授權麥克風。升降調與原唱／伴唱由影片本身決定，無法在此調整，可用「找歌」找其他版本。建議個人娛樂使用，公開播放請自行確認授權。</p>
+    <p><strong>補充說明</strong>　已點、收藏、最近唱過與錄音只存在你的裝置，不上傳；錄音需你授權麥克風。升降調與原唱／伴唱由影片本身決定，無法在此調整，可用「找歌」找其他版本。分享連結只含歌名與影片編號。建議個人娛樂使用，公開播放請自行確認授權。</p>
   </footer>
 </main>
 
@@ -649,7 +719,8 @@
   function watchUrl(id){ return "https://www.youtube.com/watch?v=" + id; }
   function thumbUrl(id){ return "https://img.youtube.com/vi/" + id + "/hqdefault.jpg"; }
   function embedUrl(id){
-    return "https://www.youtube.com/embed/" + id + "?playsinline=1&rel=0&autoplay=1";
+    return "https://www.youtube.com/embed/" + id +
+      "?playsinline=1&rel=0&autoplay=1&enablejsapi=1";
   }
   function isFav(id){
     for(var i=0;i<favs.length;i++) if(favs[i].id === id) return true;
@@ -657,12 +728,128 @@
   }
   function plain(song){ return {id:song.id, title:song.title, artist:song.artist}; }
 
+  /* ---------- enhancements state (default on, remembered) ---------- */
+  function loadFlag(key){
+    try{ return window.localStorage.getItem(key) !== "0"; }catch(e){ return true; }
+  }
+  function saveFlag(key, on){
+    try{ window.localStorage.setItem(key, on ? "1" : "0"); }catch(e){}
+  }
+  var autoNext = loadFlag("ktv-autonext");
+  var wakeOn = loadFlag("ktv-wakelock");
+
+  /* ---------- screen wake lock: quiet no-op when unsupported ---------- */
+  var wakeSentinel = null, wakePending = false;
+  function requestWakeLock(){
+    if(!wakeOn || wakeSentinel || wakePending) return;
+    if(!navigator.wakeLock || typeof navigator.wakeLock.request !== "function") return;
+    if(document.visibilityState && document.visibilityState !== "visible") return;
+    wakePending = true;
+    try{
+      navigator.wakeLock.request("screen").then(function(sentinel){
+        wakePending = false;
+        wakeSentinel = sentinel;
+        if(sentinel && typeof sentinel.addEventListener === "function"){
+          sentinel.addEventListener("release", function(){
+            if(wakeSentinel === sentinel) wakeSentinel = null;
+          });
+        }
+        if(!wakeOn) releaseWakeLock();
+      }, function(){ wakePending = false; });
+    }catch(e){ wakePending = false; }
+  }
+  function releaseWakeLock(){
+    var s = wakeSentinel;
+    wakeSentinel = null;
+    if(s && typeof s.release === "function"){
+      try{ var p = s.release(); if(p && p.catch) p.catch(function(){}); }catch(e){}
+    }
+  }
+  document.addEventListener("visibilitychange", function(){
+    if(document.visibilityState === "visible" && (current || queue.length > 0)){
+      requestWakeLock();
+    }
+  });
+
+  /* ---------- YouTube IFrame API: defensive binding for
+     auto-next. If the API is blocked or fails, nothing breaks
+     and manual 切歌 keeps working. The iframe element itself
+     is never moved or rebuilt. ---------- */
+  var ytPlayer = null, ytReady = false, ytBinding = false, lastEndedAt = 0;
+
+  function onPlayerStateChange(ev){
+    try{
+      var ENDED = (window.YT && YT.PlayerState) ? YT.PlayerState.ENDED : 0;
+      var PLAYING = (window.YT && YT.PlayerState) ? YT.PlayerState.PLAYING : 1;
+      if(ev.data === PLAYING){ requestWakeLock(); return; }
+      if(ev.data !== ENDED || !autoNext) return;
+      var now = Date.now();
+      if(now - lastEndedAt < 2500) return;   /* ignore duplicate ENDED */
+      lastEndedAt = now;
+      if(queue.length > 0){
+        var song = queue.shift();
+        saveList("ktv-queue", queue);
+        playSong(song);
+        showToast("自動下一首：「" + fullName(song) + "」");
+      }else if(current){
+        statusMsg.textContent = "唱完了，貼連結排下一首，或按「重唱」";
+      }
+    }catch(e){}
+  }
+
+  function bindYouTubeApi(){
+    if(ytPlayer || ytBinding) return;
+    if(!window.YT || typeof YT.Player !== "function") return;
+    if(!current) return;   /* bind only once a real embed is loaded */
+    ytBinding = true;
+    try{
+      ytPlayer = new YT.Player(player, {
+        events: {
+          onReady: function(){ ytReady = true; ytBinding = false; },
+          onStateChange: onPlayerStateChange,
+          onError: function(){
+            try{
+              statusMsg.textContent = "這支影片無法在此播放，請用紅色按鈕前往 YouTube";
+            }catch(e){}
+          }
+        }
+      });
+    }catch(e){
+      ytPlayer = null; ytReady = false; ytBinding = false;
+    }
+  }
+
+  (function loadYouTubeApi(){
+    try{
+      var prev = window.onYouTubeIframeAPIReady;
+      window.onYouTubeIframeAPIReady = function(){
+        if(typeof prev === "function"){ try{ prev(); }catch(e){} }
+        bindYouTubeApi();
+      };
+      var tag = document.createElement("script");
+      tag.src = "https://www.youtube.com/iframe_api";
+      tag.async = true;
+      tag.onerror = function(){};   /* blocked API: manual 切歌 still works */
+      document.head.appendChild(tag);
+    }catch(e){}
+  })();
+
   /* ---------- playback: the iframe element is never moved or
-     rebuilt; changing songs only changes its src. ---------- */
+     rebuilt; changing songs only changes its src, or goes
+     through the API once it is bound. ---------- */
   function playSong(song){
     current = plain(song);
     playerBox.classList.add("has-song");
-    player.src = embedUrl(song.id);
+    var viaApi = false;
+    if(ytReady && ytPlayer && typeof ytPlayer.loadVideoById === "function"){
+      try{ ytPlayer.loadVideoById(song.id); viaApi = true; }catch(e){ viaApi = false; }
+    }
+    if(!viaApi){
+      player.src = embedUrl(song.id);
+      /* give the embed a moment, then attach the API if it arrived */
+      setTimeout(bindYouTubeApi, 800);
+    }
+    requestWakeLock();
     ytNowLink.href = watchUrl(song.id);
     statusMsg.textContent = "已切到「" + fullName(song) + "」，點影片中央 ▶ 開始唱";
     recent = recent.filter(function(s){ return s.id !== song.id; });
@@ -688,11 +875,21 @@
 
   function replay(){
     if(!current){ showToast("還沒選歌，先貼連結或找歌"); return; }
+    requestWakeLock();
+    if(ytReady && ytPlayer && typeof ytPlayer.seekTo === "function"){
+      try{
+        ytPlayer.seekTo(0, true);
+        if(typeof ytPlayer.playVideo === "function") ytPlayer.playVideo();
+        statusMsg.textContent = "重唱「" + fullName(current) + "」";
+        return;
+      }catch(e){}
+    }
     var id = current.id;
     player.src = "about:blank";
     setTimeout(function(){
       player.src = embedUrl(id);
       statusMsg.textContent = "重唱「" + fullName(current) + "」，點影片中央 ▶ 開始唱";
+      setTimeout(bindYouTubeApi, 800);
     }, 60);
   }
 
@@ -711,6 +908,7 @@
   function addToQueue(song){
     queue.push(plain(song));
     saveList("ktv-queue", queue);
+    requestWakeLock();
     showToast(current
       ? "已點第 " + queue.length + " 首：「" + fullName(song) + "」"
       : "已點第 " + queue.length + " 首，按「切歌」開始唱");
@@ -720,6 +918,7 @@
   function insertToFront(song){
     queue.unshift(plain(song));
     saveList("ktv-queue", queue);
+    requestWakeLock();
     showToast("已插播到最前面：「" + fullName(song) + "」，切歌就唱");
     renderAll();
   }
@@ -929,6 +1128,226 @@
     $("searchCard").scrollIntoView({behavior:"smooth", block:"start"});
   });
 
+  /* ---------- applause: WebAudio-synthesised claps + crowd,
+     no external audio file; safe to tap repeatedly ---------- */
+  var audioCtx = null, noiseBuffer = null;
+  function getNoiseBuffer(ctx){
+    if(noiseBuffer && noiseBuffer.sampleRate === ctx.sampleRate) return noiseBuffer;
+    var len = Math.floor(ctx.sampleRate * 2.5);
+    noiseBuffer = ctx.createBuffer(1, len, ctx.sampleRate);
+    var data = noiseBuffer.getChannelData(0);
+    for(var i=0;i<len;i++) data[i] = Math.random() * 2 - 1;
+    return noiseBuffer;
+  }
+  function playApplause(){
+    try{
+      var AC = window.AudioContext || window.webkitAudioContext;
+      if(!AC){ showToast("此瀏覽器不支援音效"); return; }
+      if(!audioCtx) audioCtx = new AC();
+      var ctx = audioCtx;
+      if(ctx.state === "suspended") ctx.resume();
+      var now = ctx.currentTime + 0.02;
+      var master = ctx.createGain();
+      master.gain.value = 0.75;
+      if(typeof ctx.createDynamicsCompressor === "function"){
+        var comp = ctx.createDynamicsCompressor();
+        master.connect(comp); comp.connect(ctx.destination);
+      }else{
+        master.connect(ctx.destination);
+      }
+      var noise = getNoiseBuffer(ctx);
+
+      /* crowd swell underneath */
+      var crowd = ctx.createBufferSource();
+      crowd.buffer = noise; crowd.loop = true;
+      var crowdFilter = ctx.createBiquadFilter();
+      crowdFilter.type = "lowpass"; crowdFilter.frequency.value = 850;
+      var crowdGain = ctx.createGain();
+      crowdGain.gain.setValueAtTime(0.0001, now);
+      crowdGain.gain.exponentialRampToValueAtTime(0.11, now + 0.18);
+      crowdGain.gain.exponentialRampToValueAtTime(0.055, now + 1.2);
+      crowdGain.gain.exponentialRampToValueAtTime(0.0001, now + 2.3);
+      crowd.connect(crowdFilter); crowdFilter.connect(crowdGain); crowdGain.connect(master);
+      crowd.start(now); crowd.stop(now + 2.4);
+
+      /* individual claps: short band-passed noise bursts */
+      function clap(t, vol){
+        var src = ctx.createBufferSource();
+        src.buffer = noise;
+        var bp = ctx.createBiquadFilter();
+        bp.type = "bandpass";
+        bp.frequency.value = 1100 + Math.random() * 950;
+        bp.Q.value = 1.1;
+        var g = ctx.createGain();
+        g.gain.setValueAtTime(0.0001, t);
+        g.gain.exponentialRampToValueAtTime(vol, t + 0.006);
+        g.gain.exponentialRampToValueAtTime(0.0001, t + 0.075 + Math.random() * 0.04);
+        src.connect(bp); bp.connect(g);
+        var out = g;
+        if(typeof ctx.createStereoPanner === "function"){
+          var pan = ctx.createStereoPanner();
+          pan.pan.value = Math.random() * 1.4 - 0.7;
+          g.connect(pan); out = pan;
+        }
+        out.connect(master);
+        src.start(t, Math.random() * 1.8);
+        src.stop(t + 0.16);
+      }
+      var total = 48;
+      for(var i=0;i<total;i++){
+        var spread = Math.pow(Math.random(), 0.8) * 1.75;
+        var fade = 1 - spread / 2.6;
+        clap(now + spread, (0.16 + Math.random() * 0.3) * fade);
+      }
+      /* a few eager front-row claps right on the tap */
+      for(var j=0;j<6;j++) clap(now + j * 0.045 + Math.random() * 0.02, 0.34);
+
+      /* one soft cheer whistle */
+      var osc = ctx.createOscillator(), og = ctx.createGain();
+      osc.type = "sine";
+      osc.frequency.setValueAtTime(1750, now + 0.25);
+      osc.frequency.exponentialRampToValueAtTime(2350, now + 0.45);
+      osc.frequency.exponentialRampToValueAtTime(1900, now + 0.75);
+      og.gain.setValueAtTime(0.0001, now + 0.25);
+      og.gain.exponentialRampToValueAtTime(0.018, now + 0.4);
+      og.gain.exponentialRampToValueAtTime(0.0001, now + 0.8);
+      osc.connect(og); og.connect(master);
+      osc.start(now + 0.25); osc.stop(now + 0.85);
+    }catch(e){}
+  }
+  var applauseBtn = $("applauseBtn");
+  applauseBtn.addEventListener("click", function(){
+    playApplause();
+    applauseBtn.classList.remove("clapping");
+    void applauseBtn.offsetWidth;
+    applauseBtn.classList.add("clapping");
+  });
+
+  /* ---------- playlist share: queue encoded into the URL hash.
+     The public Pages address is the shareable one; the in-app
+     preview address is internal and must never be handed out. ---------- */
+  var SHARE_BASE = "https://haocorner.github.io/skylrk-restock-monitor/ktv/";
+  var sharePanel = $("sharePanel"), shareLink = $("shareLink");
+
+  function encodePlaylist(list){
+    var rows = [];
+    for(var i=0;i<list.length && i<100;i++){
+      rows.push([list[i].id, list[i].title, list[i].artist]);
+    }
+    var json = JSON.stringify(rows);
+    var b64 = window.btoa(unescape(encodeURIComponent(json)));
+    return b64.replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  }
+  function decodePlaylist(code){
+    try{
+      var b64 = String(code).replace(/-/g, "+").replace(/_/g, "/");
+      while(b64.length % 4) b64 += "=";
+      var json = decodeURIComponent(escape(window.atob(b64)));
+      var rows = JSON.parse(json);
+      if(!rows || typeof rows.length !== "number") return null;
+      var out = [];
+      for(var i=0;i<rows.length && out.length<100;i++){
+        var r = rows[i];
+        if(r && typeof r[0] === "string" && /^[A-Za-z0-9_-]{6,20}$/.test(r[0]) && !BUILTIN_IDS[r[0]]){
+          out.push({
+            id: r[0],
+            title: String(r[1] || "自選歌曲").slice(0, 200),
+            artist: String(r[2] || "").slice(0, 120)
+          });
+        }
+      }
+      return out.length ? out : null;
+    }catch(e){ return null; }
+  }
+
+  $("shareBtn").addEventListener("click", function(){
+    if(queue.length === 0){
+      showToast("已點還沒有歌，先排幾首再分享");
+      sharePanel.classList.remove("show");
+      return;
+    }
+    shareLink.value = SHARE_BASE + "#list=" + encodePlaylist(queue);
+    sharePanel.classList.add("show");
+    showToast("已產生分享連結（已點 " + queue.length + " 首）");
+  });
+  shareLink.addEventListener("click", function(){
+    try{ shareLink.select(); }catch(e){}
+  });
+  $("copyShareBtn").addEventListener("click", function(){
+    var text = shareLink.value;
+    if(!text) return;
+    function done(){ showToast("分享連結已複製"); }
+    function fallback(){
+      try{
+        shareLink.focus(); shareLink.select();
+        if(document.execCommand && document.execCommand("copy")){ done(); return; }
+      }catch(e){}
+      showToast("複製失敗，長按連結手動複製");
+    }
+    if(navigator.clipboard && typeof navigator.clipboard.writeText === "function"){
+      navigator.clipboard.writeText(text).then(done, fallback);
+    }else{
+      fallback();
+    }
+  });
+
+  /* Opening a shared link loads that playlist into 已點 only;
+     favourites and recent are left untouched. The hash is then
+     cleared so a refresh does not overwrite later edits. */
+  function loadSharedPlaylist(){
+    var m = String(window.location.hash || "").match(/#list=([A-Za-z0-9\-_]+)/);
+    if(!m) return 0;
+    var list = decodePlaylist(m[1]);
+    try{
+      if(window.history && typeof history.replaceState === "function"){
+        history.replaceState(null, "", window.location.pathname + window.location.search);
+      }
+    }catch(e){}
+    if(!list) return 0;
+    queue = list;
+    saveList("ktv-queue", queue);
+    view = "queue";
+    for(var i=0;i<tiles.length;i++){
+      tiles[i].setAttribute("aria-selected",
+        tiles[i].getAttribute("data-view") === "queue" ? "true" : "false");
+    }
+    return list.length;
+  }
+
+  /* ---------- enhancement toggles ---------- */
+  var autoNextToggle = $("autoNextToggle"), wakeToggle = $("wakeToggle");
+  function renderToggles(){
+    autoNextToggle.setAttribute("aria-pressed", autoNext ? "true" : "false");
+    $("autoNextState").textContent = autoNext ? "開" : "關";
+    wakeToggle.setAttribute("aria-pressed", wakeOn ? "true" : "false");
+    $("wakeState").textContent = wakeOn ? "開" : "關";
+  }
+  autoNextToggle.addEventListener("click", function(){
+    autoNext = !autoNext;
+    saveFlag("ktv-autonext", autoNext);
+    renderToggles();
+    showToast(autoNext ? "自動下一首：開" : "自動下一首：關，唱完自己按切歌");
+  });
+  if(!navigator.wakeLock || typeof navigator.wakeLock.request !== "function"){
+    /* unsupported browser: hide the key rather than show a dead one */
+    wakeToggle.style.display = "none";
+    autoNextToggle.style.gridColumn = "1/-1";
+  }else{
+    wakeToggle.addEventListener("click", function(){
+      wakeOn = !wakeOn;
+      saveFlag("ktv-wakelock", wakeOn);
+      renderToggles();
+      if(wakeOn){
+        requestWakeLock();
+        showToast("螢幕常亮：開");
+      }else{
+        releaseWakeLock();
+        showToast("螢幕常亮：關");
+      }
+    });
+  }
+  renderToggles();
+
   /* ---------- search: a real link whose href follows the input ---------- */
   var searchInput = $("searchInput"), searchLink = $("searchLink");
   function updateSearch(){
@@ -1120,7 +1539,13 @@
   }
 
   applyMode(document.documentElement.getAttribute("data-mode") || "ktv", false);
+  var sharedCount = loadSharedPlaylist();
   renderAll();
+  if(sharedCount > 0){
+    setTimeout(function(){
+      showToast("已載入分享歌單 " + sharedCount + " 首，按「切歌」開始唱");
+    }, 350);
+  }
 })();
 </script>
 </body>
