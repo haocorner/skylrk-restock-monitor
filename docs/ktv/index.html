@@ -3,8 +3,25 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="color-scheme" content="dark">
-<meta name="theme-color" content="#14102e">
+<meta name="color-scheme" content="dark" id="metaScheme">
+<meta name="theme-color" content="#14102e" id="metaTheme">
+<script>
+  /* apply saved layout mode before first paint (no flash, player untouched) */
+  (function(){
+    var mode = "ktv";
+    try{
+      var saved = window.localStorage.getItem("ktv-mode");
+      if(saved === "ktv" || saved === "bright" || saved === "elder") mode = saved;
+    }catch(e){}
+    document.documentElement.setAttribute("data-mode", mode);
+    if(mode !== "ktv"){
+      var t = document.getElementById("metaTheme");
+      var s = document.getElementById("metaScheme");
+      if(t) t.setAttribute("content", mode === "elder" ? "#ffffff" : "#fff7f2");
+      if(s) s.setAttribute("content", "light");
+    }
+  })();
+</script>
 <link rel="icon" href="data:,">
 <title>手機點歌台</title>
 <style>
@@ -146,37 +163,6 @@
   .t-search{background:linear-gradient(150deg,#34d399,#059669);box-shadow:0 6px 0 rgba(0,0,0,.45),0 0 20px rgba(5,150,105,.4)}
   @media (prefers-reduced-motion:reduce){.tile{transition:none}}
 
-  /* ---------- number keypad ---------- */
-  .pad-head{display:flex;align-items:center;gap:12px;margin-bottom:12px}
-  .pad-title{font-size:18px;font-weight:900;letter-spacing:.06em;white-space:nowrap}
-  .pad-display{
-    flex:1;min-height:52px;border-radius:13px;display:flex;align-items:center;justify-content:center;
-    background:#0a0720;border:1px solid rgba(34,211,238,.55);
-    font-size:26px;font-weight:900;letter-spacing:.35em;color:var(--cyan);
-    text-shadow:0 0 12px rgba(34,211,238,.8);padding-left:.35em;
-    box-shadow:inset 0 0 18px rgba(34,211,238,.15);
-  }
-  .pad-display.empty{color:#4c4670;text-shadow:none;font-size:16px;letter-spacing:.1em}
-  .pad{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:8px}
-  .pad-key{
-    min-height:56px;border-radius:13px;border:1px solid var(--line);
-    background:linear-gradient(180deg,rgba(255,255,255,.16),rgba(255,255,255,.05));
-    color:#fff;font-size:23px;font-weight:900;
-    box-shadow:0 4px 0 rgba(0,0,0,.45),inset 0 1px 0 rgba(255,255,255,.25);
-    transition:transform .1s ease,box-shadow .1s ease;
-  }
-  .pad-key:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.45)}
-  .pad-actions{display:grid;grid-template-columns:1fr 1.3fr 1.3fr;gap:8px;margin-top:8px}
-  .pad-act{
-    min-height:56px;border-radius:13px;border:1px solid rgba(255,255,255,.35);
-    font-size:18px;font-weight:900;letter-spacing:.1em;color:#fff;
-    box-shadow:0 4px 0 rgba(0,0,0,.45);transition:transform .1s ease,box-shadow .1s ease;
-  }
-  .pad-act:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.45)}
-  .pad-clear{background:linear-gradient(180deg,#64748b,#334155)}
-  .pad-play{background:linear-gradient(180deg,#ff2e88,#c2185b);box-shadow:0 4px 0 rgba(0,0,0,.45),0 0 16px rgba(255,46,136,.45)}
-  .pad-queue{background:linear-gradient(180deg,#ffb020,#f97316);color:#2a1503}
-  @media (prefers-reduced-motion:reduce){.pad-key,.pad-act{transition:none}}
 
   /* ---------- sub tabs (fav / recent) ---------- */
   .subtabs{display:none;grid-template-columns:1fr 1fr;gap:3px;background:rgba(0,0,0,.35);border:1px solid var(--line);border-radius:999px;padding:4px;margin:0 0 10px}
@@ -198,12 +184,7 @@
     box-shadow:0 0 18px rgba(255,46,136,.3);
   }
   .song.is-selected{outline:2px solid var(--cyan);outline-offset:-2px}
-  .song-main{display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:11px;align-items:center}
-  .code{
-    font-size:17px;font-weight:900;color:var(--yellow);letter-spacing:.06em;min-width:52px;text-align:center;
-    text-shadow:0 0 10px rgba(255,214,10,.55);font-variant-numeric:tabular-nums;
-  }
-  .code.none{color:var(--ink-3);text-shadow:none}
+  .song-main{display:grid;grid-template-columns:auto minmax(0,1fr);gap:11px;align-items:center}
   .thumb-wrap{
     position:relative;width:88px;aspect-ratio:16/9;border-radius:10px;overflow:hidden;flex:0 0 auto;
     background:linear-gradient(135deg,#ff8a4c,#ff2e88 55%,#7c3aed);
@@ -329,13 +310,613 @@
   }
   @media (max-width:380px){
     .thumb-wrap{width:76px}
-    .code{min-width:46px;font-size:15px}
     .song-title{font-size:16.5px}
     .tile{font-size:15.5px;min-height:96px}
     .tile svg{width:29px;height:29px}
     .key{font-size:15.5px}
     .field .go{min-width:96px;padding:10px 8px}
     .brand-sub{display:none}
+  }
+
+  /* ============================================================
+     Layout modes: ktv (default) / bright / elder
+     Switching only flips html[data-mode]; the player iframe
+     is never moved, removed or rebuilt.
+     ============================================================ */
+  .wrap{display:flex;flex-direction:column}
+  .brand{order:1}
+  .mode-bar{order:2}
+  #playerCard{order:3}
+  #recommendCard{order:4}
+  .tiles{order:5}
+  #contentCard{order:7}
+  .elder-more-btn{order:8}
+  #recordCard{order:9}
+  #moreCard{order:10}
+  .legal{order:11}
+
+  /* ---------- mode selector ---------- */
+  .mode-bar{
+    display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;
+    background:rgba(0,0,0,.35);border:1px solid var(--line);border-radius:999px;
+    padding:4px;margin:0 0 14px;
+  }
+  .mode-btn{
+    min-height:48px;min-width:0;border:0;border-radius:999px;background:transparent;
+    color:var(--ink-2);font-size:15.5px;font-weight:850;letter-spacing:.03em;
+    display:flex;align-items:center;justify-content:center;gap:6px;padding:8px 4px;
+    white-space:nowrap;
+  }
+  .mode-btn svg{width:19px;height:19px;flex:0 0 auto}
+  .mode-btn .big-a{font-size:19px;font-weight:900;line-height:1}
+  .mode-btn[aria-pressed="true"]{
+    color:#fff;background:linear-gradient(90deg,#ff8a4c,#ff2e88 55%,#7c3aed);
+    box-shadow:0 0 16px rgba(255,46,136,.5);
+  }
+
+  /* ---------- 新歌推薦 (homepage random picks) ---------- */
+  .rec-head{display:flex;align-items:center;gap:10px;margin:0 0 4px}
+  .rec-head h2{font-size:20px;font-weight:900;margin:0;letter-spacing:.03em;flex:1;min-width:0}
+  .shuffle-btn{
+    flex:0 0 auto;min-height:46px;border-radius:999px;border:1px solid rgba(255,255,255,.35);
+    background:linear-gradient(90deg,#ff8a4c,#ff2e88);color:#fff;
+    font-size:15.5px;font-weight:900;letter-spacing:.06em;padding:9px 18px;
+    display:inline-flex;align-items:center;gap:7px;
+    box-shadow:0 4px 0 rgba(0,0,0,.45),0 0 16px rgba(255,46,136,.4);
+    transition:transform .1s ease,box-shadow .1s ease;
+  }
+  .shuffle-btn svg{width:18px;height:18px}
+  .shuffle-btn:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.45)}
+  @media (prefers-reduced-motion:reduce){.shuffle-btn{transition:none}}
+  .rec-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+  .rec-card{
+    border-radius:16px;overflow:hidden;cursor:pointer;min-width:0;
+    background:rgba(255,255,255,.07);border:1px solid var(--line);
+  }
+  .rec-card.is-current{border-color:rgba(255,46,136,.7);box-shadow:0 0 18px rgba(255,46,136,.35)}
+  .rec-card.is-selected{outline:2px solid var(--cyan);outline-offset:-2px}
+  .rec-thumb{
+    position:relative;aspect-ratio:16/9;
+    background:linear-gradient(135deg,#ff8a4c,#ff2e88 55%,#7c3aed);
+  }
+  .rec-thumb img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+  .rec-badge{
+    position:absolute;top:7px;left:7px;z-index:1;font-size:12px;font-weight:900;color:#fff;line-height:1;
+    background:linear-gradient(90deg,#ff8a4c,#ff2e88);border-radius:999px;padding:5px 10px;
+    box-shadow:0 2px 8px rgba(0,0,0,.4);
+  }
+  .rec-body{padding:11px 11px 12px}
+  .rec-title{font-size:17px;font-weight:850;line-height:1.35;overflow-wrap:anywhere}
+  .rec-artist{margin-top:3px;font-size:14px;color:var(--ink-2);font-weight:700}
+  .rec-now{color:var(--cyan);font-weight:900}
+  .rec-actions{display:grid;grid-template-columns:1fr 1fr;gap:7px;margin-top:11px}
+  .rec-btn{
+    min-height:46px;border-radius:11px;border:1px solid var(--line);min-width:0;
+    background:linear-gradient(180deg,rgba(255,255,255,.15),rgba(255,255,255,.05));
+    color:#fff;font-size:15.5px;font-weight:900;letter-spacing:.05em;
+    display:inline-flex;align-items:center;justify-content:center;gap:5px;padding:8px 4px;
+    box-shadow:0 3px 0 rgba(0,0,0,.45);
+    transition:transform .1s ease,box-shadow .1s ease;
+  }
+  .rec-btn svg{width:16px;height:16px;flex:0 0 auto}
+  .rec-btn:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(0,0,0,.45)}
+  .rec-play{background:linear-gradient(180deg,#ff2e88,#c2185b);border-color:rgba(255,255,255,.35);box-shadow:0 3px 0 rgba(0,0,0,.45),0 0 12px rgba(255,46,136,.4)}
+  @media (prefers-reduced-motion:reduce){.rec-btn{transition:none}}
+
+  .home-btn{
+    flex:0 0 auto;min-height:44px;border-radius:999px;border:1px solid var(--line);
+    background:rgba(255,255,255,.08);color:var(--ink-2);
+    font-size:14.5px;font-weight:850;padding:8px 16px;
+  }
+  .elder-more-btn{
+    display:none;width:100%;min-height:68px;border-radius:16px;margin:0 0 14px;
+    border:2px solid #111;background:#fff;color:#111;
+    font-size:19px;font-weight:900;letter-spacing:.04em;
+    align-items:center;justify-content:center;gap:8px;padding:12px;
+  }
+
+  /* ============================================================
+     明亮專業模式 + 大字老人模式 shared light palette
+     ============================================================ */
+  html[data-mode="bright"],html[data-mode="elder"]{
+    --panel:#ffffff;
+    --panel-2:#fff1f5;
+    --line:#f0dde6;
+    --ink:#2b2135;
+    --ink-2:#6d5f78;
+    --ink-3:#97889f;
+    --pink:#e91e7f;
+    --cyan:#7c3aed;
+    --yellow:#d97706;
+  }
+  html[data-mode="bright"] body,html[data-mode="elder"] body{
+    background:
+      radial-gradient(560px 300px at 95% -60px,rgba(255,138,76,.22),rgba(255,138,76,0) 70%),
+      radial-gradient(520px 320px at -10% 220px,rgba(255,46,136,.14),rgba(255,46,136,0) 70%),
+      linear-gradient(180deg,#fff9f4 0%,#fff5f8 55%,#f7f2ff 100%);
+  }
+  html[data-mode="bright"] .card,html[data-mode="elder"] .card{
+    background:#fff;border-color:var(--line);
+    box-shadow:0 8px 26px rgba(190,90,140,.13);
+  }
+  html[data-mode="bright"] .brand-name,html[data-mode="elder"] .brand-name{
+    text-shadow:none;color:var(--ink);
+  }
+  html[data-mode="bright"] .brand-mark,html[data-mode="elder"] .brand-mark{
+    box-shadow:0 8px 20px rgba(255,46,136,.35);
+  }
+  html[data-mode="bright"] .queue-pill,html[data-mode="elder"] .queue-pill{
+    background:linear-gradient(90deg,#ff8a4c,#ff2e88);color:#fff;
+    box-shadow:0 6px 16px rgba(255,46,136,.3);
+  }
+  html[data-mode="bright"] .mode-bar,html[data-mode="elder"] .mode-bar{
+    background:#fff;border-color:var(--line);box-shadow:0 6px 18px rgba(190,90,140,.12);
+  }
+  html[data-mode="bright"] .player-card,html[data-mode="elder"] .player-card{
+    border-color:#ffd3e4;box-shadow:0 10px 30px rgba(255,46,136,.16);
+  }
+  html[data-mode="bright"] .player-box,html[data-mode="elder"] .player-box{border-color:#f0dde6}
+  html[data-mode="bright"] .now-label,html[data-mode="elder"] .now-label{color:var(--pink)}
+  html[data-mode="bright"] .now-title,html[data-mode="elder"] .now-title{text-shadow:none}
+  html[data-mode="bright"] .meta-pill,html[data-mode="elder"] .meta-pill{
+    background:linear-gradient(90deg,#ff8a4c,#ff2e88);box-shadow:0 4px 12px rgba(255,46,136,.3);
+  }
+  html[data-mode="bright"] .meta-pill.soft,html[data-mode="elder"] .meta-pill.soft{
+    background:#fff1f5;color:var(--ink-2);box-shadow:none;
+  }
+  html[data-mode="bright"] .status,html[data-mode="elder"] .status{
+    background:#fff6e0;border-color:#ffe1a8;color:#8a5a00;
+  }
+  html[data-mode="bright"] .next-up strong,html[data-mode="elder"] .next-up strong{color:var(--pink)}
+  html[data-mode="bright"] .selected-line strong,html[data-mode="elder"] .selected-line strong{color:var(--cyan)}
+  html[data-mode="bright"] .eq i,html[data-mode="elder"] .eq i{
+    background:var(--pink);box-shadow:none;
+  }
+  html[data-mode="bright"] .key,html[data-mode="elder"] .key{
+    background:#fff;border-color:var(--line);color:var(--ink);
+    box-shadow:0 4px 14px rgba(190,90,140,.13);
+  }
+  html[data-mode="bright"] .key:active,html[data-mode="elder"] .key:active{box-shadow:0 1px 6px rgba(190,90,140,.15)}
+  html[data-mode="bright"] .key-cut,html[data-mode="elder"] .key-cut{
+    background:linear-gradient(180deg,#ff5c39,#e62117);color:#fff;border-color:transparent;
+    box-shadow:0 6px 16px rgba(230,33,23,.3);
+  }
+  html[data-mode="bright"] .key-insert,html[data-mode="elder"] .key-insert{
+    background:linear-gradient(180deg,#ffb020,#f97316);color:#2a1503;border-color:transparent;
+    box-shadow:0 6px 16px rgba(249,115,22,.3);
+  }
+  html[data-mode="bright"] .key-yt,html[data-mode="elder"] .key-yt{
+    background:linear-gradient(180deg,#ff3b30,#c81e12);color:#fff;border-color:transparent;
+    box-shadow:0 6px 16px rgba(200,30,18,.28);
+  }
+  html[data-mode="bright"] .key-note,html[data-mode="elder"] .key-note{color:var(--ink-2)}
+  html[data-mode="bright"] .key .heart-on,html[data-mode="elder"] .key .heart-on{color:#e91e7f}
+
+  html[data-mode="bright"] .tile,html[data-mode="elder"] .tile{
+    border-color:transparent;text-shadow:none;
+    box-shadow:0 8px 20px rgba(120,60,120,.2);
+  }
+  html[data-mode="bright"] .tile:active,html[data-mode="elder"] .tile:active{box-shadow:0 2px 8px rgba(120,60,120,.2)}
+  html[data-mode="bright"] .tile[aria-selected="true"],html[data-mode="elder"] .tile[aria-selected="true"]{outline-color:#2b2135}
+  html[data-mode="bright"] .tile svg,html[data-mode="elder"] .tile svg{filter:none}
+  html[data-mode="bright"] .t-hot,html[data-mode="elder"] .t-hot{box-shadow:0 8px 20px rgba(255,46,136,.28)}
+  html[data-mode="bright"] .t-artist,html[data-mode="elder"] .t-artist{box-shadow:0 8px 20px rgba(37,99,235,.25)}
+  html[data-mode="bright"] .t-title,html[data-mode="elder"] .t-title{box-shadow:0 8px 20px rgba(124,58,237,.28)}
+  html[data-mode="bright"] .t-queue,html[data-mode="elder"] .t-queue{box-shadow:0 8px 20px rgba(249,115,22,.28)}
+  html[data-mode="bright"] .t-fav,html[data-mode="elder"] .t-fav{box-shadow:0 8px 20px rgba(225,29,99,.28)}
+  html[data-mode="bright"] .t-search,html[data-mode="elder"] .t-search{box-shadow:0 8px 20px rgba(5,150,105,.28)}
+
+  html[data-mode="bright"] .shuffle-btn,html[data-mode="elder"] .shuffle-btn{
+    border-color:transparent;box-shadow:0 6px 16px rgba(255,46,136,.32);
+  }
+  html[data-mode="bright"] .shuffle-btn:active,html[data-mode="elder"] .shuffle-btn:active{box-shadow:0 2px 8px rgba(255,46,136,.3)}
+  html[data-mode="bright"] .rec-card,html[data-mode="elder"] .rec-card{
+    background:#fff;border-color:var(--line);box-shadow:0 6px 18px rgba(190,90,140,.12);
+  }
+  html[data-mode="bright"] .rec-card.is-current,html[data-mode="elder"] .rec-card.is-current{
+    border-color:#ff8fb8;box-shadow:0 0 0 2px rgba(255,46,136,.25),0 8px 20px rgba(255,46,136,.18);
+  }
+  html[data-mode="bright"] .rec-card.is-selected,html[data-mode="elder"] .rec-card.is-selected{outline-color:var(--cyan)}
+  html[data-mode="bright"] .rec-now,html[data-mode="elder"] .rec-now{color:var(--pink)}
+  html[data-mode="bright"] .rec-btn,html[data-mode="elder"] .rec-btn{
+    background:#fff;border-color:var(--line);color:var(--ink);
+    box-shadow:0 3px 10px rgba(190,90,140,.14);
+  }
+  html[data-mode="bright"] .rec-btn:active,html[data-mode="elder"] .rec-btn:active{box-shadow:0 1px 5px rgba(190,90,140,.16)}
+  html[data-mode="bright"] .rec-play,html[data-mode="elder"] .rec-play{
+    background:linear-gradient(90deg,#ff8a4c,#ff2e88 60%,#7c3aed);color:#fff;border-color:transparent;
+    box-shadow:0 5px 14px rgba(255,46,136,.32);
+  }
+  html[data-mode="bright"] .home-btn,html[data-mode="elder"] .home-btn{
+    background:#fff1f5;border-color:var(--line);color:var(--ink-2);
+  }
+
+
+  html[data-mode="bright"] .subtabs,html[data-mode="elder"] .subtabs{background:#fff1f5;border-color:var(--line)}
+  html[data-mode="bright"] .artist-head,html[data-mode="elder"] .artist-head{color:var(--pink);text-shadow:none}
+  html[data-mode="bright"] .song,html[data-mode="elder"] .song{border-bottom-color:#f6e8ef}
+  html[data-mode="bright"] .song.is-current,html[data-mode="elder"] .song.is-current{
+    background:linear-gradient(90deg,rgba(255,138,76,.14),rgba(255,46,136,.12));
+    border-color:#ff8fb8;box-shadow:none;
+  }
+  html[data-mode="bright"] .song.is-selected,html[data-mode="elder"] .song.is-selected{outline-color:var(--cyan)}
+  html[data-mode="bright"] .thumb-wrap,html[data-mode="elder"] .thumb-wrap{border-color:#f0dde6}
+  html[data-mode="bright"] .tag,html[data-mode="elder"] .tag{box-shadow:none}
+  html[data-mode="bright"] .tag.sel,html[data-mode="elder"] .tag.sel{background:var(--cyan);color:#fff;box-shadow:none}
+  html[data-mode="bright"] .mini,html[data-mode="elder"] .mini{
+    background:#fff;border-color:var(--line);color:var(--ink);
+    box-shadow:0 3px 10px rgba(190,90,140,.13);
+  }
+  html[data-mode="bright"] .mini:active,html[data-mode="elder"] .mini:active{box-shadow:0 1px 5px rgba(190,90,140,.15)}
+  html[data-mode="bright"] .mini-play,html[data-mode="elder"] .mini-play{
+    background:linear-gradient(90deg,#ff8a4c,#ff2e88 60%,#7c3aed);color:#fff;border-color:transparent;
+    box-shadow:0 5px 14px rgba(255,46,136,.3);
+  }
+  html[data-mode="bright"] .mini-insert,html[data-mode="elder"] .mini-insert{
+    background:linear-gradient(180deg,#ffb020,#f97316);color:#2a1503;border-color:transparent;
+  }
+  html[data-mode="bright"] .mini-yt,html[data-mode="elder"] .mini-yt{color:#c81e12}
+  html[data-mode="bright"] .mini-fav-on,html[data-mode="elder"] .mini-fav-on{color:#c2185b;border-color:#ff8fb8}
+  html[data-mode="bright"] .mini .heart-on,html[data-mode="elder"] .mini .heart-on{color:#e91e7f}
+  html[data-mode="bright"] .clear-btn,html[data-mode="elder"] .clear-btn{background:#fff7fa;color:var(--ink-2)}
+
+  html[data-mode="bright"] .field input,html[data-mode="elder"] .field input{
+    background:#fff;border-color:var(--line);color:var(--ink);
+  }
+  html[data-mode="bright"] .field input::placeholder,html[data-mode="elder"] .field input::placeholder{color:#b7a6bf}
+  html[data-mode="bright"] .field input:focus,html[data-mode="elder"] .field input:focus{
+    border-color:#ff2e88;box-shadow:0 0 0 3px rgba(255,46,136,.18);
+  }
+  html[data-mode="bright"] .field .go,html[data-mode="elder"] .field .go{
+    border-color:transparent;box-shadow:0 5px 14px rgba(5,150,105,.28);
+  }
+  html[data-mode="bright"] .error,html[data-mode="elder"] .error{
+    background:#fff0ef;border-color:#ffb3ab;color:#a51d12;
+  }
+  html[data-mode="bright"] .rec-btn.plain,html[data-mode="elder"] .rec-btn.plain{
+    background:#fff;border-color:var(--line);color:var(--ink);box-shadow:0 4px 12px rgba(190,90,140,.13);
+  }
+  html[data-mode="bright"] .rec-status.recording,html[data-mode="elder"] .rec-status.recording{color:#c81e12}
+  html[data-mode="bright"] .more-list li,html[data-mode="elder"] .more-list li{border-top-color:#f6e8ef}
+  html[data-mode="bright"] .more-list strong,html[data-mode="elder"] .more-list strong{color:var(--ink)}
+  html[data-mode="bright"] .toast,html[data-mode="elder"] .toast{
+    background:#2b2135;color:#fff;box-shadow:0 12px 30px rgba(60,30,70,.35);
+  }
+
+  /* bright: calmer tiles, list-first feel */
+  html[data-mode="bright"] .tile{min-height:92px;border-radius:16px}
+  html[data-mode="bright"] .keys{gap:8px}
+
+  /* ============================================================
+     大字老人模式: high contrast, big type/buttons, main first
+     ============================================================ */
+  html[data-mode="elder"]{
+    --line:#cbb8c6;
+    --ink:#111111;
+    --ink-2:#333333;
+    --ink-3:#4d4d4d;
+    --pink:#c2185b;
+    --cyan:#5b21b6;
+    --yellow:#b45309;
+  }
+  html[data-mode="elder"] body{background:#fffdf7}
+  html[data-mode="elder"] .card{border-width:2px;box-shadow:0 4px 16px rgba(0,0,0,.08);padding:18px 14px}
+  html[data-mode="elder"] .brand-name{font-size:27px}
+  html[data-mode="elder"] .brand-sub{font-size:15px;color:#4d4d4d;letter-spacing:.08em}
+  html[data-mode="elder"] .queue-pill{font-size:18px;padding:11px 18px}
+  html[data-mode="elder"] .mode-bar{border-width:2px;border-color:#111}
+  html[data-mode="elder"] .mode-btn{min-height:60px;font-size:18px;color:#333}
+  html[data-mode="elder"] .mode-btn svg{width:22px;height:22px}
+  html[data-mode="elder"] .mode-btn .big-a{font-size:23px}
+  html[data-mode="elder"] .mode-btn[aria-pressed="true"]{
+    background:#111;color:#ffd60a;box-shadow:none;
+  }
+  html[data-mode="elder"] .sec-head h2,html[data-mode="elder"] .rec-head h2{font-size:26px}
+  html[data-mode="elder"] .sub{font-size:17px;color:#4d4d4d;line-height:1.65}
+  html[data-mode="elder"] .now-label{font-size:16px;letter-spacing:.14em}
+  html[data-mode="elder"] .now-title{font-size:34px;line-height:1.35}
+  html[data-mode="elder"] .meta-pill{font-size:17px;padding:7px 16px}
+  html[data-mode="elder"] .status{font-size:18px;padding:14px 15px;color:#6b4400;border-width:2px}
+  html[data-mode="elder"] .next-up,html[data-mode="elder"] .selected-line{font-size:17px;color:#4d4d4d;line-height:1.65}
+  html[data-mode="elder"] .keys{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
+  html[data-mode="elder"] .key{min-height:78px;font-size:21px;border-width:2px;border-color:#cbb8c6}
+  html[data-mode="elder"] .key svg{width:27px;height:27px}
+  html[data-mode="elder"] .key-yt{grid-column:1/-1;font-size:20px}
+  html[data-mode="elder"]:not(.elder-more-open) #pitchBtn,
+  html[data-mode="elder"]:not(.elder-more-open) #vocalBtn{display:none}
+  html[data-mode="elder"] .key-note{min-height:64px;font-size:19px}
+
+  html[data-mode="elder"] .shuffle-btn{min-height:58px;font-size:19px;padding:11px 22px}
+  html[data-mode="elder"] .shuffle-btn svg{width:22px;height:22px}
+  html[data-mode="elder"] .rec-grid{grid-template-columns:minmax(0,1fr);gap:13px}
+  html[data-mode="elder"] .rec-card{display:grid;grid-template-columns:148px minmax(0,1fr);border-width:2px}
+  html[data-mode="elder"] .rec-thumb{aspect-ratio:auto;height:100%;min-height:132px}
+  html[data-mode="elder"] .rec-badge{font-size:14px;padding:6px 12px}
+  html[data-mode="elder"] .rec-body{padding:14px 13px}
+  html[data-mode="elder"] .rec-title{font-size:24px;line-height:1.35}
+  html[data-mode="elder"] .rec-artist{font-size:19px;color:#333;margin-top:5px}
+  html[data-mode="elder"] .rec-actions{gap:9px;margin-top:14px}
+  html[data-mode="elder"] .rec-btn{min-height:64px;font-size:20px;border-width:2px}
+  html[data-mode="elder"] .rec-btn svg{width:20px;height:20px}
+
+  /* elder main entries: 已點歌曲 + 找歌 only, rest behind 更多功能 */
+  html[data-mode="elder"] .tiles{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  html[data-mode="elder"] .tile{min-height:112px;font-size:24px;border-radius:20px;gap:9px}
+  html[data-mode="elder"] .tile svg{width:42px;height:42px}
+  html[data-mode="elder"] .tile .badge{min-width:32px;height:32px;font-size:17px;top:10px;right:10px}
+  html[data-mode="elder"]:not(.elder-more-open) .tile[data-view="hot"],
+  html[data-mode="elder"]:not(.elder-more-open) .tile[data-view="artist"],
+  html[data-mode="elder"]:not(.elder-more-open) .tile[data-view="title"],
+  html[data-mode="elder"]:not(.elder-more-open) .tile[data-view="fav"]{display:none}
+  html[data-mode="elder"] #contentCard{order:6}
+  html[data-mode="elder"] .elder-more-btn{display:flex;order:7}
+  html[data-mode="elder"]:not(.elder-more-open) #recordCard,
+  html[data-mode="elder"]:not(.elder-more-open) #moreCard{display:none}
+
+  html[data-mode="elder"] .home-btn{min-height:56px;font-size:18px;padding:10px 20px;border-width:2px}
+  html[data-mode="elder"] .subtab{min-height:58px;font-size:19px}
+  html[data-mode="elder"] .artist-head{font-size:22px}
+  html[data-mode="elder"] .song{padding:16px 8px}
+  html[data-mode="elder"] .song-main{gap:12px}
+  html[data-mode="elder"] .thumb-wrap{width:96px}
+  html[data-mode="elder"] .song-title{font-size:23px;line-height:1.4}
+  html[data-mode="elder"] .tag{font-size:14px;padding:4px 11px}
+  html[data-mode="elder"] .song-artist{font-size:18px;color:#333}
+  html[data-mode="elder"] .song-actions{gap:9px;margin-top:14px;justify-content:stretch}
+  html[data-mode="elder"] .mini{flex:1 1 auto;min-height:62px;font-size:19px;border-width:2px;padding:10px 12px}
+  html[data-mode="elder"] .mini svg{width:20px;height:20px}
+  html[data-mode="elder"] .empty{font-size:19px;line-height:1.8;color:#4d4d4d}
+  html[data-mode="elder"] .clear-btn{min-height:64px;font-size:19px;border-width:2px}
+  html[data-mode="elder"] label.field-label{font-size:19px;color:#111}
+  html[data-mode="elder"] .field{flex-direction:column;gap:10px}
+  html[data-mode="elder"] .field input{min-height:68px;font-size:20px;border-width:2px;border-color:#cbb8c6;padding:12px 16px}
+  html[data-mode="elder"] .field .go{min-height:68px;width:100%;font-size:20px}
+  html[data-mode="elder"] .error{font-size:17px}
+  html[data-mode="elder"] .rec-status{font-size:18px;color:#333}
+  html[data-mode="elder"] .rec-row .rec-btn{min-height:68px;font-size:20px}
+  html[data-mode="elder"] details summary{padding:18px 14px}
+  html[data-mode="elder"] details summary .sum-title{font-size:22px}
+  html[data-mode="elder"] .more-list li{font-size:18px;line-height:1.75;color:#333}
+  html[data-mode="elder"] .legal p{font-size:14.5px;color:#4d4d4d;line-height:1.8}
+  html[data-mode="elder"] .legal strong{color:#111}
+  html[data-mode="elder"] .toast{font-size:18px;padding:16px 24px}
+  @media (max-width:380px){
+    html[data-mode="elder"] .rec-card{grid-template-columns:124px minmax(0,1fr)}
+    html[data-mode="elder"] .rec-title{font-size:22px}
+    html[data-mode="elder"] .thumb-wrap{width:82px}
+      html[data-mode="elder"] .mode-btn{font-size:16.5px}
+    html[data-mode="elder"] .brand-sub{display:block}
+  }
+
+  /* ============================================================
+     Premium polish: type hierarchy, restrained gradients,
+     hairline borders, layered soft shadows, calm press states.
+     KTV = upscale lounge, not neon stack.
+     ============================================================ */
+  body{letter-spacing:.01em}
+  button,a,input,summary{-webkit-tap-highlight-color:transparent}
+  button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible{
+    outline:3px solid rgba(244,63,127,.55);outline-offset:2px;
+  }
+  .wrap{padding-top:18px}
+  .brand{gap:12px;padding:2px 2px 16px}
+  .brand-mark{border-radius:15px;background:linear-gradient(140deg,#f0875a,#dd4a7d 58%,#8a5fc0)}
+  .brand-name{font-size:21px;font-weight:800;letter-spacing:.02em;text-shadow:none}
+  .brand-sub{font-size:12.5px;letter-spacing:.18em;margin-top:2px}
+  .queue-pill{font-size:14px;font-weight:750;padding:8px 15px;letter-spacing:.04em}
+  .mode-bar{margin-bottom:16px;padding:4px}
+  .mode-btn{font-weight:750;letter-spacing:.05em;transition:background .18s ease,color .18s ease}
+  .card{border-radius:22px;margin-bottom:16px}
+  html[data-mode="ktv"] .card,html[data-mode="bright"] .card{padding:18px 16px}
+  .sec-head h2,.rec-head h2{font-size:19px;font-weight:800;letter-spacing:.02em}
+  .sub{font-size:13.5px;line-height:1.6;margin-bottom:14px}
+  .player-card{padding:14px}
+  .player-box{border-radius:16px}
+  .now{margin-top:16px}
+  .now-label{font-size:12px;font-weight:800;letter-spacing:.24em}
+  .now-title{font-size:27px;font-weight:800;letter-spacing:-.01em;line-height:1.32;text-shadow:none}
+  .meta-pill{font-size:13.5px;font-weight:750;padding:5px 13px;letter-spacing:.03em}
+  .status{border-radius:14px;font-size:14.5px;font-weight:650;padding:12px 14px}
+  .next-up,.selected-line{font-size:13.5px;line-height:1.65}
+  .eq{gap:3px;height:13px}
+  .eq i{width:3px;border-radius:99px;animation-duration:1.25s;animation-timing-function:cubic-bezier(.45,0,.55,1)}
+  .keys{gap:9px;margin-top:16px}
+  .key{min-height:62px;border-radius:16px;font-size:16px;font-weight:800;letter-spacing:.05em;gap:4px;
+    transition:transform .12s ease,box-shadow .12s ease,background .12s ease}
+  .key svg{width:21px;height:21px}
+  .key-yt{font-size:14.5px;white-space:nowrap}
+  .key-note{min-height:48px;font-size:14.5px;font-weight:700}
+  .tiles{gap:10px;margin-bottom:16px}
+  .tile{border-radius:19px;font-size:16px;font-weight:800;letter-spacing:.06em;gap:8px;
+    transition:transform .12s ease,box-shadow .12s ease,outline-color .12s ease}
+  .tile svg{width:31px;height:31px}
+  .tile .badge{font-size:12.5px;font-weight:800;background:rgba(20,16,32,.38)}
+  .shuffle-btn{min-height:44px;font-size:15px;font-weight:800;letter-spacing:.08em;padding:9px 18px;
+    transition:transform .12s ease,box-shadow .12s ease}
+  .rec-grid{gap:12px}
+  .rec-card{border-radius:18px;transition:border-color .15s ease,box-shadow .15s ease}
+  .rec-thumb img,.thumb-wrap img{object-position:center 42%}
+  .rec-badge{font-size:11.5px;font-weight:800;letter-spacing:.14em;padding:5px 10px 5px 12px}
+  .rec-body{padding:12px 12px 13px}
+  .rec-title{font-size:16.5px;font-weight:800;letter-spacing:.01em;line-height:1.4}
+  .rec-artist{font-size:13.5px;font-weight:650;margin-top:4px}
+  .rec-actions{gap:8px;margin-top:12px}
+  .rec-btn{min-height:45px;border-radius:12px;font-size:15px;font-weight:800;letter-spacing:.08em;
+    transition:transform .12s ease,box-shadow .12s ease}
+  .home-btn{font-size:14px;font-weight:750}
+  .song{padding:14px 10px;border-radius:16px}
+  .song-main{gap:13px}
+  .thumb-wrap{width:92px;border-radius:12px}
+  .song-title{font-size:17px;font-weight:800;letter-spacing:.01em;line-height:1.4}
+  .song-artist{font-size:13.5px;font-weight:650;margin-top:5px}
+  .tag{font-size:11px;font-weight:800;letter-spacing:.1em;padding:3px 9px}
+  .rank{font-size:11px;font-weight:800;letter-spacing:.06em;background:rgba(20,16,32,.55)}
+  .artist-head{font-size:15px;font-weight:800;letter-spacing:.14em;text-shadow:none;margin:18px 2px 4px}
+  .mini{min-height:43px;border-radius:12px;font-size:14.5px;font-weight:800;letter-spacing:.06em;padding:8px 15px;
+    transition:transform .12s ease,box-shadow .12s ease}
+  .subtab{font-weight:750}
+  .field input{border-radius:14px}
+  .field .go{border-radius:14px;font-weight:800;letter-spacing:.05em}
+  .legal p{letter-spacing:.02em}
+  .key:active,.tile:active,.mini:active,.rec-btn:active,.shuffle-btn:active,.field .go:active{
+    transform:translateY(1px) scale(.99);
+  }
+  @media (prefers-reduced-motion:reduce){
+    .key,.tile,.mini,.rec-btn,.shuffle-btn,.mode-btn,.rec-card{transition:none}
+    .key:active,.tile:active,.mini:active,.rec-btn:active,.shuffle-btn:active{transform:none}
+  }
+
+  /* --- 點唱機: deep lounge, jewel tones, no glow stack --- */
+  html[data-mode="ktv"] body{
+    background:
+      radial-gradient(640px 340px at 92% -90px,rgba(221,74,125,.16),rgba(221,74,125,0) 70%),
+      radial-gradient(560px 340px at -12% 200px,rgba(64,120,180,.14),rgba(64,120,180,0) 70%),
+      linear-gradient(180deg,#17142b 0%,#12101f 48%,#0e0c1a 100%);
+  }
+  html[data-mode="ktv"] .brand-mark{box-shadow:0 10px 24px rgba(221,74,125,.28)}
+  html[data-mode="ktv"] .queue-pill{background:#e9c46a;color:#2a2110;box-shadow:0 8px 20px rgba(233,196,106,.22)}
+  html[data-mode="ktv"] .mode-bar{background:rgba(255,255,255,.045);border-color:rgba(255,255,255,.09);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.05)}
+  html[data-mode="ktv"] .mode-btn[aria-pressed="true"]{
+    background:linear-gradient(95deg,#e07856,#d6457c 58%,#7d5ab8);
+    box-shadow:0 8px 20px rgba(214,69,124,.3);
+  }
+  html[data-mode="ktv"] .card{
+    background:linear-gradient(180deg,rgba(255,255,255,.055),rgba(255,255,255,.032));
+    border-color:rgba(255,255,255,.09);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 18px 40px rgba(0,0,0,.34);
+  }
+  html[data-mode="ktv"] .player-card{border-color:rgba(221,74,125,.32);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 22px 48px rgba(0,0,0,.42)}
+  html[data-mode="ktv"] .player-box{border-color:rgba(255,255,255,.12)}
+  html[data-mode="ktv"] .now-label{color:#e88bb0}
+  html[data-mode="ktv"] .eq i{background:#e88bb0;box-shadow:none}
+  html[data-mode="ktv"] .meta-pill{background:linear-gradient(95deg,#e07856,#d6457c);box-shadow:0 6px 16px rgba(214,69,124,.28)}
+  html[data-mode="ktv"] .meta-pill.soft{background:rgba(255,255,255,.08);color:var(--ink-2);box-shadow:none}
+  html[data-mode="ktv"] .status{background:rgba(233,196,106,.09);border-color:rgba(233,196,106,.26);color:#ecd28f}
+  html[data-mode="ktv"] .next-up strong{color:#e9c46a}
+  html[data-mode="ktv"] .selected-line strong{color:#8fd0e4}
+  html[data-mode="ktv"] .key{
+    background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.1);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.07),0 10px 22px rgba(0,0,0,.26);
+  }
+  html[data-mode="ktv"] .key:active{box-shadow:inset 0 1px 0 rgba(255,255,255,.05),0 4px 12px rgba(0,0,0,.26)}
+  html[data-mode="ktv"] .key-cut{background:linear-gradient(180deg,#df5a52,#c73e38);border-color:rgba(255,255,255,.14);
+    box-shadow:0 12px 24px rgba(199,62,56,.3)}
+  html[data-mode="ktv"] .key-insert{background:linear-gradient(180deg,#eaa845,#de8434);border-color:rgba(255,255,255,.14);
+    box-shadow:0 12px 24px rgba(222,132,52,.28)}
+  html[data-mode="ktv"] .key-yt{background:linear-gradient(180deg,#d64540,#b92f2a);border-color:rgba(255,255,255,.12);
+    box-shadow:0 12px 24px rgba(185,47,42,.28)}
+  html[data-mode="ktv"] .tile{border-color:rgba(255,255,255,.13);text-shadow:none;
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.16),0 14px 28px rgba(0,0,0,.32)}
+  html[data-mode="ktv"] .tile svg{filter:none}
+  html[data-mode="ktv"] .tile[aria-selected="true"]{outline-color:rgba(255,255,255,.85);outline-width:2px}
+  html[data-mode="ktv"] .t-hot{background:linear-gradient(150deg,#e07856,#c94a78)}
+  html[data-mode="ktv"] .t-artist{background:linear-gradient(150deg,#4a7fc9,#35579e)}
+  html[data-mode="ktv"] .t-title{background:linear-gradient(150deg,#8a6fc4,#64459e)}
+  html[data-mode="ktv"] .t-queue{background:linear-gradient(150deg,#e0a044,#c9732e)}
+  html[data-mode="ktv"] .t-fav{background:linear-gradient(150deg,#d95f83,#b83a63)}
+  html[data-mode="ktv"] .t-search{background:linear-gradient(150deg,#2e9e7e,#1d7a63)}
+  html[data-mode="ktv"] .shuffle-btn{background:linear-gradient(95deg,#e07856,#d6457c);border-color:rgba(255,255,255,.14);
+    box-shadow:0 10px 22px rgba(214,69,124,.3)}
+  html[data-mode="ktv"] .rec-card{background:rgba(255,255,255,.045);border-color:rgba(255,255,255,.09);
+    box-shadow:0 12px 26px rgba(0,0,0,.28)}
+  html[data-mode="ktv"] .rec-card.is-current{border-color:rgba(221,74,125,.55);box-shadow:0 0 0 1px rgba(221,74,125,.35),0 14px 30px rgba(0,0,0,.32)}
+  html[data-mode="ktv"] .rec-card.is-selected{outline-color:rgba(143,208,228,.8)}
+  html[data-mode="ktv"] .rec-badge{background:rgba(24,19,38,.78);color:#f2b8cf}
+  html[data-mode="ktv"] .rec-now{color:#e88bb0}
+  html[data-mode="ktv"] .rec-btn,html[data-mode="ktv"] .mini{
+    background:rgba(255,255,255,.06);border-color:rgba(255,255,255,.1);
+    box-shadow:inset 0 1px 0 rgba(255,255,255,.06),0 8px 18px rgba(0,0,0,.24);
+  }
+  html[data-mode="ktv"] .rec-play,html[data-mode="ktv"] .mini-play{
+    background:linear-gradient(95deg,#e07856,#d6457c);border-color:rgba(255,255,255,.14);
+    box-shadow:0 10px 22px rgba(214,69,124,.3);
+  }
+  html[data-mode="ktv"] .mini-insert{background:linear-gradient(180deg,#eaa845,#de8434);border-color:rgba(255,255,255,.14)}
+  html[data-mode="ktv"] .artist-head{color:#8fd0e4}
+  html[data-mode="ktv"] .song{border-bottom-color:rgba(255,255,255,.07)}
+  html[data-mode="ktv"] .song.is-current{background:rgba(214,69,124,.13);border-color:rgba(214,69,124,.45);box-shadow:none}
+  html[data-mode="ktv"] .song.is-selected{outline-color:rgba(143,208,228,.8)}
+  html[data-mode="ktv"] .thumb-wrap{border-color:rgba(255,255,255,.12);box-shadow:0 8px 18px rgba(0,0,0,.3)}
+  html[data-mode="ktv"] .tag{background:#c94a78;box-shadow:none}
+  html[data-mode="ktv"] .tag.sel{background:#2f7d94;color:#fff;box-shadow:none}
+  html[data-mode="ktv"] .subtabs{background:rgba(255,255,255,.05)}
+  html[data-mode="ktv"] .subtab[aria-selected="true"]{background:linear-gradient(95deg,#d95f83,#b83a63);box-shadow:0 8px 18px rgba(184,58,99,.3)}
+  html[data-mode="ktv"] .field input{background:rgba(255,255,255,.05);border-color:rgba(255,255,255,.12)}
+  html[data-mode="ktv"] .field input:focus{border-color:rgba(232,139,176,.7);box-shadow:0 0 0 3px rgba(214,69,124,.2)}
+  html[data-mode="ktv"] .field .go{background:linear-gradient(180deg,#2e9e7e,#1d7a63);border-color:rgba(255,255,255,.14);
+    box-shadow:0 10px 22px rgba(29,122,99,.3)}
+  html[data-mode="ktv"] .toast{box-shadow:0 16px 36px rgba(0,0,0,.45)}
+
+  /* --- 明亮專業: warm neutral, gradient only where it earns it --- */
+  html[data-mode="bright"] body{
+    background:
+      radial-gradient(560px 300px at 95% -70px,rgba(240,135,90,.16),rgba(240,135,90,0) 70%),
+      radial-gradient(520px 320px at -12% 230px,rgba(214,69,124,.09),rgba(214,69,124,0) 70%),
+      linear-gradient(180deg,#fdfaf7 0%,#fbf6f4 55%,#f8f5fb 100%);
+  }
+  html[data-mode="bright"] .card,html[data-mode="elder"] .card{
+    border-color:#efe2e8;
+    box-shadow:0 1px 2px rgba(90,55,80,.05),0 14px 34px rgba(90,55,80,.08);
+  }
+  html[data-mode="bright"] .brand-mark{box-shadow:0 10px 24px rgba(214,69,124,.26)}
+  html[data-mode="bright"] .queue-pill{background:linear-gradient(95deg,#e87a52,#d6457c);box-shadow:0 8px 20px rgba(214,69,124,.26)}
+  html[data-mode="bright"] .mode-bar{border-color:#efe2e8;box-shadow:0 1px 2px rgba(90,55,80,.05),0 10px 24px rgba(90,55,80,.07)}
+  html[data-mode="bright"] .mode-btn[aria-pressed="true"]{
+    background:linear-gradient(95deg,#e87a52,#d6457c 58%,#7d5ab8);
+    box-shadow:0 8px 20px rgba(214,69,124,.28);
+  }
+  html[data-mode="bright"] .player-card{border-color:#f3d7e2;box-shadow:0 1px 2px rgba(90,55,80,.05),0 18px 40px rgba(214,69,124,.12)}
+  html[data-mode="bright"] .meta-pill{background:linear-gradient(95deg,#e87a52,#d6457c);box-shadow:0 6px 16px rgba(214,69,124,.24)}
+  html[data-mode="bright"] .key{border-color:#efe2e8;box-shadow:0 1px 2px rgba(90,55,80,.05),0 8px 20px rgba(90,55,80,.07)}
+  html[data-mode="bright"] .key-cut{background:linear-gradient(180deg,#df5a52,#c73e38);box-shadow:0 10px 22px rgba(199,62,56,.26)}
+  html[data-mode="bright"] .key-insert{background:linear-gradient(180deg,#eaa845,#de8434);box-shadow:0 10px 22px rgba(222,132,52,.24)}
+  html[data-mode="bright"] .key-yt{background:linear-gradient(180deg,#d64540,#b92f2a);box-shadow:0 10px 22px rgba(185,47,42,.24)}
+  html[data-mode="bright"] .tile{box-shadow:inset 0 1px 0 rgba(255,255,255,.22),0 12px 26px rgba(90,55,80,.16)}
+  html[data-mode="bright"] .t-hot{background:linear-gradient(150deg,#ec8a5c,#dd4a7d)}
+  html[data-mode="bright"] .t-artist{background:linear-gradient(150deg,#5b93d6,#4068bd)}
+  html[data-mode="bright"] .t-title{background:linear-gradient(150deg,#9a7fd0,#7350bd)}
+  html[data-mode="bright"] .t-queue{background:linear-gradient(150deg,#eda94e,#dd8434)}
+  html[data-mode="bright"] .t-fav{background:linear-gradient(150deg,#e56b8f,#cf3f6c)}
+  html[data-mode="bright"] .t-search{background:linear-gradient(150deg,#35ad88,#1e8a6b)}
+  html[data-mode="bright"] .shuffle-btn{background:linear-gradient(95deg,#e87a52,#d6457c);box-shadow:0 10px 22px rgba(214,69,124,.28)}
+  html[data-mode="bright"] .rec-card{border-color:#efe2e8;box-shadow:0 1px 2px rgba(90,55,80,.05),0 12px 28px rgba(90,55,80,.09)}
+  html[data-mode="bright"] .rec-card.is-current{border-color:#eda9c3;box-shadow:0 0 0 1px rgba(214,69,124,.3),0 14px 30px rgba(214,69,124,.14)}
+  html[data-mode="bright"] .rec-badge{background:rgba(43,33,53,.78);color:#ffd9e7}
+  html[data-mode="bright"] .rec-btn,html[data-mode="bright"] .mini{border-color:#efe2e8;
+    box-shadow:0 1px 2px rgba(90,55,80,.05),0 7px 16px rgba(90,55,80,.07)}
+  html[data-mode="bright"] .rec-play,html[data-mode="bright"] .mini-play{
+    background:linear-gradient(95deg,#e87a52,#d6457c 60%,#7d5ab8);
+    box-shadow:0 9px 20px rgba(214,69,124,.27);
+  }
+  html[data-mode="bright"] .mini-insert{background:linear-gradient(180deg,#eaa845,#de8434)}
+  html[data-mode="bright"] .thumb-wrap{border-color:#efe2e8;box-shadow:0 8px 18px rgba(90,55,80,.12)}
+  html[data-mode="bright"] .song.is-current{background:linear-gradient(95deg,rgba(240,135,90,.1),rgba(214,69,124,.09));border-color:#eda9c3}
+  html[data-mode="bright"] .field .go{background:linear-gradient(180deg,#35ad88,#1e8a6b);box-shadow:0 10px 22px rgba(30,138,107,.26)}
+
+  /* --- 大字老人: same refinement, contrast and size untouched --- */
+  html[data-mode="elder"] .card{border-color:#dccbd6}
+  html[data-mode="elder"] .brand-name{font-size:26px}
+  html[data-mode="elder"] .sec-head h2,html[data-mode="elder"] .rec-head h2{font-size:25px;font-weight:800}
+  html[data-mode="elder"] .now-title{font-size:33px}
+  html[data-mode="elder"] .rec-title{font-size:23px}
+  html[data-mode="elder"] .rec-badge{background:rgba(17,17,17,.85);color:#ffd9e7}
+  html[data-mode="elder"] .rec-card{border-color:#dccbd6;box-shadow:0 10px 24px rgba(60,40,60,.1)}
+  html[data-mode="elder"] .tile{box-shadow:inset 0 1px 0 rgba(255,255,255,.2),0 12px 26px rgba(60,40,60,.18)}
+  html[data-mode="elder"] .t-hot{background:linear-gradient(150deg,#d96a4a,#c23a6e)}
+  html[data-mode="elder"] .t-artist{background:linear-gradient(150deg,#4070bd,#2f559e)}
+  html[data-mode="elder"] .t-title{background:linear-gradient(150deg,#7d5cc0,#5d409e)}
+  html[data-mode="elder"] .t-queue{background:linear-gradient(150deg,#c97a26,#a85e14)}
+  html[data-mode="elder"] .t-fav{background:linear-gradient(150deg,#cf4a72,#ad2c55)}
+  html[data-mode="elder"] .t-search{background:linear-gradient(150deg,#1e8a6b,#146650)}
+  html[data-mode="elder"] .key{border-color:#dccbd6}
+  html[data-mode="elder"] .thumb-wrap{width:96px}
+  @media (max-width:380px){
+    .thumb-wrap{width:82px}
+    html[data-mode="elder"] .thumb-wrap{width:82px}
+    .now-title{font-size:25px}
+    html[data-mode="elder"] .now-title{font-size:31px}
   }
 </style>
 </head>
@@ -349,13 +930,29 @@
     </div>
     <div class="brand-text">
       <div class="brand-name">手機點歌台</div>
-      <div class="brand-sub">KTV 點唱機</div>
+      <div class="brand-sub" id="brandSub">KTV 點唱機</div>
     </div>
     <span class="queue-pill" id="queuePill">已點 0 首</span>
   </header>
 
+  <!-- Layout mode selector -->
+  <div class="mode-bar" role="group" aria-label="版面模式">
+    <button type="button" class="mode-btn" data-mode-btn="ktv" aria-pressed="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="2.5" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v3.5"/></svg>
+      點唱機
+    </button>
+    <button type="button" class="mode-btn" data-mode-btn="bright" aria-pressed="false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5 5l1.8 1.8M17.2 17.2L19 19M19 5l-1.8 1.8M6.8 17.2L5 19"/></svg>
+      明亮專業
+    </button>
+    <button type="button" class="mode-btn" data-mode-btn="elder" aria-pressed="false">
+      <span class="big-a" aria-hidden="true">大</span>
+      大字老人
+    </button>
+  </div>
+
   <!-- Player -->
-  <section class="card player-card" aria-label="播放器">
+  <section class="card player-card" id="playerCard" aria-label="播放器">
     <div class="player-box">
       <iframe id="player" title="YouTube 伴唱播放器"
         src="https://www.youtube.com/embed/nmcLr4jIDIc?playsinline=1&amp;rel=0"
@@ -368,7 +965,6 @@
       <div class="now-meta">
         <span class="meta-pill" id="nowArtist">告五人</span>
         <span class="meta-pill soft" id="nowSource">伴唱版</span>
-        <span class="meta-pill soft" id="nowCode">編號 1001</span>
       </div>
     </div>
     <p class="status" id="statusText">
@@ -408,9 +1004,22 @@
     </div>
   </section>
 
+  <!-- 新歌推薦: homepage random picks (no fixed candidate list) -->
+  <section class="card" id="recommendCard" aria-label="新歌推薦">
+    <div class="rec-head">
+      <h2>新歌推薦</h2>
+      <button type="button" class="shuffle-btn" id="shuffleBtn">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 6h4l8 12h4"/><path d="M20 6h-4l-2.5 3.8M4 18h4l2.5-3.8"/><path d="M17 3l3 3-3 3M17 15l3 3-3 3"/></svg>
+        換一批
+      </button>
+    </div>
+    <p class="sub">隨機抽 4 首新歌，點歌馬上唱、排隊接著唱。</p>
+    <div class="rec-grid" id="recGrid"></div>
+  </section>
+
   <!-- Category tiles -->
   <nav class="tiles" aria-label="點歌分類">
-    <button type="button" class="tile t-hot" data-view="hot" aria-selected="true">
+    <button type="button" class="tile t-hot" data-view="hot" aria-selected="false">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3c1 3-2 4.5-2 7a4 4 0 0 0 8 0c0-1.5-.5-2.5-1.5-4C15 8 14 9 13.5 10 13 7.5 12.5 5 12 3z"/><path d="M6.5 13.5A6 6 0 1 0 18 15"/></svg>
       新歌排行
     </button>
@@ -438,34 +1047,12 @@
     </button>
   </nav>
 
-  <!-- Number keypad -->
-  <section class="card" aria-label="編號點歌">
-    <div class="pad-head">
-      <span class="pad-title">編號點歌</span>
-      <div class="pad-display empty" id="padDisplay">輸入編號 1001–1008</div>
+  <!-- Content area (opened from a category tile; homepage shows 新歌推薦) -->
+  <section class="card" id="contentCard" aria-label="歌曲內容" style="display:none">
+    <div class="sec-head">
+      <h2 id="viewTitle" style="flex:1;min-width:0">新歌排行</h2>
+      <button type="button" class="home-btn" id="homeBtn">回首頁</button>
     </div>
-    <div class="pad" id="padKeys">
-      <button type="button" class="pad-key" data-digit="1">1</button>
-      <button type="button" class="pad-key" data-digit="2">2</button>
-      <button type="button" class="pad-key" data-digit="3">3</button>
-      <button type="button" class="pad-key" data-digit="4">4</button>
-      <button type="button" class="pad-key" data-digit="5">5</button>
-      <button type="button" class="pad-key" data-digit="6">6</button>
-      <button type="button" class="pad-key" data-digit="7">7</button>
-      <button type="button" class="pad-key" data-digit="8">8</button>
-      <button type="button" class="pad-key" data-digit="9">9</button>
-      <button type="button" class="pad-key" data-digit="0">0</button>
-    </div>
-    <div class="pad-actions">
-      <button type="button" class="pad-act pad-clear" id="padClear">清除</button>
-      <button type="button" class="pad-act pad-play" id="padPlay">點歌</button>
-      <button type="button" class="pad-act pad-queue" id="padQueue">排隊</button>
-    </div>
-  </section>
-
-  <!-- Content area -->
-  <section class="card" aria-label="歌曲內容">
-    <div class="sec-head"><h2 id="viewTitle">新歌排行</h2></div>
     <p class="sub" id="viewSub">點歌馬上唱 · 排隊優先 · 點一列選歌再按插播</p>
 
     <div class="subtabs" id="favSubtabs">
@@ -497,8 +1084,11 @@
     </div>
   </section>
 
+  <!-- Elder mode: secondary features stay collapsed behind this -->
+  <button type="button" class="elder-more-btn" id="elderMoreBtn" aria-expanded="false">更多功能（歌單 · 收藏 · 錄音）</button>
+
   <!-- Recording -->
-  <section class="card" aria-label="錄音">
+  <section class="card" id="recordCard" aria-label="錄音">
     <div class="sec-head"><h2>錄音</h2></div>
     <p class="rec-status" id="recStatus"><span class="rec-dot"></span><span id="recStatusText">唱完按停止，可試聽下載。</span></p>
     <div class="rec-row">
@@ -510,7 +1100,7 @@
   </section>
 
   <!-- More -->
-  <details class="card" aria-label="更多功能">
+  <details class="card" id="moreCard" aria-label="更多功能">
     <summary>
       <span class="sum-title">更多功能</span>
       <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>
@@ -537,14 +1127,14 @@
   "use strict";
 
   var HOT = [
-    {id:"nmcLr4jIDIc", title:"披星戴月的想你", artist:"告五人", code:"1001"},
-    {id:"VwoMvCMc8Rg", title:"刻在我心底的名字", artist:"盧廣仲", code:"1002"},
-    {id:"75oWqWxQiWI", title:"以後別做朋友", artist:"周興哲", code:"1003"},
-    {id:"XCKGxvfW0HM", title:"光年之外", artist:"鄧紫棋", code:"1004"},
-    {id:"GI7wzhpwwLM", title:"修煉愛情", artist:"林俊傑", code:"1005"},
-    {id:"dci2VkiMFGM", title:"麻雀", artist:"李榮浩", code:"1006"},
-    {id:"Z8r8Hca5XV4", title:"演員", artist:"薛之謙", code:"1007"},
-    {id:"DxpcZ_UwwPo", title:"突然好想你", artist:"五月天", code:"1008"}
+    {id:"nmcLr4jIDIc", title:"披星戴月的想你", artist:"告五人"},
+    {id:"VwoMvCMc8Rg", title:"刻在我心底的名字", artist:"盧廣仲"},
+    {id:"75oWqWxQiWI", title:"以後別做朋友", artist:"周興哲"},
+    {id:"XCKGxvfW0HM", title:"光年之外", artist:"鄧紫棋"},
+    {id:"GI7wzhpwwLM", title:"修煉愛情", artist:"林俊傑"},
+    {id:"dci2VkiMFGM", title:"麻雀", artist:"李榮浩"},
+    {id:"Z8r8Hca5XV4", title:"演員", artist:"薛之謙"},
+    {id:"DxpcZ_UwwPo", title:"突然好想你", artist:"五月天"}
   ];
 
   /* ---------- storage (never let it break the page) ---------- */
@@ -575,17 +1165,17 @@
   var current = HOT[0];
   var selected = HOT[1];   // song the 插播 key will insert
   var hotIndex = 0;        // where we are in the hot-8 cycle
-  var view = "hot";        // hot | artist | title | queue | fav | search
+  var view = "home";       // home | hot | artist | title | queue | fav | search
   var favSub = "fav";      // fav | recent
-  var padCode = "";
 
   /* ---------- elements ---------- */
   function $(id){ return document.getElementById(id); }
   var player = $("player"), nowTitle = $("nowTitle"), nowArtist = $("nowArtist"),
-      nowSource = $("nowSource"), nowCode = $("nowCode"), statusMsg = $("statusMsg"),
+      nowSource = $("nowSource"), statusMsg = $("statusMsg"),
       nextUp = $("nextUp"), selectedLine = $("selectedLine"),
       ytNowLink = $("ytNowLink"), favNowBtn = $("favNowBtn"),
       songList = $("songList"), clearBtn = $("clearBtn"), toast = $("toast"),
+      recGrid = $("recGrid"), contentCard = $("contentCard"),
       viewTitle = $("viewTitle"), viewSub = $("viewSub");
 
   var toastTimer = null;
@@ -615,10 +1205,6 @@
   function hotPos(id){
     for(var i=0;i<HOT.length;i++) if(HOT[i].id === id) return i;
     return -1;
-  }
-  function codeOf(id){
-    var p = hotPos(id);
-    return p >= 0 ? HOT[p].code : "";
   }
   function plain(song){ return {id:song.id, title:song.title, artist:song.artist}; }
 
@@ -702,13 +1288,12 @@
     var isCur = song.id === current.id;
     var isSel = selected && song.id === selected.id && !isCur;
     var fav = isFav(song.id);
-    var code = codeOf(song.id);
+    var inHot = hotPos(song.id) >= 0;
     var data = ' data-id="' + esc(song.id) + '" data-title="' + esc(song.title) +
                '" data-artist="' + esc(song.artist) + '" data-index="' + index + '"';
 
     var html = '<div class="song' + (isCur ? " is-current" : "") + (isSel ? " is-selected" : "") + '"' + data + '>';
     html += '<div class="song-main">';
-    html += '<div class="code' + (code ? "" : " none") + '">' + (code || "—") + "</div>";
     html += '<div class="thumb-wrap"><img src="' + thumbUrl(song.id) + '" alt="" loading="lazy">';
     if(listKind === "hot") html += '<span class="rank">' + (index + 1) + "</span>";
     else if(listKind === "queue") html += '<span class="rank">第 ' + (index + 1) + " 首</span>";
@@ -718,7 +1303,7 @@
     else if(isSel) html += '<span class="tag sel">已選</span>';
     html += "</div>";
     html += '<div class="song-artist">' + esc(song.artist || "YouTube 影片");
-    if(code) html += ' <span class="karaoke-note">· 伴唱版</span>';
+    if(inHot) html += ' <span class="karaoke-note">· 伴唱版</span>';
     html += "</div></div></div>";
 
     html += '<div class="song-actions">';
@@ -738,7 +1323,90 @@
     return html;
   }
 
+  /* ---------- 新歌推薦: random 4 on open, 換一批 reshuffles ---------- */
+  function drawRecommend(prev){
+    var picks = null, tries = 0;
+    while(tries < 12){
+      tries++;
+      var pool = HOT.slice();
+      for(var i = pool.length - 1; i > 0; i--){
+        var j = Math.floor(Math.random() * (i + 1));
+        var tmp = pool[i]; pool[i] = pool[j]; pool[j] = tmp;
+      }
+      picks = pool.slice(0, 4);
+      if(!prev) break;
+      var same = picks.length === prev.length;
+      if(same){
+        for(var k = 0; k < picks.length; k++){
+          if(picks[k].id !== prev[k].id){ same = false; break; }
+        }
+      }
+      if(!same) break;
+    }
+    return picks;
+  }
+  var recommendSongs = drawRecommend(null);
+
+  function renderRecommend(){
+    var html = "";
+    for(var i = 0; i < recommendSongs.length; i++){
+      var song = recommendSongs[i];
+      var isCur = song.id === current.id;
+      var isSel = selected && song.id === selected.id && !isCur;
+      var data = ' data-id="' + esc(song.id) + '" data-title="' + esc(song.title) +
+                 '" data-artist="' + esc(song.artist) + '"';
+      html += '<article class="rec-card' + (isCur ? " is-current" : "") +
+              (isSel ? " is-selected" : "") + '"' + data + '>';
+      html += '<div class="rec-thumb"><img src="' + thumbUrl(song.id) + '" alt="" loading="lazy">' +
+              '<span class="rec-badge">新歌</span></div>';
+      html += '<div class="rec-body"><div class="rec-title">' + esc(song.title) + "</div>";
+      html += '<div class="rec-artist">' + esc(song.artist) +
+              (isCur ? ' <span class="rec-now">· 正在唱</span>' :
+               isSel ? ' <span class="rec-now">· 已選</span>' : "") + "</div>";
+      html += '<div class="rec-actions">' +
+              '<button type="button" class="rec-btn rec-play" data-rec-act="play"' + data +
+              ' aria-label="點歌 ' + esc(fullName(song)) + '">' + PLAY_ICON + "點歌</button>" +
+              '<button type="button" class="rec-btn" data-rec-act="queue"' + data +
+              ' aria-label="排隊 ' + esc(fullName(song)) + '">排隊</button>' +
+              "</div></div></article>";
+    }
+    recGrid.innerHTML = html;
+  }
+
+  recGrid.addEventListener("click", function(ev){
+    var node = ev.target, btn = null, card = null;
+    while(node && node !== recGrid){
+      if(!btn && node.getAttribute && node.getAttribute("data-rec-act")) btn = node;
+      if(node.className && (" " + node.className + " ").indexOf(" rec-card ") !== -1){ card = node; break; }
+      node = node.parentNode;
+    }
+    if(!card) return;
+    var song = {
+      id: card.getAttribute("data-id"),
+      title: card.getAttribute("data-title") || "YouTube 影片",
+      artist: card.getAttribute("data-artist") || ""
+    };
+    if(!btn){
+      selected = song;
+      renderAll();
+      return;
+    }
+    if(btn.getAttribute("data-rec-act") === "play"){
+      playSong(song);
+      window.scrollTo({top:0, behavior:"smooth"});
+    }else{
+      addToQueue(song);
+    }
+  });
+
+  $("shuffleBtn").addEventListener("click", function(){
+    recommendSongs = drawRecommend(recommendSongs);
+    renderRecommend();
+    showToast("已換一批新歌推薦");
+  });
+
   var VIEW_META = {
+    home:   {title:"新歌推薦", sub:"隨機抽 4 首新歌，點歌馬上唱、排隊接著唱。"},
     hot:    {title:"新歌排行", sub:"點歌馬上唱 · 排隊優先 · 點一列選歌再按插播"},
     artist: {title:"歌手點歌", sub:"依歌手分組，點歌馬上唱"},
     title:  {title:"歌名點歌", sub:"打字篩選歌名或歌手"},
@@ -748,6 +1416,12 @@
   };
 
   function renderList(){
+    if(view === "home"){
+      /* homepage: 新歌推薦 is the main content, no candidate list */
+      contentCard.style.display = "none";
+      return;
+    }
+    contentCard.style.display = "";
     var meta = VIEW_META[view];
     viewTitle.textContent = meta.title;
     viewSub.textContent = meta.sub;
@@ -778,7 +1452,7 @@
       if(hits.length === 0) html = '<div class="empty">找不到，換個關鍵字或用「找歌」。</div>';
       else for(i=0;i<hits.length;i++) html += songRow(hits[i], hotPos(hits[i].id), "title");
     }else if(view === "queue"){
-      if(queue.length === 0) html = '<div class="empty">還沒點歌，到新歌排行按「排隊」。</div>';
+      if(queue.length === 0) html = '<div class="empty">還沒點歌，到新歌推薦按「排隊」。</div>';
       else for(i=0;i<queue.length;i++) html += songRow(queue[i], i, "queue");
     }else if(view === "fav"){
       var list = favSub === "fav" ? favs : recent;
@@ -813,10 +1487,7 @@
     }else{
       nowArtist.style.display = "none";
     }
-    var code = codeOf(current.id);
-    nowSource.textContent = code ? "伴唱版" : "YouTube 影片";
-    nowCode.textContent = code ? "編號 " + code : "";
-    nowCode.style.display = code ? "" : "none";
+    nowSource.textContent = hotPos(current.id) >= 0 ? "伴唱版" : "YouTube 影片";
 
     var fav = isFav(current.id);
     favNowBtn.innerHTML = heartIcon(fav) + (fav ? "已收藏" : "收藏");
@@ -830,7 +1501,8 @@
     }
     selectedLine.innerHTML = selected
       ? "已選：<strong>" + esc(fullName(selected)) + "</strong>，按「插播」跳到最前面"
-      : "點歌單任一列選歌，再按「插播」";
+      : "點推薦或歌單任一首選歌，再按「插播」";
+    renderRecommend();
     renderList();
   }
 
@@ -899,6 +1571,7 @@
         tiles[i].setAttribute("aria-selected", tiles[i] === this ? "true" : "false");
       }
       renderList();
+      contentCard.scrollIntoView({behavior:"smooth", block:"start"});
     });
   }
   var subtabs = document.querySelectorAll(".subtab");
@@ -912,6 +1585,13 @@
     });
   }
   $("titleFilter").addEventListener("input", renderList);
+
+  $("homeBtn").addEventListener("click", function(){
+    view = "home";
+    for(var i=0;i<tiles.length;i++) tiles[i].setAttribute("aria-selected", "false");
+    renderList();
+    $("recommendCard").scrollIntoView({behavior:"smooth", block:"start"});
+  });
 
   clearBtn.addEventListener("click", function(){
     if(view === "queue"){
@@ -928,7 +1608,7 @@
   favNowBtn.addEventListener("click", function(){ toggleFav(current); });
   $("insertBtn").addEventListener("click", function(){
     if(!selected){
-      showToast("先點歌單任一列選歌，再按插播");
+      showToast("先點推薦或歌單任一首選歌，再按插播");
       return;
     }
     if(selected.id === current.id){
@@ -942,48 +1622,6 @@
   });
   $("vocalBtn").addEventListener("click", function(){
     showToast("原唱／伴唱由影片決定，這裡切換不了");
-  });
-
-  /* ---------- number keypad ---------- */
-  var padDisplay = $("padDisplay");
-  function renderPad(){
-    if(padCode){
-      padDisplay.textContent = padCode;
-      padDisplay.className = "pad-display";
-    }else{
-      padDisplay.textContent = "輸入編號 1001–1008";
-      padDisplay.className = "pad-display empty";
-    }
-  }
-  $("padKeys").addEventListener("click", function(ev){
-    var d = ev.target.getAttribute && ev.target.getAttribute("data-digit");
-    if(d === null || d === undefined) return;
-    if(padCode.length >= 6) return;
-    padCode += d;
-    renderPad();
-  });
-  $("padClear").addEventListener("click", function(){
-    padCode = "";
-    renderPad();
-  });
-  function songByCode(){
-    for(var i=0;i<HOT.length;i++) if(HOT[i].code === padCode) return HOT[i];
-    return null;
-  }
-  $("padPlay").addEventListener("click", function(){
-    if(!padCode){ showToast("先輸入編號，例如 1001"); return; }
-    var song = songByCode();
-    if(!song){ showToast("編號 " + padCode + " 不存在，編號是 1001–1008"); return; }
-    padCode = ""; renderPad();
-    playSong(song);
-    window.scrollTo({top:0, behavior:"smooth"});
-  });
-  $("padQueue").addEventListener("click", function(){
-    if(!padCode){ showToast("先輸入編號，例如 1001"); return; }
-    var song = songByCode();
-    if(!song){ showToast("編號 " + padCode + " 不存在，編號是 1001–1008"); return; }
-    padCode = ""; renderPad();
-    addToQueue(song);
   });
 
   /* ---------- search: a real link whose href follows the input ---------- */
@@ -1103,8 +1741,48 @@
     }
   });
 
+  /* ---------- layout modes ----------
+     Only html[data-mode] flips: same DOM, same data, and the
+     player iframe is never moved or rebuilt, so playback and
+     queue/favourites survive a switch untouched. */
+  var MODE_META = {
+    ktv:    {sub:"KTV 點唱機", theme:"#14102e", scheme:"dark",  label:"點唱機模式"},
+    bright: {sub:"熱門新歌伴唱", theme:"#fff7f2", scheme:"light", label:"明亮專業模式"},
+    elder:  {sub:"大字點歌，簡單好按", theme:"#ffffff", scheme:"light", label:"大字老人模式"}
+  };
+  var modeBtns = document.querySelectorAll("[data-mode-btn]");
+  function applyMode(mode, announce){
+    if(!MODE_META[mode]) mode = "ktv";
+    document.documentElement.setAttribute("data-mode", mode);
+    for(var i=0;i<modeBtns.length;i++){
+      modeBtns[i].setAttribute("aria-pressed",
+        modeBtns[i].getAttribute("data-mode-btn") === mode ? "true" : "false");
+    }
+    $("brandSub").textContent = MODE_META[mode].sub;
+    var theme = $("metaTheme"), scheme = $("metaScheme");
+    if(theme) theme.setAttribute("content", MODE_META[mode].theme);
+    if(scheme) scheme.setAttribute("content", MODE_META[mode].scheme);
+    try{ window.localStorage.setItem("ktv-mode", mode); }catch(e){}
+    if(announce) showToast("已切換：" + MODE_META[mode].label);
+  }
+  for(var m=0;m<modeBtns.length;m++){
+    modeBtns[m].addEventListener("click", function(){
+      applyMode(this.getAttribute("data-mode-btn"), true);
+    });
+  }
+
+  /* elder mode: secondary features collapsed until expanded */
+  var elderMoreBtn = $("elderMoreBtn");
+  elderMoreBtn.addEventListener("click", function(){
+    var open = document.documentElement.classList.toggle("elder-more-open");
+    elderMoreBtn.setAttribute("aria-expanded", open ? "true" : "false");
+    elderMoreBtn.textContent = open
+      ? "收起更多功能"
+      : "更多功能（歌單 · 收藏 · 錄音）";
+  });
+
   /* ---------- first paint ---------- */
-  renderPad();
+  applyMode(document.documentElement.getAttribute("data-mode") || "ktv", false);
   renderAll();
 })();
 </script>
