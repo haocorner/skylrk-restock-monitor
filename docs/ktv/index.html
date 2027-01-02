@@ -92,7 +92,7 @@
   }
   .wrap{max-width:680px;margin:0 auto;padding:18px 12px 44px;display:flex;flex-direction:column}
   .brand{order:1}.mode-bar{order:2}#playerCard{order:3}#roomCard{order:4}#searchCard{order:5}
-  .tiles{order:6}#contentCard{order:7}#recordCard{order:8}.legal{order:9}
+  .tiles{order:6}#contentCard{order:7}#recordCard{order:8}#backupCard{order:9}.legal{order:10}
 
   /* ================= brand + mode ================= */
   .brand{display:flex;align-items:center;gap:12px;padding:2px 2px 16px}
@@ -531,6 +531,49 @@
     .player-empty .empty-title{font-size:20px}
   }
 
+
+  /* ================= 智慧升級:分類標示/預覽/排序/批次/推薦/備份 ================= */
+  .tag.ver-guide{background:#7a4fb5}.tag.ver-karaoke{background:#1d7a63}
+  .tag.ver-orig{background:#b92f2a}.tag.ver-plain{background:#5b5470}
+  .tag.qual{background:#8a6d1d}.tag.cat{background:#2f7d94}
+  html[data-mode="bright"] .tag.cat,html[data-mode="elder"] .tag.cat{background:#14707f}
+  .thumb-wrap{cursor:pointer}
+  .thumb-wrap .prev-hint{position:absolute;left:5px;top:5px;z-index:1;font-size:11px;font-weight:800;color:#fff;background:rgba(20,16,32,.6);border-radius:999px;padding:4px 8px;line-height:1}
+  .preview-box{margin:11px 0 2px;border-radius:14px;overflow:hidden;background:#000;aspect-ratio:16/9;border:1px solid var(--card-line)}
+  .preview-box iframe{width:100%;height:100%;border:0;display:block}
+  .preview-note{margin:8px 2px 0;font-size:13px;color:var(--ink-3);line-height:1.55}
+  .drag-handle{cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none}
+  .song.dragging{opacity:.75;outline:2px dashed var(--sel-line);outline-offset:-2px;position:relative;z-index:2;background:var(--current-bg)}
+  .song.is-batch-sel{outline:2px solid #c73e38;outline-offset:-2px}
+  .batch-bar{display:none;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+  .batch-bar.show{display:flex}
+  .batch-bar .mini{flex:1 1 auto}
+  .batch-bar .mini[hidden]{display:none !important}
+  .mini-danger{background:linear-gradient(180deg,#df5a52,#c73e38);border-color:rgba(255,255,255,.14);color:#fff}
+  .cat-chips{display:none;flex-wrap:wrap;gap:8px;margin:0 0 12px}
+  .cat-chips.show{display:flex}
+  .chip{min-height:44px;border-radius:999px;border:1px solid var(--soft-line);background:var(--soft);color:var(--ink-2);font-size:15px;font-weight:800;padding:8px 16px}
+  .chip[aria-pressed="true"]{background:linear-gradient(95deg,#e07856,#d6457c);color:#fff;border-color:transparent}
+  .cat-editor{display:flex;flex-wrap:wrap;gap:8px;margin:11px 0 2px;align-items:center}
+  .cat-editor input{flex:1 1 130px;min-width:0;min-height:48px;border-radius:12px;border:1.5px solid var(--input-line);background:var(--input-bg);color:var(--ink);padding:8px 13px;font-size:15.5px}
+  .recommend{margin:0 0 16px;padding:14px;border-radius:16px;border:1px solid var(--card-line);background:var(--soft)}
+  .recommend h3{margin:0 0 4px;font-size:16.5px;font-weight:850}
+  .recommend .rec-note{margin:0 0 8px;font-size:13px;color:var(--ink-3)}
+  .player-error{display:none;margin:13px 0 0;padding:13px 14px;border-radius:14px;background:var(--error-bg);border:1px solid var(--error-line);color:var(--error-ink);font-size:15px;line-height:1.6;font-weight:700}
+  .player-error.show{display:block}
+  .player-error .pe-actions{display:flex;flex-wrap:wrap;gap:8px;margin-top:11px}
+  .player-error .pe-actions .mini{flex:1 1 auto}
+  .backup-note{margin:11px 4px 0;font-size:13.5px;line-height:1.65;color:var(--ink-3)}
+  html[data-mode="elder"] .chip{min-height:56px;font-size:18px;border-width:2px}
+  html[data-mode="elder"] .cat-editor input{min-height:60px;font-size:18px;border-width:2px}
+  html[data-mode="elder"] .player-error{font-size:18px;border-width:2px}
+  html[data-mode="elder"] .recommend h3{font-size:20px}
+  html[data-mode="elder"] .backup-note{font-size:16px}
+  html[data-stage="1"] #backupCard{display:none !important}
+  html[data-stage="1"] .player-error,html[data-stage="1"] .recommend{display:none !important}
+  html[data-stage="1"] .now-title{font-size:clamp(34px,5.6vw,68px)}
+  html[data-stage="1"] .next-up{font-size:clamp(19px,2.6vw,30px);padding-bottom:24px;line-height:1.5}
+
   /* ================= 大字老人 ================= */
   html[data-mode="elder"] .card{border-width:2px;padding:18px 14px}
   html[data-mode="elder"] .brand-name{font-size:26px}
@@ -686,6 +729,14 @@
       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="currentColor" opacity=".18"/><path d="M10 8.5v7l6-3.5z" fill="currentColor"/></svg>
       <span id="statusMsg"></span>
     </p>
+    <div class="player-error" id="playerError" role="alert">
+      <span id="playerErrorMsg"></span>
+      <div class="pe-actions">
+        <button type="button" class="mini mini-play" id="peNextBtn">跳下一首</button>
+        <button type="button" class="mini" id="peAltBtn">找替代版本</button>
+        <button type="button" class="mini" id="peCloseBtn">關閉提示</button>
+      </div>
+    </div>
     <p class="next-up" id="nextUp"></p>
     <p class="selected-line" id="selectedLine"></p>
     <div class="demo-row"><button type="button" class="demo-btn guide-now-btn" id="guideNowBtn">找導唱版</button><button type="button" class="demo-btn guide-now-btn" id="karaokeNowBtn">找伴唱（消人聲）</button><button type="button" class="demo-btn" id="demoBtn">清除示範</button></div>
@@ -812,6 +863,18 @@
 
   <section class="card" id="contentCard" aria-label="歌單內容">
     <div class="sec-head"><h2 id="viewTitle">已點歌曲</h2></div>
+    <div class="recommend" id="recommendBox" hidden>
+      <h3>常唱推薦</h3>
+      <p class="rec-note">依你在這台裝置唱過的次數排。</p>
+      <div id="recommendList"></div>
+    </div>
+    <div class="cat-chips" id="catChips" role="group" aria-label="收藏分類"></div>
+    <div class="batch-bar" id="batchBar">
+      <button type="button" class="mini" id="batchToggleBtn" aria-pressed="false">批次選取</button>
+      <button type="button" class="mini" id="batchAllBtn" hidden>全選</button>
+      <button type="button" class="mini mini-danger" id="batchDeleteBtn" hidden>刪除所選</button>
+      <button type="button" class="mini" id="batchCancelBtn" hidden>取消</button>
+    </div>
     <div id="songList"></div>
     <button type="button" class="clear-btn" id="clearBtn"></button>
   </section>
@@ -825,6 +888,16 @@
     </div>
     <audio id="recAudio" controls></audio>
     <a class="rec-btn plain" id="downloadRec" href="#" download="ktv-recording.webm">下載錄音</a>
+  </section>
+
+  <section class="card" id="backupCard" aria-label="歌單備份">
+    <div class="sec-head"><h2>歌單備份</h2></div>
+    <div class="room-grid">
+      <button type="button" class="link-btn primary" id="exportBtn">匯出備份</button>
+      <button type="button" class="link-btn" id="importBtn">匯入備份</button>
+    </div>
+    <input type="file" id="importFile" accept=".json,application/json" hidden aria-label="選擇備份檔">
+    <p class="backup-note">備份含已點、收藏（含分類）、最近唱過與每首設定，是一個 JSON 檔，只存在你的裝置；匯入會取代目前清單，升級或換手機不丟歌。</p>
   </section>
 
   <footer class="legal">
@@ -842,7 +915,8 @@
         <ul>
           <li>已點歌曲、我的收藏、最近唱過：影片編號、歌名與歌手／頻道名稱。</li>
           <li>你的設定：版面模式、導唱開關、自動下一首、螢幕常亮，以及是否已清除示範歌。</li>
-          <li>每首歌的設定記憶：版本偏好（伴唱／導唱）、升降調偏好、唱過次數與最後播放時間，依影片編號記錄。</li>
+          <li>每首歌的設定記憶：版本偏好（伴唱／導唱）、升降調偏好、唱過次數與最後播放時間，依影片編號記錄；常唱推薦就用唱過次數在本機排序。</li>
+          <li>收藏分類標籤也只存在這台裝置。匯出的備份檔（JSON）由你自己保管，裡面有歌單與每首設定，請勿傳給不認識的人；匯入只讀你選的檔案，不上傳。</li>
           <li>以上都只存在這台裝置瀏覽器的 localStorage，不會同步、也不會傳給本站。清除瀏覽器的網站資料，就會全部刪除。</li>
         </ul>
 
@@ -936,6 +1010,7 @@
         if(s && typeof s.id === "string" && /^[A-Za-z0-9_-]{6,20}$/.test(s.id)){
           var item = {id:s.id, title:String(s.title||"自選歌曲"), artist:String(s.artist||"")};
           if(s.demo === true) item.demo = true;
+          if(typeof s.cat === "string" && s.cat) item.cat = s.cat.slice(0, 24);
           out.push(item);
         }
       }
@@ -998,6 +1073,7 @@
   function plain(song){
     var out = {id:song.id, title:song.title, artist:song.artist};
     if(song.demo) out.demo = true;
+    if(song.cat) out.cat = song.cat;
     return out;
   }
 
@@ -1095,12 +1171,16 @@
      and manual 切歌 keeps working. The iframe element itself
      is never moved or rebuilt. ---------- */
   var ytPlayer = null, ytReady = false, ytBinding = false, lastEndedAt = 0;
+  var playerState = "idle", playLockUntil = 0, lastPlayId = "", lastPlayAt = 0;
 
   function onPlayerStateChange(ev){
     try{
       var ENDED = (window.YT && YT.PlayerState) ? YT.PlayerState.ENDED : 0;
       var PLAYING = (window.YT && YT.PlayerState) ? YT.PlayerState.PLAYING : 1;
-      if(ev.data === PLAYING){ requestWakeLock(); syncMute(); return; }
+      if(ev.data === PLAYING){ playerState = "playing"; hidePlayerError(); requestWakeLock(); syncMute(); return; }
+      if(ev.data === 2){ playerState = "paused"; return; }
+      if(ev.data === 3){ playerState = "loading"; return; }
+      if(ev.data === ENDED) playerState = "ended";
       if(ev.data !== ENDED || !autoNext) return;
       var now = Date.now();
       if(now - lastEndedAt < 2500) return;   /* ignore duplicate ENDED */
@@ -1126,10 +1206,9 @@
         events: {
           onReady: function(){ ytReady = true; ytBinding = false; },
           onStateChange: onPlayerStateChange,
-          onError: function(){
-            try{
-              statusMsg.textContent = "這支影片無法在此播放，請用紅色按鈕前往 YouTube";
-            }catch(e){}
+          onError: function(ev){
+            playerState = "error";
+            showPlayerError(ev && ev.data);
           }
         }
       });
@@ -1153,11 +1232,51 @@
     }catch(e){}
   })();
 
+  function hidePlayerError(){
+    var box = $("playerError");
+    if(box) box.classList.remove("show");
+  }
+  function showPlayerError(code){
+    var msgs = {
+      2: "影片參數有誤，無法播放。",
+      5: "播放器發生錯誤，無法播放這支影片。",
+      100: "這支影片已移除或設為私人，無法播放。",
+      101: "這支影片不允許嵌入播放（權利人設定）。",
+      150: "這支影片不允許嵌入播放（權利人設定）。"
+    };
+    var box = $("playerError"), msg = $("playerErrorMsg");
+    if(!box || !msg) return;
+    msg.textContent = (msgs[code] || "這支影片無法在此播放。") +
+      (queue.length > 0 ? "可跳下一首，或找替代版本代入。" : "可找替代版本代入，或用紅色按鈕去 YouTube。");
+    box.classList.add("show");
+    if(current && !current.demo){
+      var m = memEnsure(current.id); m.bad = code || 0; saveMemory();
+    }
+    statusMsg.textContent = "這支影片無法在此播放";
+  }
+  $("peNextBtn").addEventListener("click", function(){
+    hidePlayerError();
+    if(queue.length > 0) nextSong();
+    else showToast("已點沒有下一首，先找歌排隊");
+  });
+  $("peAltBtn").addEventListener("click", function(){
+    hidePlayerError();
+    if(current) searchCurrentVersion(guideOn, "alt-current");
+  });
+  $("peCloseBtn").addEventListener("click", hidePlayerError);
+
   /* ---------- playback: the iframe element is never moved or
      rebuilt; changing songs only changes its src, or goes
      through the API once it is bound. ---------- */
   function playSong(song, opts){
     opts = opts || {};
+    var nowMs = Date.now();
+    /* 切歌鎖: ignore duplicate loads of the same song in quick
+       succession so double taps cannot desync the player */
+    if(song.id === lastPlayId && nowMs - lastPlayAt < 700 && !opts.force) return;
+    lastPlayId = song.id; lastPlayAt = nowMs;
+    playerState = "loading";
+    hidePlayerError();
     current = plain(song);
     playToken++;
     var prefNote = "";
@@ -1165,6 +1284,8 @@
       var m = memEnsure(song.id);
       m.plays = (m.plays || 0) + 1;
       m.last = Date.now();
+      m.title = song.title; m.artist = song.artist || "";
+      delete m.bad;
       m.fav = isFav(song.id);
       saveMemory();
       currentPitch = m.pitch || 0;
@@ -1212,6 +1333,9 @@
   }
 
   function nextSong(){
+    var nowMs = Date.now();
+    if(nowMs < playLockUntil) return;
+    playLockUntil = nowMs + 600;
     if(queue.length > 0){
       var song = queue.shift();
       saveQueue();
@@ -1278,6 +1402,33 @@
     renderAll();
   }
 
+  /* ---------- 智慧找歌: version + quality from the title ---------- */
+  function classifyTitle(title){
+    var t = String(title || "");
+    if(/導唱|guide\s*vocal/i.test(t)) return {label:"導唱版", cls:"ver-guide"};
+    if(/伴唱|伴奏|消人聲|去人聲|karaoke|ktv|卡拉/i.test(t)) return {label:"伴唱版", cls:"ver-karaoke"};
+    if(/原唱|official|music\s*video|\bmv\b/i.test(t)) return {label:"原唱版", cls:"ver-orig"};
+    return {label:"一般影片", cls:"ver-plain"};
+  }
+  function qualityTag(title){
+    var t = String(title || "");
+    var m = t.match(/4k|2160p|1080p|720p|hd|高音質|高清|hi-?res/i);
+    if(!m) return "";
+    var q = m[0].toUpperCase().replace("HIRES","Hi-Res").replace("HI-RES","Hi-Res");
+    return q;
+  }
+  function verTags(song){
+    var v = classifyTitle(song.title);
+    var html = '<span class="tag ' + v.cls + '">' + v.label + "</span>";
+    var q = qualityTag(song.title);
+    if(q) html += '<span class="tag qual">' + esc(q) + "</span>";
+    return html;
+  }
+
+  /* ---------- 智慧歌單 state ---------- */
+  var batchMode = false, batchSel = {}, favCatFilter = "", editingCatId = null;
+  var CAT_PRESETS = ["情歌","台語","經典","英文","合唱","兒歌"];
+
   /* ---------- rendering ---------- */
   var HEART = '<svg viewBox="0 0 24 24" fill="{FILL}" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20.5C7 16.5 3.5 13.2 3.5 9.6 3.5 7 5.4 5 7.9 5c1.7 0 3.2.9 4.1 2.3C12.9 5.9 14.4 5 16.1 5c2.5 0 4.4 2 4.4 4.6 0 3.6-3.5 6.9-8.5 10.9z"/></svg>';
   function heartIcon(on){
@@ -1295,13 +1446,18 @@
                '" data-artist="' + esc(song.artist) + '" data-index="' + index + '"' +
                (song.demo ? ' data-demo="1"' : "");
 
-    var html = '<div class="song' + (isCur ? " is-current" : "") + (isSel ? " is-selected" : "") + '"' + data + '>';
+    var batchKey = listKind + ":" + index;
+    var inBatch = batchMode && batchSel[batchKey];
+    var html = '<div class="song' + (isCur ? " is-current" : "") + (isSel ? " is-selected" : "") +
+               (inBatch ? " is-batch-sel" : "") + '"' + data + '>';
     html += '<div class="song-main">';
     html += '<div class="thumb-wrap"><img src="' + thumbUrl(song.id) + '" alt="" loading="lazy">';
     if(listKind === "queue") html += '<span class="rank">第 ' + (index + 1) + " 首</span>";
     html += "</div>";
     html += '<div class="song-text"><div class="song-title"><span>' + esc(song.title) + "</span>";
     if(song.demo) html += '<span class="tag demo">示範</span>';
+    if(inBatch) html += '<span class="tag" style="background:#c73e38">待刪除</span>';
+    if(listKind === "fav" && song.cat) html += '<span class="tag cat">' + esc(song.cat) + "</span>";
     if(isCur) html += EQ + '<span class="tag">正在唱</span>';
     else if(isSel) html += '<span class="tag sel">已選</span>';
     html += "</div>";
@@ -1315,6 +1471,10 @@
             ' aria-label="點歌 ' + esc(fullName(song)) + '">' + PLAY_ICON + "點歌</button>";
     if(listKind === "queue"){
       html += '<button type="button" class="mini mini-insert" data-act="front"' + data + ">插播</button>";
+      html += '<button type="button" class="mini drag-handle" data-drag="1"' + data +
+              ' aria-label="拖曳排序 ' + esc(fullName(song)) + '">≡ 拖曳</button>';
+      html += '<button type="button" class="mini" data-act="up"' + data + ' aria-label="上移">↑</button>';
+      html += '<button type="button" class="mini" data-act="down"' + data + ' aria-label="下移">↓</button>';
       html += '<button type="button" class="mini" data-act="remove-queue"' + data + ">刪除</button>";
     }else{
       html += '<button type="button" class="mini" data-act="queue"' + data + ">排隊</button>";
@@ -1322,23 +1482,121 @@
       html += '<button type="button" class="mini' + (fav ? " mini-fav-on" : "") + '" data-act="fav"' + data +
               ' aria-pressed="' + fav + '" aria-label="' + (fav ? "取消收藏" : "收藏") + " " + esc(fullName(song)) + '">' +
               heartIcon(fav) + (fav ? "已收藏" : "收藏") + "</button>";
+      if(listKind === "fav"){
+        html += '<button type="button" class="mini" data-act="cat"' + data + ">分類</button>";
+      }
     }
-    html += "</div></div>";
+    html += "</div>";
+    if(listKind === "fav" && editingCatId === song.id){
+      html += '<div class="cat-editor" data-cat-editor="' + esc(song.id) + '">';
+      for(var c=0;c<CAT_PRESETS.length;c++){
+        html += '<button type="button" class="chip" data-cat-pick="' + CAT_PRESETS[c] + '"' +
+                ' aria-pressed="' + (song.cat === CAT_PRESETS[c]) + '">' + CAT_PRESETS[c] + "</button>";
+      }
+      html += '<input type="text" maxlength="24" placeholder="自訂分類" value="' + esc(song.cat || "") +
+              '" aria-label="自訂分類">';
+      html += '<button type="button" class="mini mini-play" data-cat-save="1">確定</button>';
+      html += '<button type="button" class="mini" data-cat-clear="1">清除分類</button>';
+      html += "</div>";
+    }
+    html += "</div>";
     return html;
   }
 
   var VIEW_TITLES = {queue:"已點歌曲", fav:"我的收藏", recent:"最近唱過"};
 
+  function renderCatChips(){
+    var box = $("catChips");
+    if(view !== "fav" || favs.length === 0){
+      box.className = "cat-chips"; box.innerHTML = ""; return;
+    }
+    var cats = [], seen = {};
+    for(var i=0;i<favs.length;i++){
+      var c = favs[i].cat || "";
+      if(c && !seen[c]){ seen[c] = true; cats.push(c); }
+    }
+    if(favCatFilter && !seen[favCatFilter]) favCatFilter = "";
+    var html = '<button type="button" class="chip" data-cat-filter="" aria-pressed="' +
+               (favCatFilter === "") + '">全部 ' + favs.length + "</button>";
+    for(var j=0;j<cats.length;j++){
+      var n = favs.filter(function(x){ return x.cat === cats[j]; }).length;
+      html += '<button type="button" class="chip" data-cat-filter="' + esc(cats[j]) +
+              '" aria-pressed="' + (favCatFilter === cats[j]) + '">' +
+              esc(cats[j]) + " " + n + "</button>";
+    }
+    var uncat = favs.filter(function(x){ return !x.cat; }).length;
+    if(uncat > 0 && cats.length > 0){
+      html += '<button type="button" class="chip" data-cat-filter="__none" aria-pressed="' +
+              (favCatFilter === "__none") + '">未分類 ' + uncat + "</button>";
+    }
+    box.innerHTML = html;
+    box.className = "cat-chips show";
+  }
+  function renderRecommend(){
+    var box = $("recommendBox"), listEl = $("recommendList");
+    if(isStage || view !== "queue"){ box.hidden = true; return; }
+    var rows = [];
+    for(var id in songMemory){
+      var m = songMemory[id];
+      if(m && m.plays >= 2 && m.title){
+        rows.push({id:id, title:String(m.title), artist:String(m.artist || ""), plays:Number(m.plays) || 0});
+      }
+    }
+    rows.sort(function(a,b){ return b.plays - a.plays; });
+    rows = rows.filter(function(r){ return !(current && r.id === current.id); }).slice(0, 5);
+    if(rows.length === 0){ box.hidden = true; return; }
+    var html = "";
+    for(var i=0;i<rows.length;i++){
+      var r = rows[i];
+      var data = ' data-id="' + esc(r.id) + '" data-title="' + esc(r.title) +
+                 '" data-artist="' + esc(r.artist) + '"';
+      html += '<div class="song"' + data + '><div class="song-main">' +
+        '<div class="thumb-wrap"><img src="' + thumbUrl(r.id) + '" alt="" loading="lazy"></div>' +
+        '<div class="song-text"><div class="song-title"><span>' + esc(r.title) + "</span>" +
+        '<span class="tag qual">唱過 ' + esc(r.plays) + " 次</span></div>" +
+        (r.artist ? '<div class="song-artist">' + esc(r.artist) + "</div>" : "") +
+        '</div></div><div class="song-actions">' +
+        '<button type="button" class="mini mini-play" data-ract="play"' + data + ">" + PLAY_ICON + "點歌</button>" +
+        '<button type="button" class="mini" data-ract="queue"' + data + ">排隊</button>" +
+        "</div></div>";
+    }
+    listEl.innerHTML = html;
+    box.hidden = false;
+  }
+  function renderBatchBar(){
+    var bar = $("batchBar");
+    var list = view === "queue" ? queue : view === "fav" ? favs : recent;
+    bar.className = "batch-bar" + (list.length > 0 ? " show" : "");
+    $("batchToggleBtn").setAttribute("aria-pressed", batchMode ? "true" : "false");
+    $("batchToggleBtn").textContent = batchMode ? "選取中：點歌曲標記" : "批次選取";
+    var n = Object.keys(batchSel).length;
+    $("batchAllBtn").hidden = !batchMode;
+    $("batchCancelBtn").hidden = !batchMode;
+    var del = $("batchDeleteBtn");
+    del.hidden = !batchMode;
+    del.textContent = "刪除所選" + (n ? "（" + n + "）" : "");
+  }
   function renderList(){
     viewTitle.textContent = VIEW_TITLES[view];
     var list = view === "queue" ? queue : view === "fav" ? favs : recent;
+    renderCatChips();
+    renderBatchBar();
+    renderRecommend();
+    if(view === "fav" && favCatFilter){
+      list = favs.filter(function(x){
+        return favCatFilter === "__none" ? !x.cat : x.cat === favCatFilter;
+      });
+    }
     var html = "";
     if(list.length === 0){
       html = '<div class="empty">' +
         (view === "queue" ? "還沒點歌，貼連結按「排隊」。" :
-         view === "fav" ? "還沒有收藏。" : "還沒有唱過的歌。") + "</div>";
+         view === "fav" ? (favCatFilter ? "這個分類還沒有歌。" : "還沒有收藏。") : "還沒有唱過的歌。") + "</div>";
     }else{
-      for(var i=0;i<list.length;i++) html += songRow(list[i], i, view);
+      for(var i=0;i<list.length;i++){
+        var realIdx = (view === "fav") ? favs.indexOf(list[i]) : i;
+        html += songRow(list[i], realIdx, view);
+      }
     }
     songList.innerHTML = html;
 
@@ -1411,7 +1669,42 @@
       if(node.className && (" " + node.className + " ").indexOf(" song ") !== -1){ row = node; break; }
       node = node.parentNode;
     }
+    /* category editor controls */
+    var node2 = ev.target;
+    while(node2 && node2 !== songList){
+      if(node2.getAttribute && (node2.getAttribute("data-cat-pick") !== null ||
+         node2.getAttribute("data-cat-save") || node2.getAttribute("data-cat-clear"))){
+        var editor = node2;
+        while(editor && !(editor.getAttribute && editor.getAttribute("data-cat-editor"))){
+          editor = editor.parentNode;
+        }
+        var catId = editor ? editor.getAttribute("data-cat-editor") : null;
+        var input = editor ? editor.querySelector("input") : null;
+        var newCat = node2.getAttribute("data-cat-clear") ? "" :
+          (node2.getAttribute("data-cat-pick") !== null
+            ? node2.getAttribute("data-cat-pick")
+            : (input ? input.value.replace(/^\s+|\s+$/g, "").slice(0, 24) : ""));
+        for(var fi=0;fi<favs.length;fi++){
+          if(favs[fi].id === catId){
+            if(newCat) favs[fi].cat = newCat; else delete favs[fi].cat;
+          }
+        }
+        saveList("ktv-favs", favs);
+        editingCatId = null;
+        showToast(newCat ? "已分類為「" + newCat + "」" : "已清除分類");
+        renderAll();
+        return;
+      }
+      node2 = node2.parentNode;
+    }
     if(!row) return;
+    if(batchMode && !(btn && btn.getAttribute("data-drag"))){
+      var bIndex = parseInt(row.getAttribute("data-index"), 10);
+      var bKey = view + ":" + bIndex;
+      if(batchSel[bKey]) delete batchSel[bKey]; else batchSel[bKey] = true;
+      renderList();
+      return;
+    }
     var song = {
       id: row.getAttribute("data-id"),
       title: row.getAttribute("data-title") || "自選歌曲",
@@ -1444,6 +1737,15 @@
       }else{
         showToast("這首已經在最前面，切歌就唱");
       }
+    }else if(act === "up" || act === "down"){
+      var target = act === "up" ? index - 1 : index + 1;
+      if(index >= 0 && target >= 0 && target < queue.length){
+        var tmpS = queue[index]; queue[index] = queue[target]; queue[target] = tmpS;
+        saveQueue(); renderAll();
+      }
+    }else if(act === "cat"){
+      editingCatId = editingCatId === song.id ? null : song.id;
+      renderList();
     }else if(act === "fav"){
       toggleFav(song);
     }else if(act === "remove-queue"){
@@ -1460,6 +1762,7 @@
   for(var t=0;t<tiles.length;t++){
     tiles[t].addEventListener("click", function(){
       view = this.getAttribute("data-view");
+      batchMode = false; batchSel = {}; editingCatId = null;
       for(var i=0;i<tiles.length;i++){
         tiles[i].setAttribute("aria-selected", tiles[i] === this ? "true" : "false");
       }
@@ -1475,6 +1778,116 @@
     }
     renderAll();
   });
+
+  /* ---------- 批次選取 / 分類篩選 / 常唱推薦 / 拖曳排序 ---------- */
+  $("batchToggleBtn").addEventListener("click", function(){
+    batchMode = !batchMode;
+    batchSel = {};
+    renderList();
+    if(batchMode) showToast("點歌曲標記要刪的，再按刪除所選");
+  });
+  $("batchCancelBtn").addEventListener("click", function(){
+    batchMode = false; batchSel = {}; renderList();
+  });
+  $("batchAllBtn").addEventListener("click", function(){
+    var list = view === "queue" ? queue : view === "fav" ? favs : recent;
+    batchSel = {};
+    for(var i=0;i<list.length;i++) batchSel[view + ":" + i] = true;
+    renderList();
+  });
+  $("batchDeleteBtn").addEventListener("click", function(){
+    var idx = Object.keys(batchSel).map(function(k){
+      return parseInt(k.split(":")[1], 10);
+    }).filter(function(n){ return !isNaN(n); }).sort(function(a,b){ return b - a; });
+    if(idx.length === 0){ showToast("先點歌曲標記要刪的"); return; }
+    var list = view === "queue" ? queue : view === "fav" ? favs : recent;
+    var removed = 0;
+    for(var i=0;i<idx.length;i++){
+      if(idx[i] >= 0 && idx[i] < list.length){ list.splice(idx[i], 1); removed++; }
+    }
+    if(view === "queue") saveQueue();
+    else if(view === "fav") saveList("ktv-favs", favs);
+    else saveList("ktv-recent", recent);
+    batchMode = false; batchSel = {};
+    showToast("已刪除 " + removed + " 首");
+    renderAll();
+  });
+  $("catChips").addEventListener("click", function(ev){
+    var node = ev.target;
+    while(node && node !== this){
+      if(node.getAttribute && node.getAttribute("data-cat-filter") !== null){
+        favCatFilter = node.getAttribute("data-cat-filter");
+        batchMode = false; batchSel = {};
+        renderList();
+        return;
+      }
+      node = node.parentNode;
+    }
+  });
+  $("recommendList").addEventListener("click", function(ev){
+    var node = ev.target, btn = null;
+    while(node && node !== this){
+      if(node.getAttribute && node.getAttribute("data-ract")){ btn = node; break; }
+      node = node.parentNode;
+    }
+    if(!btn) return;
+    var song = {
+      id: btn.getAttribute("data-id"),
+      title: btn.getAttribute("data-title") || "自選歌曲",
+      artist: btn.getAttribute("data-artist") || ""
+    };
+    if(btn.getAttribute("data-ract") === "play"){
+      playSong(song);
+      window.scrollTo({top:0, behavior:"smooth"});
+    }else{
+      addToQueue(song);
+    }
+  });
+  /* touch + mouse drag reorder for the queue (handle only, so
+     normal scrolling and tapping stay untouched) */
+  var dragState = null;
+  songList.addEventListener("pointerdown", function(ev){
+    var node = ev.target, handle = null, row = null;
+    while(node && node !== songList){
+      if(!handle && node.getAttribute && node.getAttribute("data-drag")) handle = node;
+      if(node.className && (" " + node.className + " ").indexOf(" song ") !== -1){ row = node; break; }
+      node = node.parentNode;
+    }
+    if(!handle || !row || view !== "queue") return;
+    ev.preventDefault();
+    var index = parseInt(row.getAttribute("data-index"), 10);
+    dragState = {
+      row: row, index: index, startY: ev.clientY,
+      rowH: Math.max(row.offsetHeight, 60), target: index,
+      pointerId: ev.pointerId
+    };
+    row.classList.add("dragging");
+    try{ handle.setPointerCapture(ev.pointerId); }catch(e){}
+  });
+  songList.addEventListener("pointermove", function(ev){
+    if(!dragState || ev.pointerId !== dragState.pointerId) return;
+    ev.preventDefault();
+    var dy = ev.clientY - dragState.startY;
+    dragState.row.style.transform = "translateY(" + dy + "px)";
+    var shift = Math.round(dy / dragState.rowH);
+    dragState.target = Math.max(0, Math.min(queue.length - 1, dragState.index + shift));
+  });
+  function endDrag(ev){
+    if(!dragState || (ev && ev.pointerId !== dragState.pointerId)) return;
+    var d = dragState;
+    dragState = null;
+    d.row.classList.remove("dragging");
+    d.row.style.transform = "";
+    if(d.target !== d.index && d.index >= 0 && d.index < queue.length){
+      var moved = queue.splice(d.index, 1)[0];
+      queue.splice(d.target, 0, moved);
+      saveQueue();
+      showToast("已移到第 " + (d.target + 1) + " 首：「" + fullName(moved) + "」");
+    }
+    renderAll();
+  }
+  songList.addEventListener("pointerup", endDrag);
+  songList.addEventListener("pointercancel", endDrag);
 
   /* ---------- function keys ---------- */
   $("nextBtn").addEventListener("click", nextSong);
@@ -1801,6 +2214,7 @@
   var searchBusy = false, searchSeq = 0;
   var lastResults = [], lastQueryLabel = "", searchContext = "normal";
   var lastSearchGuide = false, lastSearchPitch = null, pendingPitch = null;
+  var previewId = null;
 
   function renderGuideToggle(){
     guideToggle.setAttribute("aria-pressed", guideOn ? "true" : "false");
@@ -1968,17 +2382,30 @@
                  '" data-artist="' + esc(song.artist) + '"';
       var dur = fmtDuration(song.duration);
       html += '<div class="song' + (isCur ? " is-current" : "") + '"' + data + '>';
-      html += '<div class="song-main"><div class="thumb-wrap">' +
+      html += '<div class="song-main"><div class="thumb-wrap" data-preview="' + esc(song.id) +
+              '" role="button" aria-label="預覽 ' + esc(song.title) + '">' +
               '<img src="' + thumbUrl(song.id) + '" alt="" loading="lazy">' +
+              '<span class="prev-hint">▶ 預覽</span>' +
               (dur ? '<span class="dur">' + dur + "</span>" : "") + "</div>";
       html += '<div class="song-text"><div class="song-title"><span>' + esc(song.title) + "</span>";
+      html += verTags(song);
+      if(dur) html += '<span class="tag ver-plain">' + dur + "</span>";
       if(isCur) html += EQ + '<span class="tag">正在唱</span>';
       html += "</div>";
       if(song.artist) html += '<div class="song-artist">' + esc(song.artist) + "</div>";
       var sMem = memoryLine(song);
       if(sMem) html += '<div class="song-memory">' + esc(sMem) + "</div>";
       html += "</div></div>";
+      if(previewId === song.id){
+        html += '<div class="preview-box"><iframe title="預覽播放" src="' +
+                embedUrl(song.id, true, true) +
+                '" allow="autoplay; encrypted-media; picture-in-picture" allowfullscreen></iframe></div>' +
+                '<p class="preview-note">預覽中（靜音起播，可點影片開聲音）。確定就按「' +
+                playLabel + '」或「排隊」，再點縮圖關閉預覽。</p>';
+      }
       html += '<div class="song-actions">' +
+              '<button type="button" class="mini" data-sact="preview"' + data + ">" +
+              (previewId === song.id ? "關閉預覽" : "預覽") + "</button>" +
               '<button type="button" class="mini mini-play" data-sact="play"' + data + ">" +
               PLAY_ICON + playLabel + "</button>" +
               '<button type="button" class="mini" data-sact="queue"' + data + ">排隊</button>" +
@@ -1988,12 +2415,25 @@
   }
 
   searchResultsEl.addEventListener("click", function(ev){
-    var node = ev.target, btn = null;
+    var node = ev.target, btn = null, thumb = null;
     while(node && node !== searchResultsEl){
-      if(node.getAttribute && node.getAttribute("data-sact")){ btn = node; break; }
+      if(!btn && node.getAttribute && node.getAttribute("data-sact")) btn = node;
+      if(!thumb && node.getAttribute && node.getAttribute("data-preview")) thumb = node;
       node = node.parentNode;
     }
+    if(!btn && thumb){
+      var pid = thumb.getAttribute("data-preview");
+      previewId = previewId === pid ? null : pid;
+      renderSearchResults();
+      return;
+    }
     if(!btn) return;
+    if(btn.getAttribute("data-sact") === "preview"){
+      var bid = btn.getAttribute("data-id");
+      previewId = previewId === bid ? null : bid;
+      renderSearchResults();
+      return;
+    }
     var song = {
       id: btn.getAttribute("data-id"),
       title: btn.getAttribute("data-title") || "自選歌曲",
@@ -2003,6 +2443,7 @@
     if(lastSearchPitch !== null){
       var pm = memEnsure(song.id); pm.pitch = lastSearchPitch; saveMemory();
     }
+    previewId = null;
     if(btn.getAttribute("data-sact") === "play"){
       playSong(song);
       window.scrollTo({top:0, behavior:"smooth"});
@@ -2026,6 +2467,7 @@
     lastSearchPitch = pendingPitch;
     pendingPitch = null;
     searchBusy = true;
+    previewId = null;
     searchBtn.disabled = true;
     searchBtn.textContent = "搜尋中…";
     searchLink.classList.remove("show");
@@ -2201,11 +2643,33 @@
     return !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia &&
               typeof window.MediaRecorder !== "undefined");
   }
-  if(!recSupported()){
+  var isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) ||
+    (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  function pickRecMime(){
+    if(typeof window.MediaRecorder === "undefined" ||
+       typeof MediaRecorder.isTypeSupported !== "function") return "";
+    var types = isIOS
+      ? ["audio/mp4", "audio/aac", "audio/webm;codecs=opus", "audio/webm"]
+      : ["audio/webm;codecs=opus", "audio/webm", "audio/mp4", "audio/ogg;codecs=opus"];
+    for(var i=0;i<types.length;i++){
+      try{ if(MediaRecorder.isTypeSupported(types[i])) return types[i]; }catch(e){}
+    }
+    return "";
+  }
+  if(!window.isSecureContext){
+    recStartBtn.disabled = true;
+    recStopBtn.disabled = true;
+    recStartBtn.textContent = "需要 HTTPS 才能錄音";
+    recStatusText.textContent = "錄音需要安全連線（HTTPS），請用正式網址開啟。";
+  }else if(!recSupported()){
     recStartBtn.disabled = true;
     recStopBtn.disabled = true;
     recStartBtn.textContent = "此瀏覽器不支援錄音";
-    recStatusText.textContent = "此瀏覽器不支援錄音，請用 Safari 開。";
+    recStatusText.textContent = isIOS
+      ? "此瀏覽器不支援錄音。iPhone 請用 Safari 開啟（iOS 14.1 以上），LINE／FB 內建瀏覽器常不支援。"
+      : "此瀏覽器不支援錄音，請用 Safari 或 Chrome 開。";
+  }else if(isIOS){
+    recStatusText.textContent = "唱完按停止，可試聽下載。（iPhone 錄音存為 m4a）";
   }
 
   recStartBtn.addEventListener("click", function(){
@@ -2215,7 +2679,11 @@
     navigator.mediaDevices.getUserMedia({audio:true}).then(function(stream){
       recStream = stream;
       recChunks = [];
-      try{ recorder = new MediaRecorder(stream); }
+      try{
+        var mime = pickRecMime();
+        recorder = mime ? new MediaRecorder(stream, {mimeType:mime})
+                        : new MediaRecorder(stream);
+      }
       catch(e){
         stopStream();
         recStartBtn.disabled = false;
@@ -2280,6 +2748,7 @@
       type: "state",
       current: current,
       next: queue.length > 0 ? queue[0] : null,
+      nextList: queue.slice(0, 3),
       queueLength: queue.length,
       token: playToken,
       ts: Date.now()
@@ -2309,10 +2778,17 @@
     current = state.current || null;
     queue = state.next ? [state.next] : [];
     renderAll();
-    nextUp.innerHTML = state.next
-      ? "下一首：<strong>" + esc(fullName(state.next)) + "</strong>（已點共 " +
-        (state.queueLength || 1) + " 首）"
-      : "";
+    var upcoming = (state.nextList && state.nextList.length)
+      ? state.nextList : (state.next ? [state.next] : []);
+    nextUp.innerHTML = upcoming.length
+      ? "下一首：<strong>" + esc(fullName(upcoming[0])) + "</strong>" +
+        (upcoming.length > 1
+          ? "　接著：" + upcoming.slice(1).map(function(x){
+              return esc(fullName(x));
+            }).join("、")
+          : "") +
+        "（已點共 " + (state.queueLength || upcoming.length) + " 首）"
+      : "還沒點下一首，在控制視窗找歌排隊。";
     if(current){
       if(state.token !== stageToken || current.id !== stageLoadedId){
         stageToken = state.token;
@@ -2411,6 +2887,128 @@
       }
     });
   }
+
+  /* ---------- 歌單備份: JSON export/import, device-only ---------- */
+  function cleanImportedList(rows){
+    if(!rows || typeof rows.length !== "number") return [];
+    var out = [];
+    for(var i=0;i<rows.length && out.length<500;i++){
+      var r = rows[i];
+      if(r && typeof r.id === "string" && /^[A-Za-z0-9_-]{6,20}$/.test(r.id)){
+        var item = {
+          id: r.id,
+          title: String(r.title || "自選歌曲").slice(0, 200),
+          artist: String(r.artist || "").slice(0, 120)
+        };
+        if(typeof r.cat === "string" && r.cat) item.cat = r.cat.slice(0, 24);
+        out.push(item);
+      }
+    }
+    return out;
+  }
+  $("exportBtn").addEventListener("click", function(){
+    var data = {
+      app: "shou-ji-dian-ge-tai", version: 1,
+      exportedAt: new Date().toISOString(),
+      queue: queue.filter(function(s){ return !s.demo; }).map(plain),
+      favs: favs.filter(function(s){ return !s.demo; }).map(plain),
+      recent: recent.map(plain),
+      memory: songMemory,
+      settings: {
+        mode: document.documentElement.getAttribute("data-mode") || "ktv",
+        guide: guideOn, autoNext: autoNext, wake: wakeOn, demoOff: demoOff
+      }
+    };
+    try{
+      var blob = new Blob([JSON.stringify(data, null, 2)],
+        {type: "application/json"});
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement("a");
+      var d = new Date();
+      a.href = url;
+      a.download = "ktv-backup-" + d.getFullYear() +
+        ("0" + (d.getMonth() + 1)).slice(-2) + ("0" + d.getDate()).slice(-2) + ".json";
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(function(){ try{ URL.revokeObjectURL(url); }catch(e){} }, 4000);
+      showToast("備份已匯出（已點 " + data.queue.length + "、收藏 " +
+                data.favs.length + "、最近 " + data.recent.length + "）");
+    }catch(e){
+      showToast("匯出失敗，請換瀏覽器再試");
+    }
+  });
+  var importFile = $("importFile");
+  $("importBtn").addEventListener("click", function(){ importFile.click(); });
+  importFile.addEventListener("change", function(){
+    var file = importFile.files && importFile.files[0];
+    importFile.value = "";
+    if(!file) return;
+    var reader = new FileReader();
+    reader.onload = function(){
+      try{
+        var data = JSON.parse(String(reader.result || ""));
+        if(!data || data.app !== "shou-ji-dian-ge-tai"){
+          showToast("這不是點歌台備份檔，未匯入");
+          return;
+        }
+        queue = cleanImportedList(data.queue);
+        favs = cleanImportedList(data.favs);
+        recent = cleanImportedList(data.recent).slice(0, 20);
+        if(data.memory && typeof data.memory === "object" &&
+           typeof data.memory.length !== "number"){
+          var cleanMem = {};
+          for(var mk in data.memory){
+            if(!/^[A-Za-z0-9_-]{6,20}$/.test(mk)) continue;
+            var mv = data.memory[mk];
+            if(!mv || typeof mv !== "object") continue;
+            var entry = {};
+            if(mv.ver === "guide" || mv.ver === "karaoke") entry.ver = mv.ver;
+            var pitchN = Number(mv.pitch);
+            if(!isNaN(pitchN)) entry.pitch = Math.max(-6, Math.min(6, Math.round(pitchN)));
+            var playsN = Number(mv.plays);
+            if(!isNaN(playsN) && playsN > 0) entry.plays = Math.min(9999, Math.floor(playsN));
+            var lastN = Number(mv.last);
+            if(!isNaN(lastN) && lastN > 0) entry.last = lastN;
+            if(typeof mv.title === "string") entry.title = mv.title.slice(0, 200);
+            if(typeof mv.artist === "string") entry.artist = mv.artist.slice(0, 120);
+            if(typeof mv.fav === "boolean") entry.fav = mv.fav;
+            cleanMem[mk] = entry;
+          }
+          songMemory = cleanMem;
+          saveMemory();
+        }
+        saveQueue();
+        saveList("ktv-favs", favs);
+        saveList("ktv-recent", recent);
+        batchMode = false; batchSel = {}; favCatFilter = ""; editingCatId = null;
+        if(data.settings){
+          if(typeof data.settings.autoNext === "boolean"){
+            autoNext = data.settings.autoNext;
+            saveFlag("ktv-autonext", autoNext);
+          }
+          if(typeof data.settings.wake === "boolean"){
+            wakeOn = data.settings.wake;
+            saveFlag("ktv-wakelock", wakeOn);
+          }
+          if(typeof data.settings.guide === "boolean"){
+            guideOn = data.settings.guide;
+            try{ window.localStorage.setItem("ktv-guide", guideOn ? "1" : "0"); }catch(e){}
+            renderGuideToggle();
+          }
+          renderToggles();
+          if(data.settings.mode) applyMode(data.settings.mode, false);
+        }
+        renderAll();
+        showToast("備份已匯入：已點 " + queue.length + "、收藏 " +
+                  favs.length + "、最近 " + recent.length);
+      }catch(e){
+        showToast("備份檔讀不出來，未匯入");
+      }
+    };
+    reader.onerror = function(){ showToast("備份檔讀不出來，未匯入"); };
+    reader.readAsText(file);
+  });
 
   /* ---------- layout modes: only html[data-mode] flips, so the
      player, queue and favourites survive a switch untouched. ---------- */
