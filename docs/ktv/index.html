@@ -173,6 +173,8 @@
     background:linear-gradient(95deg,#e07856,#d6457c);box-shadow:0 6px 16px rgba(214,69,124,.28);
     overflow-wrap:anywhere;
   }
+  .meta-pill.demo{background:#2f7d94;box-shadow:0 6px 16px rgba(47,125,148,.28)}
+  html[data-mode="bright"] .meta-pill.demo,html[data-mode="elder"] .meta-pill.demo{background:#14707f}
   .status{
     display:flex;align-items:flex-start;gap:9px;margin:13px 0 0;padding:12px 14px;border-radius:14px;
     background:var(--status-bg);border:1px solid var(--status-line);
@@ -184,6 +186,15 @@
   .next-up:empty,.selected-line:empty{display:none}
   .next-up strong{color:var(--accent-ink)}
   .selected-line strong{color:var(--ink-2)}
+  .demo-row{display:flex;justify-content:flex-end;margin-top:10px}
+  .demo-btn{
+    min-height:44px;border-radius:999px;border:1px solid var(--soft-line);
+    background:transparent;color:var(--ink-3);
+    font-size:13.5px;font-weight:750;letter-spacing:.06em;padding:8px 17px;
+    transition:transform .12s ease;
+  }
+  .demo-btn:active{transform:translateY(1px) scale(.99)}
+  @media (prefers-reduced-motion:reduce){.demo-btn{transition:none}.demo-btn:active{transform:none}}
   .eq{display:inline-flex;align-items:flex-end;gap:3px;height:13px}
   .eq i{width:3px;border-radius:99px;background:var(--accent-ink);height:5px;animation:eq 1.25s cubic-bezier(.45,0,.55,1) infinite}
   .eq i:nth-child(2){animation-delay:.18s}.eq i:nth-child(3){animation-delay:.36s}.eq i:nth-child(4){animation-delay:.54s}
@@ -341,6 +352,8 @@
   .tag{font-size:11px;font-weight:800;letter-spacing:.1em;border-radius:999px;padding:3px 9px;line-height:1.3;background:#c94a78;color:#fff;white-space:nowrap}
   .tag.sel{background:#2f7d94}
   html[data-mode="bright"] .tag.sel,html[data-mode="elder"] .tag.sel{background:#7c3aed}
+  .tag.demo{background:#2f7d94}
+  html[data-mode="bright"] .tag.demo,html[data-mode="elder"] .tag.demo{background:#14707f}
   .song-artist{margin-top:5px;font-size:13.5px;color:var(--ink-2);font-weight:650;overflow-wrap:anywhere}
   .song-actions{display:flex;flex-wrap:wrap;gap:8px;margin:11px 0 0;justify-content:flex-end}
   .mini{
@@ -476,6 +489,7 @@
   html[data-mode="elder"] .mini svg{width:20px;height:20px}
   html[data-mode="elder"] .empty{font-size:19px;line-height:1.8}
   html[data-mode="elder"] .clear-btn{min-height:64px;font-size:19px;border-width:2px}
+  html[data-mode="elder"] .demo-btn{min-height:58px;font-size:18px;border-width:2px;color:#111;padding:10px 22px}
   html[data-mode="elder"] .rec-status{font-size:18px}
   html[data-mode="elder"] .rec-btn{min-height:68px;font-size:20px}
   html[data-mode="elder"] .legal p{font-size:14.5px;line-height:1.8}
@@ -514,7 +528,7 @@
     </button>
   </div>
 
-  <!-- Player: nothing preloaded until the user picks a song -->
+  <!-- Player: demo songs auto-load when the queue is empty -->
   <section class="card player-card" id="playerCard" aria-label="播放器">
     <div class="player-box" id="playerBox">
       <iframe id="player" title="YouTube 播放器"
@@ -530,7 +544,7 @@
     <div class="now" id="nowBlock" hidden>
       <div class="now-label"><span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>正在唱</div>
       <div class="now-title" id="nowTitle"></div>
-      <div class="now-meta"><span class="meta-pill" id="nowArtist"></span></div>
+      <div class="now-meta"><span class="meta-pill" id="nowArtist"></span><span class="meta-pill demo" id="nowDemo" hidden>示範</span></div>
     </div>
     <p class="status" id="statusText" hidden>
       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="currentColor" opacity=".18"/><path d="M10 8.5v7l6-3.5z" fill="currentColor"/></svg>
@@ -538,6 +552,7 @@
     </p>
     <p class="next-up" id="nextUp"></p>
     <p class="selected-line" id="selectedLine"></p>
+    <div class="demo-row"><button type="button" class="demo-btn" id="demoBtn">清除示範</button></div>
 
     <div class="keys">
       <button type="button" class="key key-cut" id="nextBtn">
@@ -654,13 +669,30 @@
 (function(){
   "use strict";
 
-  /* Songs come only from links the user pastes. The old built-in
-     catalogue is gone; its ids are listed once here solely so any
-     queue/favourite/recent entries left from before can be purged. */
-  var BUILTIN_IDS = {
-    "nmcLr4jIDIc":1,"VwoMvCMc8Rg":1,"75oWqWxQiWI":1,"XCKGxvfW0HM":1,
-    "GI7wzhpwwLM":1,"dci2VkiMFGM":1,"Z8r8Hca5XV4":1,"DxpcZ_UwwPo":1
-  };
+  /* Demo pool: when the queue is empty on open, 4 of these are
+     brought in at random (1 now playing, 3 queued) and tagged 示範.
+     Demo songs are never persisted in the queue/recent, so a fresh
+     open re-randomises; clearing them is remembered (ktv-demo-off)
+     and stops the auto-load until 載入示範 is tapped. Real songs
+     still come only from links the user pastes. */
+  var DEMO_POOL = [
+    {id:"nmcLr4jIDIc", title:"披星戴月的想你", artist:"告五人"},
+    {id:"VwoMvCMc8Rg", title:"刻在我心底的名字", artist:"盧廣仲"},
+    {id:"75oWqWxQiWI", title:"以後別做朋友", artist:"周興哲"},
+    {id:"XCKGxvfW0HM", title:"光年之外", artist:"鄧紫棋"},
+    {id:"GI7wzhpwwLM", title:"修煉愛情", artist:"林俊傑"},
+    {id:"dci2VkiMFGM", title:"麻雀", artist:"李榮浩"},
+    {id:"Z8r8Hca5XV4", title:"演員", artist:"薛之謙"},
+    {id:"DxpcZ_UwwPo", title:"突然好想你", artist:"五月天"}
+  ];
+  var demoOff = false;
+  try{ demoOff = window.localStorage.getItem("ktv-demo-off") === "1"; }catch(e){}
+  function saveDemoOff(){
+    try{
+      if(demoOff) window.localStorage.setItem("ktv-demo-off", "1");
+      else window.localStorage.removeItem("ktv-demo-off");
+    }catch(e){}
+  }
 
   function loadList(key){
     try{
@@ -671,8 +703,10 @@
       var out = [];
       for(var i=0;i<arr.length;i++){
         var s = arr[i];
-        if(s && typeof s.id === "string" && /^[A-Za-z0-9_-]{6,20}$/.test(s.id) && !BUILTIN_IDS[s.id]){
-          out.push({id:s.id, title:String(s.title||"自選歌曲"), artist:String(s.artist||"")});
+        if(s && typeof s.id === "string" && /^[A-Za-z0-9_-]{6,20}$/.test(s.id)){
+          var item = {id:s.id, title:String(s.title||"自選歌曲"), artist:String(s.artist||"")};
+          if(s.demo === true) item.demo = true;
+          out.push(item);
         }
       }
       return out;
@@ -681,12 +715,15 @@
   function saveList(key, list){
     try{ window.localStorage.setItem(key, JSON.stringify(list)); }catch(e){}
   }
+  /* only the user's own queued songs persist; demo songs are per-open */
+  function saveQueue(){
+    saveList("ktv-queue", queue.filter(function(s){ return !s.demo; }));
+  }
 
-  var queue  = loadList("ktv-queue");
+  var queue  = loadList("ktv-queue").filter(function(s){ return !s.demo; });
   var favs   = loadList("ktv-favs");
-  var recent = loadList("ktv-recent");
-  /* persist the purge so built-in leftovers never come back */
-  saveList("ktv-queue", queue);
+  var recent = loadList("ktv-recent").filter(function(s){ return !s.demo; });
+  saveQueue();
   saveList("ktv-favs", favs);
   saveList("ktv-recent", recent);
 
@@ -697,6 +734,7 @@
   function $(id){ return document.getElementById(id); }
   var playerBox = $("playerBox"), player = $("player"),
       nowBlock = $("nowBlock"), nowTitle = $("nowTitle"), nowArtist = $("nowArtist"),
+      nowDemo = $("nowDemo"), demoBtn = $("demoBtn"),
       statusText = $("statusText"), statusMsg = $("statusMsg"),
       nextUp = $("nextUp"), selectedLine = $("selectedLine"),
       ytNowLink = $("ytNowLink"), favNowBtn = $("favNowBtn"),
@@ -718,15 +756,19 @@
   function fullName(song){ return song.artist ? song.artist + "－" + song.title : song.title; }
   function watchUrl(id){ return "https://www.youtube.com/watch?v=" + id; }
   function thumbUrl(id){ return "https://img.youtube.com/vi/" + id + "/hqdefault.jpg"; }
-  function embedUrl(id){
+  function embedUrl(id, autoplay){
     return "https://www.youtube.com/embed/" + id +
-      "?playsinline=1&rel=0&autoplay=1&enablejsapi=1";
+      "?playsinline=1&rel=0&autoplay=" + (autoplay === false ? "0" : "1") + "&enablejsapi=1";
   }
   function isFav(id){
     for(var i=0;i<favs.length;i++) if(favs[i].id === id) return true;
     return false;
   }
-  function plain(song){ return {id:song.id, title:song.title, artist:song.artist}; }
+  function plain(song){
+    var out = {id:song.id, title:song.title, artist:song.artist};
+    if(song.demo) out.demo = true;
+    return out;
+  }
 
   /* ---------- enhancements state (default on, remembered) ---------- */
   function loadFlag(key){
@@ -788,7 +830,7 @@
       lastEndedAt = now;
       if(queue.length > 0){
         var song = queue.shift();
-        saveList("ktv-queue", queue);
+        saveQueue();
         playSong(song);
         showToast("自動下一首：「" + fullName(song) + "」");
       }else if(current){
@@ -837,32 +879,43 @@
   /* ---------- playback: the iframe element is never moved or
      rebuilt; changing songs only changes its src, or goes
      through the API once it is bound. ---------- */
-  function playSong(song){
+  function playSong(song, opts){
+    opts = opts || {};
     current = plain(song);
     playerBox.classList.add("has-song");
     var viaApi = false;
     if(ytReady && ytPlayer && typeof ytPlayer.loadVideoById === "function"){
-      try{ ytPlayer.loadVideoById(song.id); viaApi = true; }catch(e){ viaApi = false; }
+      try{
+        if(opts.autoplay === false && typeof ytPlayer.cueVideoById === "function"){
+          ytPlayer.cueVideoById(song.id);
+        }else{
+          ytPlayer.loadVideoById(song.id);
+        }
+        viaApi = true;
+      }catch(e){ viaApi = false; }
     }
     if(!viaApi){
-      player.src = embedUrl(song.id);
+      player.src = embedUrl(song.id, opts.autoplay);
       /* give the embed a moment, then attach the API if it arrived */
       setTimeout(bindYouTubeApi, 800);
     }
     requestWakeLock();
     ytNowLink.href = watchUrl(song.id);
-    statusMsg.textContent = "已切到「" + fullName(song) + "」，點影片中央 ▶ 開始唱";
-    recent = recent.filter(function(s){ return s.id !== song.id; });
-    recent.unshift(plain(song));
-    if(recent.length > 20) recent = recent.slice(0,20);
-    saveList("ktv-recent", recent);
+    statusMsg.textContent = opts.status ||
+      ("已切到「" + fullName(song) + "」，點影片中央 ▶ 開始唱");
+    if(!song.demo){
+      recent = recent.filter(function(s){ return s.id !== song.id; });
+      recent.unshift(plain(song));
+      if(recent.length > 20) recent = recent.slice(0,20);
+      saveList("ktv-recent", recent);
+    }
     renderAll();
   }
 
   function nextSong(){
     if(queue.length > 0){
       var song = queue.shift();
-      saveList("ktv-queue", queue);
+      saveQueue();
       playSong(song);
       showToast("唱已點的：「" + fullName(song) + "」");
     }else if(current){
@@ -907,7 +960,7 @@
 
   function addToQueue(song){
     queue.push(plain(song));
-    saveList("ktv-queue", queue);
+    saveQueue();
     requestWakeLock();
     showToast(current
       ? "已點第 " + queue.length + " 首：「" + fullName(song) + "」"
@@ -917,7 +970,7 @@
 
   function insertToFront(song){
     queue.unshift(plain(song));
-    saveList("ktv-queue", queue);
+    saveQueue();
     requestWakeLock();
     showToast("已插播到最前面：「" + fullName(song) + "」，切歌就唱");
     renderAll();
@@ -937,7 +990,8 @@
     var isSel = selected && song.id === selected.id && !isCur;
     var fav = isFav(song.id);
     var data = ' data-id="' + esc(song.id) + '" data-title="' + esc(song.title) +
-               '" data-artist="' + esc(song.artist) + '" data-index="' + index + '"';
+               '" data-artist="' + esc(song.artist) + '" data-index="' + index + '"' +
+               (song.demo ? ' data-demo="1"' : "");
 
     var html = '<div class="song' + (isCur ? " is-current" : "") + (isSel ? " is-selected" : "") + '"' + data + '>';
     html += '<div class="song-main">';
@@ -945,6 +999,7 @@
     if(listKind === "queue") html += '<span class="rank">第 ' + (index + 1) + " 首</span>";
     html += "</div>";
     html += '<div class="song-text"><div class="song-title"><span>' + esc(song.title) + "</span>";
+    if(song.demo) html += '<span class="tag demo">示範</span>';
     if(isCur) html += EQ + '<span class="tag">正在唱</span>';
     else if(isSel) html += '<span class="tag sel">已選</span>';
     html += "</div>";
@@ -1004,6 +1059,7 @@
       nowBlock.hidden = false;
       statusText.hidden = false;
       nowTitle.textContent = current.title;
+      nowDemo.hidden = !current.demo;
       if(current.artist){
         nowArtist.textContent = current.artist;
         nowArtist.style.display = "";
@@ -1013,7 +1069,9 @@
     }else{
       nowBlock.hidden = true;
       statusText.hidden = true;
+      nowDemo.hidden = true;
     }
+    demoBtn.textContent = hasDemo() ? "清除示範" : "載入示範";
 
     var fav = current ? isFav(current.id) : false;
     favNowBtn.innerHTML = heartIcon(fav) + (fav ? "已收藏" : "收藏");
@@ -1040,7 +1098,8 @@
     var song = {
       id: row.getAttribute("data-id"),
       title: row.getAttribute("data-title") || "自選歌曲",
-      artist: row.getAttribute("data-artist") || ""
+      artist: row.getAttribute("data-artist") || "",
+      demo: row.getAttribute("data-demo") === "1"
     };
     var index = parseInt(row.getAttribute("data-index"), 10);
 
@@ -1049,7 +1108,7 @@
     if(act === "play"){
       if(view === "queue" && index >= 0 && index < queue.length){
         queue.splice(index, 1);
-        saveList("ktv-queue", queue);
+        saveQueue();
       }
       playSong(song);
       window.scrollTo({top:0, behavior:"smooth"});
@@ -1062,7 +1121,7 @@
       if(index > 0 && index < queue.length){
         var moved = queue.splice(index, 1)[0];
         queue.unshift(moved);
-        saveList("ktv-queue", queue);
+        saveQueue();
         showToast("已插播到最前面：「" + fullName(moved) + "」");
         renderAll();
       }else{
@@ -1073,7 +1132,7 @@
     }else if(act === "remove-queue"){
       if(index >= 0 && index < queue.length){
         var removed = queue.splice(index, 1)[0];
-        saveList("ktv-queue", queue);
+        saveQueue();
         showToast("已刪除：「" + fullName(removed) + "」");
         renderAll();
       }
@@ -1093,7 +1152,7 @@
 
   clearBtn.addEventListener("click", function(){
     if(view === "queue"){
-      queue = []; saveList("ktv-queue", queue); showToast("已點歌曲已清空");
+      queue = []; saveQueue(); showToast("已點歌曲已清空");
     }else if(view === "recent"){
       recent = []; saveList("ktv-recent", recent); showToast("最近唱過已清除");
     }
@@ -1248,7 +1307,7 @@
       var out = [];
       for(var i=0;i<rows.length && out.length<100;i++){
         var r = rows[i];
-        if(r && typeof r[0] === "string" && /^[A-Za-z0-9_-]{6,20}$/.test(r[0]) && !BUILTIN_IDS[r[0]]){
+        if(r && typeof r[0] === "string" && /^[A-Za-z0-9_-]{6,20}$/.test(r[0])){
           out.push({
             id: r[0],
             title: String(r[1] || "自選歌曲").slice(0, 200),
@@ -1305,7 +1364,7 @@
     }catch(e){}
     if(!list) return 0;
     queue = list;
-    saveList("ktv-queue", queue);
+    saveQueue();
     view = "queue";
     for(var i=0;i<tiles.length;i++){
       tiles[i].setAttribute("aria-selected",
@@ -1313,6 +1372,69 @@
     }
     return list.length;
   }
+
+  /* ---------- demo songs ---------- */
+  function hasDemo(){
+    if(current && current.demo) return true;
+    var i;
+    for(i=0;i<queue.length;i++) if(queue[i].demo) return true;
+    for(i=0;i<favs.length;i++) if(favs[i].demo) return true;
+    return false;
+  }
+
+  function loadDemo(manual){
+    var pool = DEMO_POOL.slice();
+    for(var i=pool.length-1;i>0;i--){
+      var j = Math.floor(Math.random() * (i + 1));
+      var tmp = pool[i]; pool[i] = pool[j]; pool[j] = tmp;
+    }
+    var picks = pool.slice(0, 4).map(function(s){
+      return {id:s.id, title:s.title, artist:s.artist, demo:true};
+    });
+    if(manual){ demoOff = false; saveDemoOff(); }
+    if(!current && queue.length === 0){
+      queue = picks.slice(1);
+      saveQueue();
+      /* loaded paused: the user taps the video centre ▶ to sing */
+      playSong(picks[0], {autoplay:false, status:"示範歌曲，點影片中央 ▶ 開始唱"});
+      if(manual) showToast("已載入示範歌曲");
+    }else{
+      /* never hijack the user's own current song or queue order */
+      queue = queue.concat(picks);
+      saveQueue();
+      renderAll();
+      showToast("已加入示範歌曲 4 首到已點清單");
+    }
+  }
+
+  function clearDemo(){
+    queue = queue.filter(function(s){ return !s.demo; });
+    saveQueue();
+    favs = favs.filter(function(s){ return !s.demo; });
+    saveList("ktv-favs", favs);
+    recent = recent.filter(function(s){ return !s.demo; });
+    saveList("ktv-recent", recent);
+    if(selected && selected.demo) selected = null;
+    if(current && current.demo){
+      current = null;
+      playerBox.classList.remove("has-song");
+      ytNowLink.href = "#";
+      if(ytReady && ytPlayer && typeof ytPlayer.stopVideo === "function"){
+        try{ ytPlayer.stopVideo(); }catch(e){}
+      }else{
+        player.src = "about:blank";
+      }
+    }
+    demoOff = true;
+    saveDemoOff();
+    renderAll();
+    showToast("示範歌曲已清除");
+  }
+
+  demoBtn.addEventListener("click", function(){
+    if(hasDemo()) clearDemo();
+    else loadDemo(true);
+  });
 
   /* ---------- enhancement toggles ---------- */
   var autoNextToggle = $("autoNextToggle"), wakeToggle = $("wakeToggle");
@@ -1540,7 +1662,11 @@
 
   applyMode(document.documentElement.getAttribute("data-mode") || "ktv", false);
   var sharedCount = loadSharedPlaylist();
-  renderAll();
+  if(sharedCount === 0 && queue.length === 0 && !current && !demoOff){
+    loadDemo(false);
+  }else{
+    renderAll();
+  }
   if(sharedCount > 0){
     setTimeout(function(){
       showToast("已載入分享歌單 " + sharedCount + " 首，按「切歌」開始唱");
