@@ -14,6 +14,11 @@
       if(saved === "ktv" || saved === "bright" || saved === "elder") mode = saved;
     }catch(e){}
     document.documentElement.setAttribute("data-mode", mode);
+    try{
+      if(/[?&]stage=1(?:&|$)/.test(window.location.search)){
+        document.documentElement.setAttribute("data-stage", "1");
+      }
+    }catch(e){}
     if(mode !== "ktv"){
       var t = document.getElementById("metaTheme");
       var s = document.getElementById("metaScheme");
@@ -86,8 +91,8 @@
     outline:3px solid rgba(244,63,127,.55);outline-offset:2px;
   }
   .wrap{max-width:680px;margin:0 auto;padding:18px 12px 44px;display:flex;flex-direction:column}
-  .brand{order:1}.mode-bar{order:2}#playerCard{order:3}#searchCard{order:4}
-  .tiles{order:5}#contentCard{order:6}#recordCard{order:7}.legal{order:8}
+  .brand{order:1}.mode-bar{order:2}#playerCard{order:3}#roomCard{order:4}#searchCard{order:5}
+  .tiles{order:6}#contentCard{order:7}#recordCard{order:8}.legal{order:9}
 
   /* ================= brand + mode ================= */
   .brand{display:flex;align-items:center;gap:12px;padding:2px 2px 16px}
@@ -186,11 +191,12 @@
   .next-up:empty,.selected-line:empty{display:none}
   .next-up strong{color:var(--accent-ink)}
   .selected-line strong{color:var(--ink-2)}
-  .demo-row{display:flex;justify-content:flex-end;margin-top:10px}
+  .demo-row{display:flex;justify-content:flex-end;margin-top:10px;flex-wrap:wrap}
   .demo-btn{
     min-height:44px;border-radius:999px;border:1px solid var(--soft-line);
     background:transparent;color:var(--ink-3);
-    font-size:13.5px;font-weight:750;letter-spacing:.06em;padding:8px 17px;
+    font-size:13.5px;font-weight:750;letter-spacing:.04em;padding:8px 14px;
+    white-space:nowrap;flex:1 1 auto;
     transition:transform .12s ease;
   }
   .demo-btn:active{transform:translateY(1px) scale(.99)}
@@ -334,6 +340,34 @@
   html[data-mode="elder"] .search-head{font-size:17px}
   html[data-mode="elder"] .fallback-link{min-height:68px;font-size:20px}
   html[data-mode="elder"] .dur{font-size:14px}
+
+  /* ================= 升降調偏好 + 包廂模式 ================= */
+  .pitch-row{display:flex;align-items:center;gap:9px;margin-top:12px;flex-wrap:wrap}
+  .pitch-label{font-size:15px;font-weight:800;color:var(--ink-2);letter-spacing:.05em}
+  .pitch-btn{
+    width:52px;min-height:52px;border-radius:14px;border:1px solid var(--soft-line);
+    background:var(--soft);color:var(--ink);box-shadow:var(--soft-shadow);
+    font-size:24px;font-weight:900;line-height:1;
+    display:flex;align-items:center;justify-content:center;
+    transition:transform .12s ease;
+  }
+  .pitch-btn:active{transform:translateY(1px) scale(.99)}
+  .pitch-val{min-width:76px;text-align:center;font-size:17px;font-weight:900;letter-spacing:.04em}
+  .pitch-note{margin:8px 4px 0;font-size:13px;line-height:1.6;color:var(--ink-3)}
+  .meta-pill.pref{background:#2f7d94;box-shadow:0 6px 16px rgba(47,125,148,.28)}
+  html[data-mode="bright"] .meta-pill.pref,html[data-mode="elder"] .meta-pill.pref{background:#14707f}
+  .song-memory{margin-top:4px;font-size:12.5px;color:var(--ink-3);font-weight:650}
+  .room-grid{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+  .room-note{margin:11px 4px 0;font-size:13.5px;line-height:1.65;color:var(--ink-3)}
+  .qr-skeleton{
+    display:flex;gap:14px;align-items:center;margin-top:14px;padding:15px;
+    border:1.5px dashed var(--input-line);border-radius:16px;color:var(--ink-3);
+  }
+  .qr-skeleton svg{width:58px;height:58px;flex:0 0 auto;opacity:.55}
+  .qr-skeleton strong{display:block;font-size:16px;color:var(--ink-2);margin-bottom:4px}
+  .qr-skeleton span{font-size:13.5px;line-height:1.65}
+  .stage-fs{display:none}
+  @media (prefers-reduced-motion:reduce){.pitch-btn{transition:none}.pitch-btn:active{transform:none}}
 
   /* ================= category tiles (real lists only) ================= */
   .tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 16px}
@@ -563,6 +597,45 @@
     html[data-mode="elder"] .mode-btn{font-size:16.5px}
     html[data-mode="elder"] .tile{font-size:19px}
   }
+  html[data-mode="elder"] .pitch-label{font-size:20px;color:#111}
+  html[data-mode="elder"] .pitch-btn{width:64px;min-height:64px;font-size:30px;border-width:2px}
+  html[data-mode="elder"] .pitch-val{font-size:22px;min-width:92px}
+  html[data-mode="elder"] .pitch-note{font-size:16px}
+  html[data-mode="elder"] .song-memory{font-size:16px}
+  html[data-mode="elder"] .room-grid{grid-template-columns:1fr}
+  html[data-mode="elder"] .room-note{font-size:17px}
+  html[data-mode="elder"] .qr-skeleton strong{font-size:20px}
+  html[data-mode="elder"] .qr-skeleton span{font-size:17px}
+
+  /* ================= 舞台視窗 (?stage=1): only the video,
+     now-singing title and next-up hint ================= */
+  html[data-stage="1"] body{background:#000;padding-bottom:0}
+  html[data-stage="1"] .wrap{max-width:none;padding:0}
+  html[data-stage="1"] .brand,html[data-stage="1"] .mode-bar,
+  html[data-stage="1"] #roomCard,html[data-stage="1"] #searchCard,
+  html[data-stage="1"] .tiles,html[data-stage="1"] #contentCard,
+  html[data-stage="1"] #recordCard,html[data-stage="1"] .legal,
+  html[data-stage="1"] .keys,html[data-stage="1"] .enhance-row,
+  html[data-stage="1"] .share-panel,html[data-stage="1"] .demo-row,
+  html[data-stage="1"] .pitch-row,html[data-stage="1"] .pitch-note,
+  html[data-stage="1"] .status,html[data-stage="1"] .selected-line{display:none !important}
+  html[data-stage="1"] #playerCard{
+    margin:0;padding:0;border:0;border-radius:0;background:#000;box-shadow:none;
+    height:100dvh;display:flex;flex-direction:column;position:relative;
+  }
+  html[data-stage="1"] .player-box{flex:1 1 auto;aspect-ratio:auto;border:0;border-radius:0;min-height:0}
+  html[data-stage="1"] .now{margin:0;padding:14px 26px 2px;color:#fff}
+  html[data-stage="1"] .now-label{color:#e88bb0;font-size:14px}
+  html[data-stage="1"] .now-title{font-size:clamp(26px,4.2vw,50px);color:#fff}
+  html[data-stage="1"] .next-up{margin:0;padding:6px 26px 18px;font-size:clamp(16px,2vw,22px);color:#cfc9ec}
+  html[data-stage="1"] .next-up strong{color:#e88bb0}
+  html[data-stage="1"] .stage-fs{
+    display:flex;align-items:center;justify-content:center;
+    position:absolute;top:14px;right:14px;z-index:5;
+    min-height:48px;border-radius:999px;padding:9px 20px;
+    border:1px solid rgba(255,255,255,.35);background:rgba(20,16,32,.55);
+    color:#fff;font-size:15px;font-weight:800;letter-spacing:.06em;
+  }
 </style>
 </head>
 <body>
@@ -607,7 +680,7 @@
     <div class="now" id="nowBlock" hidden>
       <div class="now-label"><span class="eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>正在唱</div>
       <div class="now-title" id="nowTitle"></div>
-      <div class="now-meta"><span class="meta-pill" id="nowArtist"></span><span class="meta-pill demo" id="nowDemo" hidden>示範</span></div>
+      <div class="now-meta"><span class="meta-pill" id="nowArtist"></span><span class="meta-pill demo" id="nowDemo" hidden>示範</span><span class="meta-pill pref" id="nowPref" hidden></span></div>
     </div>
     <p class="status" id="statusText" hidden>
       <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" fill="currentColor" opacity=".18"/><path d="M10 8.5v7l6-3.5z" fill="currentColor"/></svg>
@@ -615,7 +688,16 @@
     </p>
     <p class="next-up" id="nextUp"></p>
     <p class="selected-line" id="selectedLine"></p>
-    <div class="demo-row"><button type="button" class="demo-btn guide-now-btn" id="guideNowBtn">找導唱版</button><button type="button" class="demo-btn" id="demoBtn">清除示範</button></div>
+    <div class="demo-row"><button type="button" class="demo-btn guide-now-btn" id="guideNowBtn">找導唱版</button><button type="button" class="demo-btn guide-now-btn" id="karaokeNowBtn">找伴唱（消人聲）</button><button type="button" class="demo-btn" id="demoBtn">清除示範</button></div>
+    <div class="pitch-row" aria-label="升降調偏好">
+      <span class="pitch-label">升降調</span>
+      <button type="button" class="pitch-btn" id="pitchDownBtn" aria-label="降一調">−</button>
+      <span class="pitch-val" id="pitchVal">原調</span>
+      <button type="button" class="pitch-btn" id="pitchUpBtn" aria-label="升一調">＋</button>
+      <button type="button" class="demo-btn" id="pitchSearchBtn">找此調版本</button>
+    </div>
+    <p class="pitch-note">調會記住這首歌；網頁版改不了 YouTube 聲音，按「找此調版本」找升／降 key 的影片代入。</p>
+    <button type="button" class="stage-fs" id="stageFsBtn">全螢幕</button>
 
     <div class="keys">
       <button type="button" class="key key-cut" id="nextBtn">
@@ -659,6 +741,23 @@
     <div class="share-panel" id="sharePanel">
       <input id="shareLink" type="text" readonly aria-label="歌單分享連結">
       <button type="button" class="copy-btn" id="copyShareBtn">複製連結</button>
+    </div>
+  </section>
+
+  <!-- 包廂模式: dual-screen stage now, phone remote room later -->
+  <section class="card" id="roomCard" aria-label="包廂模式">
+    <div class="sec-head"><h2>包廂模式</h2></div>
+    <div class="room-grid">
+      <button type="button" class="link-btn primary" id="stageBtn">開啟舞台視窗</button>
+      <button type="button" class="link-btn" id="roomShareBtn">分享歌單連結</button>
+    </div>
+    <p class="room-note" id="stageNote">舞台視窗只放影片和歌名，把它拉到電視當第二螢幕；這台繼續點歌、切歌、排隊，舞台自動同步，本視窗靜音、聲音走舞台。</p>
+    <div class="qr-skeleton">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><path d="M14 14h3v3h-3zM20 14h1M14 20h1M18 18h3v3h-3z" fill="currentColor" stroke="none"/></svg>
+      <div>
+        <strong>手機遠端點歌房間 — 即將推出</strong>
+        <span>多人同時用自己手機點歌需要伺服器同步，開通後這裡會顯示房間 QR 碼。現在先用「分享歌單連結」把已點清單傳給朋友。</span>
+      </div>
     </div>
   </section>
 
@@ -743,6 +842,7 @@
         <ul>
           <li>已點歌曲、我的收藏、最近唱過：影片編號、歌名與歌手／頻道名稱。</li>
           <li>你的設定：版面模式、導唱開關、自動下一首、螢幕常亮，以及是否已清除示範歌。</li>
+          <li>每首歌的設定記憶：版本偏好（伴唱／導唱）、升降調偏好、唱過次數與最後播放時間，依影片編號記錄。</li>
           <li>以上都只存在這台裝置瀏覽器的 localStorage，不會同步、也不會傳給本站。清除瀏覽器的網站資料，就會全部刪除。</li>
         </ul>
 
@@ -759,6 +859,17 @@
           <li><strong>貼上連結：</strong>會向 YouTube 查詢這支影片的標題；歌單縮圖也由 YouTube 載入。</li>
         </ul>
 
+        <h3>雙螢幕舞台視窗</h3>
+        <ul>
+          <li>舞台視窗是同一個瀏覽器開的第二個視窗（網址帶 stage 參數），只顯示影片、歌名與下一首。</li>
+          <li>控制視窗與舞台視窗之間用瀏覽器內部的 BroadcastChannel 與 localStorage 同步正在唱和已點清單，不經過任何伺服器，也不會傳給其他裝置。</li>
+        </ul>
+
+        <h3>手機遠端點歌</h3>
+        <ul>
+          <li>多人房間尚未開通，目前不會收集或傳送任何房間資料。開通前請用分享歌單連結傳遞清單。</li>
+        </ul>
+
         <h3>分享歌單</h3>
         <ul>
           <li>分享連結裡直接寫著已點清單（歌名、歌手與影片編號），不經過本站伺服器。</li>
@@ -773,7 +884,7 @@
         </ul>
 
         <h3>著作權與免責聲明</h3>
-        <p>歌曲、伴唱影片及相關權利均屬原創作者、唱片公司與上傳者所有。本站僅提供連結與嵌入播放，與 YouTube、Google 及權利人無隸屬或授權關係。播放可用性依 YouTube 與權利人設定，無法嵌入時請用紅色按鈕前往 YouTube。升降調與原唱／伴唱由影片本身決定，無法在此調整，可用「找歌」找其他版本。建議個人娛樂使用，公開播放請自行確認授權；權利人如需移除連結，請聯絡站方處理。</p>
+        <p>歌曲、伴唱影片及相關權利均屬原創作者、唱片公司與上傳者所有。本站僅提供連結與嵌入播放，與 YouTube、Google 及權利人無隸屬或授權關係。播放可用性依 YouTube 與權利人設定，無法嵌入時請用紅色按鈕前往 YouTube。升降調與原唱／伴唱由影片本身決定，網頁版無法即時改變 YouTube 的聲音；本站會記住你每首歌的版本與升降調偏好，並可用「找導唱版」「找伴唱（消人聲）」「找此調版本」找對應版本代入。建議個人娛樂使用，公開播放請自行確認授權；權利人如需移除連結，請聯絡站方處理。</p>
 
         <h3>政策變更</h3>
         <p>政策如有變更，會更新這一區和上面的日期。最後更新：2027 年 1 月 2 日。</p>
@@ -875,9 +986,10 @@
   function fullName(song){ return song.artist ? song.artist + "－" + song.title : song.title; }
   function watchUrl(id){ return "https://www.youtube.com/watch?v=" + id; }
   function thumbUrl(id){ return "https://img.youtube.com/vi/" + id + "/hqdefault.jpg"; }
-  function embedUrl(id, autoplay){
+  function embedUrl(id, autoplay, muted){
     return "https://www.youtube.com/embed/" + id +
-      "?playsinline=1&rel=0&autoplay=" + (autoplay === false ? "0" : "1") + "&enablejsapi=1";
+      "?playsinline=1&rel=0&autoplay=" + (autoplay === false ? "0" : "1") +
+      "&enablejsapi=1" + (muted ? "&mute=1" : "");
   }
   function isFav(id){
     for(var i=0;i<favs.length;i++) if(favs[i].id === id) return true;
@@ -888,6 +1000,52 @@
     if(song.demo) out.demo = true;
     return out;
   }
+
+  /* ---------- per-song memory: version preference (伴唱/導唱),
+     pitch preference, play count, last played, favourite flag.
+     Keyed by video id, stored only on this device. ---------- */
+  var isStage = document.documentElement.getAttribute("data-stage") === "1";
+  var songMemory = {};
+  try{
+    var rawMem = window.localStorage.getItem("ktv-song-memory");
+    if(rawMem){ var parsedMem = JSON.parse(rawMem); if(parsedMem && typeof parsedMem === "object") songMemory = parsedMem; }
+  }catch(e){}
+  function saveMemory(){
+    try{ window.localStorage.setItem("ktv-song-memory", JSON.stringify(songMemory)); }catch(e){}
+  }
+  function memFor(id){ return songMemory[id] || null; }
+  function memEnsure(id){
+    if(!songMemory[id] || typeof songMemory[id] !== "object") songMemory[id] = {};
+    return songMemory[id];
+  }
+  function rememberVer(id, ver){
+    var m = memEnsure(id); m.ver = ver; saveMemory();
+  }
+  var currentPitch = 0;
+  function pitchText(pv){
+    return pv === 0 ? "原調" : (pv > 0 ? "+" + pv : "−" + Math.abs(pv)) + " 調";
+  }
+  function renderPitch(){
+    var el = $("pitchVal");
+    if(el) el.textContent = pitchText(currentPitch);
+  }
+  function memoryLine(song){
+    var m = memFor(song.id);
+    if(!m) return "";
+    var parts = [];
+    if(m.plays) parts.push("唱過 " + m.plays + " 次");
+    if(m.ver) parts.push(m.ver === "guide" ? "偏好導唱版" : "偏好伴唱版");
+    if(m.pitch) parts.push(pitchText(m.pitch));
+    if(m.last){
+      var d = new Date(m.last);
+      parts.push("上次 " + (d.getMonth() + 1) + "/" + d.getDate());
+    }
+    return parts.join(" · ");
+  }
+
+  /* dual-screen stage state (control window side) */
+  var playToken = 0, stageActive = false, stageWin = null,
+      stageChannel = null, stageToken = null, stageLoadedId = null;
 
   /* ---------- enhancements state (default on, remembered) ---------- */
   function loadFlag(key){
@@ -942,7 +1100,7 @@
     try{
       var ENDED = (window.YT && YT.PlayerState) ? YT.PlayerState.ENDED : 0;
       var PLAYING = (window.YT && YT.PlayerState) ? YT.PlayerState.PLAYING : 1;
-      if(ev.data === PLAYING){ requestWakeLock(); return; }
+      if(ev.data === PLAYING){ requestWakeLock(); syncMute(); return; }
       if(ev.data !== ENDED || !autoNext) return;
       var now = Date.now();
       if(now - lastEndedAt < 2500) return;   /* ignore duplicate ENDED */
@@ -1001,6 +1159,27 @@
   function playSong(song, opts){
     opts = opts || {};
     current = plain(song);
+    playToken++;
+    var prefNote = "";
+    if(!song.demo){
+      var m = memEnsure(song.id);
+      m.plays = (m.plays || 0) + 1;
+      m.last = Date.now();
+      m.fav = isFav(song.id);
+      saveMemory();
+      currentPitch = m.pitch || 0;
+      if(m.ver){
+        guideOn = m.ver === "guide";
+        try{ window.localStorage.setItem("ktv-guide", guideOn ? "1" : "0"); }catch(e){}
+        renderGuideToggle();
+        prefNote = "（已帶入偏好：" + (guideOn ? "導唱版" : "伴唱版") +
+                   (currentPitch ? "、" + pitchText(currentPitch) : "") + "）";
+      }else if(currentPitch){
+        prefNote = "（已帶入" + pitchText(currentPitch) + "偏好）";
+      }
+    }else{
+      currentPitch = 0;
+    }
     playerBox.classList.add("has-song");
     var viaApi = false;
     if(ytReady && ytPlayer && typeof ytPlayer.loadVideoById === "function"){
@@ -1014,14 +1193,15 @@
       }catch(e){ viaApi = false; }
     }
     if(!viaApi){
-      player.src = embedUrl(song.id, opts.autoplay);
+      player.src = embedUrl(song.id, opts.autoplay, stageActive && !isStage);
       /* give the embed a moment, then attach the API if it arrived */
       setTimeout(bindYouTubeApi, 800);
     }
     requestWakeLock();
     ytNowLink.href = watchUrl(song.id);
     statusMsg.textContent = opts.status ||
-      ("已切到「" + fullName(song) + "」，點影片中央 ▶ 開始唱");
+      ("已切到「" + fullName(song) + "」，點影片中央 ▶ 開始唱" + prefNote);
+    syncMute();
     if(!song.demo){
       recent = recent.filter(function(s){ return s.id !== song.id; });
       recent.unshift(plain(song));
@@ -1047,6 +1227,8 @@
 
   function replay(){
     if(!current){ showToast("還沒選歌，先貼連結或找歌"); return; }
+    playToken++;
+    broadcastState();
     requestWakeLock();
     if(ytReady && ytPlayer && typeof ytPlayer.seekTo === "function"){
       try{
@@ -1059,7 +1241,7 @@
     var id = current.id;
     player.src = "about:blank";
     setTimeout(function(){
-      player.src = embedUrl(id);
+      player.src = embedUrl(id, true, stageActive && !isStage);
       statusMsg.textContent = "重唱「" + fullName(current) + "」，點影片中央 ▶ 開始唱";
       setTimeout(bindYouTubeApi, 800);
     }, 60);
@@ -1074,6 +1256,7 @@
       showToast("已收藏「" + fullName(song) + "」");
     }
     saveList("ktv-favs", favs);
+    var fm = memEnsure(song.id); fm.fav = isFav(song.id); saveMemory();
     renderAll();
   }
 
@@ -1123,6 +1306,8 @@
     else if(isSel) html += '<span class="tag sel">已選</span>';
     html += "</div>";
     if(song.artist) html += '<div class="song-artist">' + esc(song.artist) + "</div>";
+    var memLine = memoryLine(song);
+    if(memLine) html += '<div class="song-memory">' + esc(memLine) + "</div>";
     html += "</div></div>";
 
     html += '<div class="song-actions">';
@@ -1202,7 +1387,20 @@
     selectedLine.innerHTML = selected && !(current && selected.id === current.id)
       ? "已選：<strong>" + esc(fullName(selected)) + "</strong>，按「插播」跳到最前面"
       : "";
+    var prefEl = $("nowPref");
+    if(prefEl){
+      var mm = current ? memFor(current.id) : null;
+      if(mm && (mm.ver || mm.pitch)){
+        prefEl.hidden = false;
+        prefEl.textContent = (mm.ver ? (mm.ver === "guide" ? "偏好導唱版" : "偏好伴唱版") : "") +
+          (mm.ver && mm.pitch ? " · " : "") + (mm.pitch ? pitchText(mm.pitch) : "");
+      }else{
+        prefEl.hidden = true;
+      }
+    }
+    renderPitch();
     renderList();
+    broadcastState();
   }
 
   /* ---------- list actions + row select ---------- */
@@ -1602,6 +1800,7 @@
   try{ guideOn = window.localStorage.getItem("ktv-guide") === "1"; }catch(e){}
   var searchBusy = false, searchSeq = 0;
   var lastResults = [], lastQueryLabel = "", searchContext = "normal";
+  var lastSearchGuide = false, lastSearchPitch = null, pendingPitch = null;
 
   function renderGuideToggle(){
     guideToggle.setAttribute("aria-pressed", guideOn ? "true" : "false");
@@ -1759,7 +1958,7 @@
 
   function renderSearchResults(){
     if(!lastResults.length){ searchResultsEl.innerHTML = ""; return; }
-    var playLabel = searchContext === "guide-current" ? "換這首唱" : "馬上唱";
+    var playLabel = searchContext !== "normal" ? "換這首唱" : "馬上唱";
     var html = '<div class="search-head">' + esc(lastQueryLabel) +
                "（" + lastResults.length + " 首，點了直接代入）</div>";
     for(var i=0;i<lastResults.length;i++){
@@ -1776,6 +1975,8 @@
       if(isCur) html += EQ + '<span class="tag">正在唱</span>';
       html += "</div>";
       if(song.artist) html += '<div class="song-artist">' + esc(song.artist) + "</div>";
+      var sMem = memoryLine(song);
+      if(sMem) html += '<div class="song-memory">' + esc(sMem) + "</div>";
       html += "</div></div>";
       html += '<div class="song-actions">' +
               '<button type="button" class="mini mini-play" data-sact="play"' + data + ">" +
@@ -1798,6 +1999,10 @@
       title: btn.getAttribute("data-title") || "自選歌曲",
       artist: btn.getAttribute("data-artist") || ""
     };
+    rememberVer(song.id, lastSearchGuide ? "guide" : "karaoke");
+    if(lastSearchPitch !== null){
+      var pm = memEnsure(song.id); pm.pitch = lastSearchPitch; saveMemory();
+    }
     if(btn.getAttribute("data-sact") === "play"){
       playSong(song);
       window.scrollTo({top:0, behavior:"smooth"});
@@ -1817,6 +2022,9 @@
     }
     var query = buildQuery(raw);
     searchContext = context || "normal";
+    lastSearchGuide = guideOn;
+    lastSearchPitch = pendingPitch;
+    pendingPitch = null;
     searchBusy = true;
     searchBtn.disabled = true;
     searchBtn.textContent = "搜尋中…";
@@ -1858,18 +2066,57 @@
 
   /* 找導唱版: search a guide-vocal version of the current song;
      picking one replaces playback (換這首唱) or queues it */
-  $("guideNowBtn").addEventListener("click", function(){
+  function currentBaseName(){
+    return (current.artist && current.title.indexOf(current.artist) === -1)
+      ? current.artist + " " + current.title : current.title;
+  }
+  function searchCurrentVersion(guide, context){
     if(!current){ showToast("還沒選歌，先找歌或貼連結"); return; }
     if(searchBusy) return;
-    guideOn = true;
-    try{ window.localStorage.setItem("ktv-guide", "1"); }catch(e){}
+    guideOn = guide;
+    try{ window.localStorage.setItem("ktv-guide", guide ? "1" : "0"); }catch(e){}
     renderGuideToggle();
-    var base = (current.artist && current.title.indexOf(current.artist) === -1)
-      ? current.artist + " " + current.title : current.title;
-    searchInput.value = base.slice(0, 80);
+    searchInput.value = currentBaseName().slice(0, 80);
     updateFallback();
     $("searchCard").scrollIntoView({behavior:"smooth", block:"start"});
-    runSearch("guide-current");
+    runSearch(context);
+  }
+  $("guideNowBtn").addEventListener("click", function(){
+    searchCurrentVersion(true, "guide-current");
+  });
+  $("karaokeNowBtn").addEventListener("click", function(){
+    searchCurrentVersion(false, "karaoke-current");
+  });
+
+  /* pitch preference: remembered per song; the web player cannot
+     pitch-shift YouTube audio, so 找此調版本 finds a shifted upload */
+  function changePitch(delta){
+    if(!current){ showToast("還沒選歌，先找歌或貼連結"); return; }
+    var next = Math.max(-6, Math.min(6, currentPitch + delta));
+    if(next === currentPitch){ showToast("升降調範圍 −6 到 +6"); return; }
+    currentPitch = next;
+    if(!current.demo){
+      var m = memEnsure(current.id); m.pitch = currentPitch; saveMemory();
+    }
+    renderPitch();
+    renderAll();
+    showToast("已記住這首：" + pitchText(currentPitch) + "，按「找此調版本」代入");
+  }
+  $("pitchDownBtn").addEventListener("click", function(){ changePitch(-1); });
+  $("pitchUpBtn").addEventListener("click", function(){ changePitch(1); });
+  $("pitchSearchBtn").addEventListener("click", function(){
+    if(!current){ showToast("還沒選歌，先找歌或貼連結"); return; }
+    if(searchBusy) return;
+    if(currentPitch === 0){ showToast("現在是原調，先按 − 或 ＋ 選調"); return; }
+    guideOn = false;
+    try{ window.localStorage.setItem("ktv-guide", "0"); }catch(e){}
+    renderGuideToggle();
+    pendingPitch = currentPitch;
+    searchInput.value = (currentBaseName() + " " +
+      (currentPitch > 0 ? "升" : "降") + Math.abs(currentPitch) + "key").slice(0, 80);
+    updateFallback();
+    $("searchCard").scrollIntoView({behavior:"smooth", block:"start"});
+    runSearch("pitch-current");
   });
 
   /* ---------- paste a YouTube link: 馬上唱 or 排隊 ---------- */
@@ -2022,6 +2269,149 @@
     }
   });
 
+  /* ---------- dual-screen stage (?stage=1): the stage window
+     only shows the video, now-singing title and next-up hint.
+     The control window broadcasts state over BroadcastChannel,
+     with a localStorage copy as fallback + initial state.
+     Same browser only; nothing goes to a server. ---------- */
+  function broadcastState(){
+    if(isStage) return;
+    var state = {
+      type: "state",
+      current: current,
+      next: queue.length > 0 ? queue[0] : null,
+      queueLength: queue.length,
+      token: playToken,
+      ts: Date.now()
+    };
+    try{ window.localStorage.setItem("ktv-stage-state", JSON.stringify(state)); }catch(e){}
+    if(stageChannel){
+      try{ stageChannel.postMessage(state); }catch(e){}
+    }
+  }
+  function syncMute(){
+    if(isStage) return;
+    if(ytReady && ytPlayer){
+      try{
+        if(stageActive && typeof ytPlayer.mute === "function") ytPlayer.mute();
+        else if(!stageActive && typeof ytPlayer.unMute === "function") ytPlayer.unMute();
+      }catch(e){}
+    }
+  }
+  function setStageActive(on){
+    stageActive = on;
+    syncMute();
+    var b = $("stageBtn");
+    if(b) b.textContent = on ? "舞台視窗已開（點此聚焦）" : "開啟舞台視窗";
+  }
+  function applyStageState(state){
+    if(!state || state.type !== "state") return;
+    current = state.current || null;
+    queue = state.next ? [state.next] : [];
+    renderAll();
+    nextUp.innerHTML = state.next
+      ? "下一首：<strong>" + esc(fullName(state.next)) + "</strong>（已點共 " +
+        (state.queueLength || 1) + " 首）"
+      : "";
+    if(current){
+      if(state.token !== stageToken || current.id !== stageLoadedId){
+        stageToken = state.token;
+        stageLoadedId = current.id;
+        playerBox.classList.add("has-song");
+        player.src = embedUrl(current.id, true);
+        ytNowLink.href = watchUrl(current.id);
+        statusMsg.textContent = "舞台同步中，點影片中央 ▶ 開始唱";
+        setTimeout(bindYouTubeApi, 800);
+      }
+      requestWakeLock();
+    }else{
+      stageToken = state.token;
+      stageLoadedId = null;
+      playerBox.classList.remove("has-song");
+      player.src = "about:blank";
+    }
+  }
+  function handleStageMessage(data){
+    if(!data || typeof data !== "object") return;
+    if(isStage){
+      if(data.type === "state") applyStageState(data);
+    }else if(data.type === "stage-ready"){
+      var wasActive = stageActive;
+      setStageActive(true);
+      broadcastState();
+      if(!wasActive) showToast("舞台已連上，本視窗靜音，聲音走舞台");
+    }else if(data.type === "stage-closed"){
+      setStageActive(false);
+      showToast("舞台視窗已關，本視窗恢復聲音");
+    }
+  }
+  try{
+    if(typeof window.BroadcastChannel === "function"){
+      stageChannel = new BroadcastChannel("ktv-stage");
+      stageChannel.onmessage = function(ev){ handleStageMessage(ev.data); };
+    }
+  }catch(e){ stageChannel = null; }
+  window.addEventListener("storage", function(ev){
+    if(isStage && ev.key === "ktv-stage-state" && ev.newValue){
+      try{ applyStageState(JSON.parse(ev.newValue)); }catch(e){}
+    }else if(!isStage && ev.key === "ktv-stage-ready"){
+      handleStageMessage({type:"stage-ready"});
+    }else if(!isStage && ev.key === "ktv-stage-closed"){
+      handleStageMessage({type:"stage-closed"});
+    }
+  });
+
+  $("stageBtn").addEventListener("click", function(){
+    if(stageActive && stageWin && !stageWin.closed){
+      try{ stageWin.focus(); }catch(e){}
+      broadcastState();
+      return;
+    }
+    var win = null;
+    try{
+      win = window.open("?stage=1", "ktv-stage",
+        "width=1280,height=720,menubar=no,toolbar=no,location=no");
+    }catch(e){}
+    if(!win){
+      showToast("舞台視窗被瀏覽器擋下，請允許彈出視窗後再按一次");
+      return;
+    }
+    stageWin = win;
+    setStageActive(true);
+    broadcastState();
+    showToast("舞台視窗已開，把它拉到電視螢幕");
+  });
+  $("roomShareBtn").addEventListener("click", function(){
+    $("shareBtn").click();
+    if(queue.length > 0){
+      $("playerCard").scrollIntoView({behavior:"smooth", block:"start"});
+    }
+  });
+  $("stageFsBtn").addEventListener("click", function(){
+    try{
+      var el = document.documentElement;
+      if(document.fullscreenElement){
+        if(document.exitFullscreen) document.exitFullscreen();
+      }else if(el.requestFullscreen){
+        var pr = el.requestFullscreen();
+        if(pr && pr.catch) pr.catch(function(){});
+      }
+    }catch(e){}
+  });
+  if(isStage){
+    document.title = "舞台 — 手機點歌台";
+    try{ window.localStorage.setItem("ktv-stage-ready", String(Date.now())); }catch(e){}
+    if(stageChannel){
+      try{ stageChannel.postMessage({type:"stage-ready"}); }catch(e){}
+    }
+    window.addEventListener("beforeunload", function(){
+      try{ window.localStorage.setItem("ktv-stage-closed", String(Date.now())); }catch(e){}
+      if(stageChannel){
+        try{ stageChannel.postMessage({type:"stage-closed"}); }catch(e){}
+      }
+    });
+  }
+
   /* ---------- layout modes: only html[data-mode] flips, so the
      player, queue and favourites survive a switch untouched. ---------- */
   var MODE_META = {
@@ -2050,16 +2440,24 @@
   }
 
   applyMode(document.documentElement.getAttribute("data-mode") || "ktv", false);
-  var sharedCount = loadSharedPlaylist();
-  if(sharedCount === 0 && queue.length === 0 && !current && !demoOff){
-    loadDemo(false);
-  }else{
+  if(isStage){
     renderAll();
-  }
-  if(sharedCount > 0){
-    setTimeout(function(){
-      showToast("已載入分享歌單 " + sharedCount + " 首，按「切歌」開始唱");
-    }, 350);
+    try{
+      var rawState = window.localStorage.getItem("ktv-stage-state");
+      if(rawState) applyStageState(JSON.parse(rawState));
+    }catch(e){}
+  }else{
+    var sharedCount = loadSharedPlaylist();
+    if(sharedCount === 0 && queue.length === 0 && !current && !demoOff){
+      loadDemo(false);
+    }else{
+      renderAll();
+    }
+    if(sharedCount > 0){
+      setTimeout(function(){
+        showToast("已載入分享歌單 " + sharedCount + " 首，按「切歌」開始唱");
+      }, 350);
+    }
   }
 })();
 </script>
