@@ -281,6 +281,7 @@
   }
   html[data-mode="bright"] .field .go,html[data-mode="elder"] .field .go{background:linear-gradient(180deg,#35ad88,#1e8a6b)}
   .field .go:active{transform:translateY(1px) scale(.99)}
+  .field .go[disabled]{opacity:.6;cursor:wait}
   .link-actions{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:10px}
   .link-btn{
     min-height:56px;border-radius:14px;border:1px solid var(--soft-line);
@@ -299,6 +300,40 @@
   .error{display:none;margin:11px 0 0;padding:11px 13px;border-radius:13px;background:var(--error-bg);border:1px solid var(--error-line);color:var(--error-ink);font-size:14.5px;line-height:1.55;font-weight:700}
   .error.show{display:block}
   @media (prefers-reduced-motion:reduce){.field .go,.link-btn{transition:none}.field .go:active,.link-btn:active{transform:none}}
+
+  /* ================= 站內搜尋結果 ================= */
+  .guide-row{display:flex;align-items:center;gap:11px;margin-top:11px}
+  .guide-toggle{flex:0 0 auto;min-width:148px}
+  .guide-hint{flex:1 1 auto;min-width:0;font-size:13px;line-height:1.55;color:var(--ink-3)}
+  .search-status{display:none;align-items:center;gap:10px;margin:14px 2px 0;font-size:15px;font-weight:700;color:var(--ink-2);line-height:1.55}
+  .search-status.show{display:flex}
+  .spinner{flex:0 0 auto;width:20px;height:20px;border-radius:50%;border:3px solid var(--soft-line);border-top-color:#d6457c;animation:spin .8s linear infinite}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  @media (prefers-reduced-motion:reduce){.spinner{animation:none}}
+  .search-results{margin-top:6px}
+  .search-results:empty{display:none}
+  .search-head{font-size:14px;font-weight:800;letter-spacing:.05em;color:var(--ink-3);margin:16px 2px 2px}
+  .dur{
+    position:absolute;right:5px;bottom:5px;z-index:1;font-size:11.5px;font-weight:800;
+    color:#fff;line-height:1;background:rgba(20,16,32,.68);border-radius:7px;padding:4px 6px;
+  }
+  .fallback-link{
+    display:none;margin-top:12px;min-height:54px;border-radius:14px;
+    border:1px solid rgba(255,255,255,.14);background:linear-gradient(180deg,#d64540,#b92f2a);
+    color:#fff;font-size:16px;font-weight:800;letter-spacing:.05em;
+    align-items:center;justify-content:center;text-decoration:none;padding:10px 14px;
+    box-shadow:0 10px 22px rgba(185,47,42,.28);
+  }
+  .fallback-link.show{display:flex}
+  .demo-row{justify-content:space-between;gap:9px}
+  .guide-now-btn{color:var(--accent-ink);border-color:var(--current-line)}
+  html[data-mode="elder"] .guide-row{flex-direction:column;align-items:stretch}
+  html[data-mode="elder"] .guide-toggle{min-height:68px;font-size:21px;border-width:2px;width:100%}
+  html[data-mode="elder"] .guide-hint{font-size:17px}
+  html[data-mode="elder"] .search-status{font-size:18px}
+  html[data-mode="elder"] .search-head{font-size:17px}
+  html[data-mode="elder"] .fallback-link{min-height:68px;font-size:20px}
+  html[data-mode="elder"] .dur{font-size:14px}
 
   /* ================= category tiles (real lists only) ================= */
   .tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin:0 0 16px}
@@ -552,7 +587,7 @@
     </p>
     <p class="next-up" id="nextUp"></p>
     <p class="selected-line" id="selectedLine"></p>
-    <div class="demo-row"><button type="button" class="demo-btn" id="demoBtn">清除示範</button></div>
+    <div class="demo-row"><button type="button" class="demo-btn guide-now-btn" id="guideNowBtn">找導唱版</button><button type="button" class="demo-btn" id="demoBtn">清除示範</button></div>
 
     <div class="keys">
       <button type="button" class="key key-cut" id="nextBtn">
@@ -605,8 +640,17 @@
     <label class="field-label" for="searchInput">歌名或歌手</label>
     <div class="field">
       <input id="searchInput" type="text" placeholder="例如：周杰倫 晴天" autocomplete="off" enterkeyhint="search">
-      <a class="go" id="searchLink" href="https://www.youtube.com/results?search_query=KTV+%E4%BC%B4%E5%94%B1" target="_blank" rel="noopener">去找伴唱</a>
+      <button type="button" class="go" id="searchBtn">搜尋</button>
     </div>
+    <div class="guide-row">
+      <button type="button" class="toggle-btn guide-toggle" id="guideToggle" aria-pressed="false">
+        導唱<span class="t-state" id="guideState">關</span>
+      </button>
+      <span class="guide-hint">導唱是找有導唱人聲的版本，不是把伴唱變出人聲。</span>
+    </div>
+    <p class="search-status" id="searchStatus" role="status" aria-live="polite"></p>
+    <div class="search-results" id="searchResults"></div>
+    <a class="fallback-link" id="searchLink" href="https://www.youtube.com/results?search_query=KTV+%E4%BC%B4%E5%94%B1" target="_blank" rel="noopener">去 YouTube 找</a>
     <label class="field-label" for="linkInput">貼上 YouTube 連結</label>
     <div class="field">
       <input id="linkInput" type="url" inputmode="url" placeholder="https://www.youtube.com/watch?v=…" autocomplete="off" enterkeyhint="go">
@@ -659,7 +703,7 @@
   <footer class="legal">
     <p><strong>免責聲明</strong>　本站為個人點歌工具，影片由 YouTube 提供並在其播放器播放；本站不儲存、不下載、不重製任何影片或音樂。播放可用性依 YouTube 與權利人設定，無法嵌入時請用紅色按鈕前往 YouTube。</p>
     <p><strong>著作權</strong>　歌曲、伴唱影片及相關權利均屬原創作者、唱片公司與上傳者所有；本站僅提供連結與嵌入播放，與 YouTube 及權利人無隸屬或授權關係。權利人如需移除連結，請聯絡站方處理。</p>
-    <p><strong>補充說明</strong>　已點、收藏、最近唱過與錄音只存在你的裝置，不上傳；錄音需你授權麥克風。升降調與原唱／伴唱由影片本身決定，無法在此調整，可用「找歌」找其他版本。分享連結只含歌名與影片編號。建議個人娛樂使用，公開播放請自行確認授權。</p>
+    <p><strong>補充說明</strong>　已點、收藏、最近唱過與錄音只存在你的裝置，不上傳；錄音需你授權麥克風。升降調與原唱／伴唱由影片本身決定，無法在此調整，可用「找歌」找其他版本。站內搜尋的關鍵字會送到公開搜尋節點查詢，節點忙碌時自動換下一個。分享連結只含歌名與影片編號。建議個人娛樂使用，公開播放請自行確認授權。</p>
   </footer>
 </main>
 
@@ -1470,18 +1514,288 @@
   }
   renderToggles();
 
-  /* ---------- search: a real link whose href follows the input ---------- */
-  var searchInput = $("searchInput"), searchLink = $("searchLink");
-  function updateSearch(){
-    var q = searchInput.value.replace(/\s+/g, " ").replace(/^\s+|\s+$/g, "");
-    var full = q;
-    if(!/ktv/i.test(full)) full += " KTV";
-    if(full.indexOf("伴唱") === -1) full += " 伴唱";
-    full = full.replace(/^\s+/, "");
+  /* ---------- 站內搜尋: results stay on this page.
+     Public Piped nodes first, then Invidious; a busy or dead
+     node is skipped automatically. Only when every node fails
+     does the 去 YouTube 找 fallback appear. ---------- */
+  var searchInput = $("searchInput"), searchLink = $("searchLink"),
+      searchBtn = $("searchBtn"), searchStatus = $("searchStatus"),
+      searchResultsEl = $("searchResults"),
+      guideToggle = $("guideToggle"), guideState = $("guideState");
+
+  var guideOn = false;
+  try{ guideOn = window.localStorage.getItem("ktv-guide") === "1"; }catch(e){}
+  var searchBusy = false, searchSeq = 0;
+  var lastResults = [], lastQueryLabel = "", searchContext = "normal";
+
+  function renderGuideToggle(){
+    guideToggle.setAttribute("aria-pressed", guideOn ? "true" : "false");
+    guideState.textContent = guideOn ? "開" : "關";
+  }
+  guideToggle.addEventListener("click", function(){
+    guideOn = !guideOn;
+    try{ window.localStorage.setItem("ktv-guide", guideOn ? "1" : "0"); }catch(e){}
+    renderGuideToggle();
+    showToast(guideOn ? "導唱：開，找有導唱人聲的版本" : "導唱：關，找純伴唱");
+  });
+  renderGuideToggle();
+
+  function buildQuery(raw){
+    var q = String(raw || "").replace(/\s+/g, " ").replace(/^\s+|\s+$/g, "");
+    /* drop old version words so 伴唱/導唱 never fight each other */
+    q = q.replace(/\bktv\b/gi, " ").replace(/伴唱|伴奏|導唱|卡拉OK|karaoke/gi, " ")
+         .replace(/\s+/g, " ").replace(/^\s+|\s+$/g, "");
+    if(!q) return "";
+    return q + (guideOn ? " 導唱 KTV" : " KTV 伴唱");
+  }
+  function updateFallback(){
+    var full = buildQuery(searchInput.value) || "KTV 伴唱";
     searchLink.href = "https://www.youtube.com/results?search_query=" + encodeURIComponent(full);
   }
-  searchInput.addEventListener("input", updateSearch);
-  updateSearch();
+  searchInput.addEventListener("input", updateFallback);
+  updateFallback();
+
+  function fmtDuration(sec){
+    sec = Math.round(Number(sec) || 0);
+    if(sec <= 0) return "";
+    var h = Math.floor(sec / 3600), m = Math.floor((sec % 3600) / 60), ss = sec % 60;
+    var mm = h > 0 && m < 10 ? "0" + m : String(m);
+    return (h > 0 ? h + ":" : "") + mm + ":" + (ss < 10 ? "0" : "") + ss;
+  }
+  function cleanResults(rows){
+    var out = [], seen = {};
+    for(var i=0;i<rows.length && out.length<12;i++){
+      var r = rows[i];
+      if(!r || !/^[A-Za-z0-9_-]{11}$/.test(r.id) || seen[r.id]) continue;
+      seen[r.id] = true;
+      out.push({
+        id: r.id,
+        title: String(r.title || "自選歌曲").slice(0, 200),
+        artist: String(r.artist || "").slice(0, 120),
+        duration: Number(r.duration) || 0
+      });
+    }
+    return out;
+  }
+  function parsePiped(data){
+    if(!data || !data.items || typeof data.items.length !== "number") return null;
+    var rows = [];
+    for(var i=0;i<data.items.length;i++){
+      var it = data.items[i];
+      if(!it || (it.type && it.type !== "stream")) continue;
+      var m = String(it.url || "").match(/[?&]v=([A-Za-z0-9_-]{11})/);
+      if(!m) continue;
+      rows.push({id:m[1], title:it.title, artist:it.uploaderName, duration:it.duration});
+    }
+    return cleanResults(rows);
+  }
+  function parseInvidious(data){
+    if(!data || typeof data.length !== "number") return null;
+    var rows = [];
+    for(var i=0;i<data.length;i++){
+      var it = data[i];
+      if(!it || (it.type && it.type !== "video")) continue;
+      rows.push({id:it.videoId, title:it.title, artist:it.author, duration:it.lengthSeconds});
+    }
+    return cleanResults(rows);
+  }
+
+  var PIPED_NODES = [
+    "https://pipedapi.ducks.party",
+    "https://api.piped.private.coffee",
+    "https://pipedapi.kavin.rocks",
+    "https://pipedapi.leptons.xyz",
+    "https://pipedapi.adminforge.de",
+    "https://api.piped.yt"
+  ];
+  var INVIDIOUS_NODES = [
+    "https://invidious.materialio.us",
+    "https://inv.nadeko.net",
+    "https://invidious.nerdvpn.de",
+    "https://yt.artemislena.eu",
+    "https://invidious.jing.rocks",
+    "https://invidious.private.coffee",
+    "https://invidious.perennialte.ch"
+  ];
+
+  function fetchJson(url, timeoutMs){
+    if(typeof window.fetch !== "function") return Promise.reject(new Error("no fetch"));
+    var opts = {}, timer = null;
+    if(typeof AbortController !== "undefined"){
+      var ctrl = new AbortController();
+      opts.signal = ctrl.signal;
+      timer = setTimeout(function(){ ctrl.abort(); }, timeoutMs);
+    }
+    return window.fetch(url, opts).then(function(res){
+      if(timer) clearTimeout(timer);
+      if(!res.ok) throw new Error("http " + res.status);
+      return res.json();
+    }, function(err){
+      if(timer) clearTimeout(timer);
+      throw err;
+    });
+  }
+
+  /* try nodes one by one; resolves with rows (possibly empty
+     when a node answered but found nothing), rejects only
+     when every node failed */
+  function searchNodes(query, seq){
+    var attempts = [];
+    PIPED_NODES.forEach(function(base){
+      attempts.push({
+        url: base + "/search?q=" + encodeURIComponent(query) + "&filter=videos",
+        parse: parsePiped, timeout: 7000
+      });
+    });
+    INVIDIOUS_NODES.forEach(function(base){
+      attempts.push({
+        url: base + "/api/v1/search?q=" + encodeURIComponent(query) + "&type=video",
+        parse: parseInvidious, timeout: 6000
+      });
+    });
+    var answeredEmpty = false;
+    function step(i){
+      if(seq !== searchSeq) return Promise.reject(new Error("stale"));
+      if(i >= attempts.length){
+        return answeredEmpty ? Promise.resolve([]) : Promise.reject(new Error("all failed"));
+      }
+      if(i > 0) setSearchStatus("節點忙碌，換下一個再找…", true);
+      var a = attempts[i];
+      return fetchJson(a.url, a.timeout).then(function(data){
+        var rows = a.parse(data);
+        if(rows && rows.length > 0) return rows;
+        if(rows) answeredEmpty = true;
+        return step(i + 1);
+      }, function(){ return step(i + 1); });
+    }
+    return step(0);
+  }
+
+  function setSearchStatus(msg, loading){
+    if(!msg){
+      searchStatus.className = "search-status";
+      searchStatus.innerHTML = "";
+      return;
+    }
+    searchStatus.className = "search-status show";
+    searchStatus.innerHTML = (loading ? '<span class="spinner" aria-hidden="true"></span>' : "") +
+      "<span>" + esc(msg) + "</span>";
+  }
+
+  function renderSearchResults(){
+    if(!lastResults.length){ searchResultsEl.innerHTML = ""; return; }
+    var playLabel = searchContext === "guide-current" ? "換這首唱" : "馬上唱";
+    var html = '<div class="search-head">' + esc(lastQueryLabel) +
+               "（" + lastResults.length + " 首，點了直接代入）</div>";
+    for(var i=0;i<lastResults.length;i++){
+      var song = lastResults[i];
+      var isCur = current && song.id === current.id;
+      var data = ' data-id="' + esc(song.id) + '" data-title="' + esc(song.title) +
+                 '" data-artist="' + esc(song.artist) + '"';
+      var dur = fmtDuration(song.duration);
+      html += '<div class="song' + (isCur ? " is-current" : "") + '"' + data + '>';
+      html += '<div class="song-main"><div class="thumb-wrap">' +
+              '<img src="' + thumbUrl(song.id) + '" alt="" loading="lazy">' +
+              (dur ? '<span class="dur">' + dur + "</span>" : "") + "</div>";
+      html += '<div class="song-text"><div class="song-title"><span>' + esc(song.title) + "</span>";
+      if(isCur) html += EQ + '<span class="tag">正在唱</span>';
+      html += "</div>";
+      if(song.artist) html += '<div class="song-artist">' + esc(song.artist) + "</div>";
+      html += "</div></div>";
+      html += '<div class="song-actions">' +
+              '<button type="button" class="mini mini-play" data-sact="play"' + data + ">" +
+              PLAY_ICON + playLabel + "</button>" +
+              '<button type="button" class="mini" data-sact="queue"' + data + ">排隊</button>" +
+              "</div></div>";
+    }
+    searchResultsEl.innerHTML = html;
+  }
+
+  searchResultsEl.addEventListener("click", function(ev){
+    var node = ev.target, btn = null;
+    while(node && node !== searchResultsEl){
+      if(node.getAttribute && node.getAttribute("data-sact")){ btn = node; break; }
+      node = node.parentNode;
+    }
+    if(!btn) return;
+    var song = {
+      id: btn.getAttribute("data-id"),
+      title: btn.getAttribute("data-title") || "自選歌曲",
+      artist: btn.getAttribute("data-artist") || ""
+    };
+    if(btn.getAttribute("data-sact") === "play"){
+      playSong(song);
+      window.scrollTo({top:0, behavior:"smooth"});
+    }else{
+      addToQueue(song);
+    }
+    renderSearchResults();
+  });
+
+  function runSearch(context){
+    if(searchBusy) return;
+    var raw = searchInput.value.replace(/^\s+|\s+$/g, "");
+    if(!raw){
+      setSearchStatus("先輸入歌名或歌手。", false);
+      searchInput.focus();
+      return;
+    }
+    var query = buildQuery(raw);
+    searchContext = context || "normal";
+    searchBusy = true;
+    searchBtn.disabled = true;
+    searchBtn.textContent = "搜尋中…";
+    searchLink.classList.remove("show");
+    updateFallback();
+    setSearchStatus("搜尋「" + query + "」中…", true);
+    var seq = ++searchSeq;
+    searchNodes(query, seq).then(function(rows){
+      if(seq !== searchSeq) return;
+      searchBusy = false;
+      searchBtn.disabled = false;
+      searchBtn.textContent = "搜尋";
+      if(rows.length === 0){
+        lastResults = [];
+        renderSearchResults();
+        setSearchStatus("找不到，換個歌名或歌手試試。", false);
+        searchLink.classList.add("show");
+        return;
+      }
+      lastResults = rows;
+      lastQueryLabel = "「" + query + "」搜尋結果";
+      setSearchStatus("", false);
+      renderSearchResults();
+    }, function(err){
+      if(seq !== searchSeq || (err && err.message === "stale")) return;
+      searchBusy = false;
+      searchBtn.disabled = false;
+      searchBtn.textContent = "搜尋";
+      lastResults = [];
+      renderSearchResults();
+      setSearchStatus("搜尋節點都忙碌中，稍後再按搜尋，或用下面按鈕去 YouTube 找、貼連結回來。", false);
+      searchLink.classList.add("show");
+    });
+  }
+  searchBtn.addEventListener("click", function(){ runSearch("normal"); });
+  searchInput.addEventListener("keydown", function(ev){
+    if(ev.key === "Enter"){ ev.preventDefault(); runSearch("normal"); }
+  });
+
+  /* 找導唱版: search a guide-vocal version of the current song;
+     picking one replaces playback (換這首唱) or queues it */
+  $("guideNowBtn").addEventListener("click", function(){
+    if(!current){ showToast("還沒選歌，先找歌或貼連結"); return; }
+    if(searchBusy) return;
+    guideOn = true;
+    try{ window.localStorage.setItem("ktv-guide", "1"); }catch(e){}
+    renderGuideToggle();
+    var base = (current.artist && current.title.indexOf(current.artist) === -1)
+      ? current.artist + " " + current.title : current.title;
+    searchInput.value = base.slice(0, 80);
+    updateFallback();
+    $("searchCard").scrollIntoView({behavior:"smooth", block:"start"});
+    runSearch("guide-current");
+  });
 
   /* ---------- paste a YouTube link: 馬上唱 or 排隊 ---------- */
   var linkInput = $("linkInput"), linkError = $("linkError"),
